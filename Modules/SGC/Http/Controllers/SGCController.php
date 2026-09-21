@@ -10,14 +10,22 @@ use Modules\SGC\Models\Documento;
 use Modules\SGC\Models\VersionDoc;
 use Modules\SGC\Models\Proceso;
 
+/**
+ * SGCController
+ * Esto sirve para coordinar la puerta de entrada institucional del módulo SGC (Sistema de Gestión de Calidad),
+ * el enrutamiento inteligente a los tableros de control según el rol del usuario (Administrador, Responsable de Calidad y Líder de Área)
+ * y la entrega de servicios públicos (Listado Maestro institucional, ficha técnica, visor previo y descarga estandarizada de documentos y versiones en PDF).
+ */
 class SGCController extends Controller
 {
     /**
-     * Muestra la vista de bienvenida (Landing page) del SGC con el Listado Maestro oficial.
+     * index
+     * Esto sirve para renderizar la página principal/landing institucional del SGC abierta al público,
+     * cargando el catálogo de procesos activos y los documentos vigentes del Listado Maestro oficial.
      */
     public function index()
     {
-        $documentosVigentes = Documento::with(['proceso', 'area', 'tipoDoc', 'versionActual', 'versiones.creador', 'responsable'])
+        $documentosVigentes = Documento::with(['proceso', 'area', 'tipoDoc', 'versionVigente', 'versionActual', 'versiones.creador', 'responsable'])
             ->where('estado', 'vigente')
             ->orderBy('codigo', 'asc')
             ->get();
@@ -30,7 +38,8 @@ class SGCController extends Controller
     }
 
     /**
-     * Enrutador central de Dashboards según el rol_id del usuario autenticado.
+     * dashboard
+     * Esto sirve como enrutador central hacia el tablero de control correspondiente según los permisos del usuario.
      */
     public function dashboard()
     {
@@ -39,29 +48,53 @@ class SGCController extends Controller
             return redirect()->route('login', ['redirect' => '/sgc']);
         }
 
-        $role = $user->rol_id;
-
-        if ($role == 1 || $user->hasSuperAdmin()) {
-            return view('sgc::Admin.Dashboard');
-        } elseif ($role == 2) {
-            return view('sgc::Resp_Calidad.Dashboard');
-        } elseif ($role == 3) {
-            return view('sgc::Lider_Area.Dashboard');
+        if ($user->hasSuperAdmin() || $user->tieneAccesoModulo('SGC', 'gestionar_roles_permisos')) {
+            return redirect()->route('sgc.admin.dashboard');
         }
 
-        return view('sgc::Lider_Area.Dashboard');
+        if ($user->tieneAccesoModulo('SGC', 'aprobar_solicitud') || $user->tieneAccesoModulo('SGC', 'gestionar_versiones')) {
+            return redirect()->route('sgc.resp_calidad.dashboard');
+        }
+
+        return redirect()->route('sgc.lider_area.dashboard');
     }
 
     /**
-     * Dashboard del Administrador (Rol ID: 1)
+     * adminDashboard
+     * Esto sirve para construir el tablero de control ejecutivo del Administrador del Sistema (Rol ID: 1),
+     * consolidando métricas globales de documentos vigentes, solicitudes en trámite, usuarios activos, solicitudes recientes y bitácora de auditoría.
      */
     public function adminDashboard()
     {
-        return view('sgc::Admin.Dashboard');
+        $metricVigentes = Documento::where('estado', 'vigente')->count();
+        $metricPendientes = \Modules\SGC\Models\Solicitud::whereIn('estado', ['radicada', 'en_revision'])->count();
+        $metricUsuarios = \App\Models\User::where('activo', 1)->count();
+        $metricProximosVencer = 5;
+
+        $solicitudes = \Modules\SGC\Models\Solicitud::with(['solicitante', 'documento', 'tipoDoc', 'area'])
+            ->orderBy('id', 'desc')
+            ->take(5)
+            ->get();
+
+        $bitacora = \Modules\SGC\Models\Bitacora::with('usuario')
+            ->orderBy('id', 'desc')
+            ->take(6)
+            ->get();
+
+        return view('sgc::Admin.Dashboard', compact(
+            'metricVigentes',
+            'metricPendientes',
+            'metricUsuarios',
+            'metricProximosVencer',
+            'solicitudes',
+            'bitacora'
+        ));
     }
 
     /**
-     * Dashboard del Responsable de Calidad (Rol ID: 2)
+     * respCalidadDashboard
+     * Esto sirve para renderizar el tablero de gestión técnica para el Responsable de Calidad (Rol ID: 2),
+     * cargando la bandeja de solicitudes pendientes de dictamen técnico y la bitácora de cambios recientes.
      */
     public function respCalidadDashboard()
     {
@@ -96,7 +129,9 @@ class SGCController extends Controller
     }
 
     /**
-     * Dashboard del Líder de Área (Rol ID: 3)
+     * liderAreaDashboard
+     * Esto sirve para desplegar el portal operativo para los Líderes de Área (Rol ID: 3),
+     * enfocado en la radicación de solicitudes de creación/cambio y el seguimiento al estado de sus trámites.
      */
     public function liderAreaDashboard()
     {
@@ -104,11 +139,13 @@ class SGCController extends Controller
     }
 
     /**
-     * Obtiene el detalle completo y todas las versiones de un documento para el modal público.
+     * documentoDetallePublico
+     * Esto sirve para generar una respuesta en formato JSON con la ficha técnica detallada de un documento vigente
+     * y su historial completo de versiones publicado, para alimentar dinámicamente el modal público de consulta.
      */
     public function documentoDetallePublico($id)
     {
-        $doc = Documento::with(['proceso', 'area', 'tipoDoc', 'versionActual', 'versiones.creador', 'responsable'])
+        $doc = Documento::with(['proceso', 'area', 'tipoDoc', 'versionVigente', 'versionActual', 'versiones.creador', 'responsable'])
             ->where('estado', 'vigente')
             ->findOrFail($id);
 
@@ -150,7 +187,8 @@ class SGCController extends Controller
             $fechaVigenciaStr = str_replace($en, $es, $fechaVigenciaStr);
         }
 
-        $versionActualNum = $doc->versionActual->numero_version ?? '1.0';
+        $versionVigente = $doc->versionVigente ?? $doc->versionActual;
+        $versionActualNum = $versionVigente?->numero_version ?? '1.0';
         $stdFileName = "{$doc->codigo}_{$doc->nombre}_v{$versionActualNum}.pdf";
 
         return response()->json([
@@ -176,27 +214,30 @@ class SGCController extends Controller
     }
 
     /**
-     * Renderiza la vista previa institucional del documento en HTML/PDF.
+     * documentoPreviewPublico
+     * Esto sirve para renderizar la vista previa interactiva en el navegador del documento institucional en su versión vigente.
      */
     public function documentoPreviewPublico($id)
     {
-        $documento = Documento::with(['proceso', 'area', 'tipoDoc', 'versionActual', 'versiones.creador'])
+        $documento = Documento::with(['proceso', 'area', 'tipoDoc', 'versionVigente', 'versionActual', 'versiones.creador'])
             ->where('estado', 'vigente')
             ->findOrFail($id);
 
-        $version = $documento->versionActual;
+        $version = $documento->versionVigente ?? $documento->versionActual;
 
         return view('sgc::public.documento-preview', compact('documento', 'version'));
     }
 
     /**
-     * Descarga del documento en PDF oficial con el nombre estandarizado de la plataforma.
+     * documentoPdfPublico
+     * Esto sirve para descargar el archivo oficial en PDF de la versión vigente de un documento,
+     * garantizando la nomenclatura estandarizada institucional (Código_Nombre_Versión.pdf).
      */
     public function documentoPdfPublico($id)
     {
-        $documento = Documento::with('versionActual')->where('estado', 'vigente')->findOrFail($id);
-        $version = $documento->versionActual;
-        $verNum = $version->numero_version ?? '1.0';
+        $documento = Documento::with(['versionVigente', 'versionActual'])->where('estado', 'vigente')->findOrFail($id);
+        $version = $documento->versionVigente ?? $documento->versionActual;
+        $verNum = $version?->numero_version ?? '1.0';
 
         $cleanCodigo = preg_replace('/[^a-zA-Z0-9_-]/', '_', $documento->codigo);
         $cleanNombre = preg_replace('/[^a-zA-Z0-9_-]/', '_', $documento->nombre);
@@ -228,7 +269,9 @@ class SGCController extends Controller
     }
 
     /**
-     * Descarga de una versión histórica específica con nombre estandarizado de la plataforma.
+     * versionDownloadPublico
+     * Esto sirve para permitir la descarga directa de cualquier versión histórica específica de un documento,
+     * aplicando la nomenclatura de archivo normada por el sistema.
      */
     public function versionDownloadPublico($versionId)
     {

@@ -40,7 +40,7 @@
                     
                     <!-- 1. Inicio / Dashboard -->
                     @php
-                        $isInicioActive = request()->routeIs('sgc.resp_calidad.dashboard') || (request()->routeIs('sgc.dashboard') && (auth()->check() && (auth()->user()->rol_id == 2 || str_contains(strtolower(auth()->user()->rol->nombre ?? ''), 'calidad'))));
+                        $isInicioActive = request()->routeIs('sgc.resp_calidad.dashboard');
                     @endphp
                     <li class="nav-item">
                         <a href="{{ route('sgc.resp_calidad.dashboard') }}" 
@@ -67,9 +67,9 @@
                     @endif
 
                     <!-- 3. Solicitudes -->
-                    @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'consultar_solicitud|crear_solicitud|aprobar_solicitud|rechazar_solicitud')))
+                    @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'aprobar_solicitud') || auth()->user()->tieneAccesoModulo('SGC', 'consultar_solicitud')))
                         @php
-                            $isSolicitudesActive = request()->routeIs('sgc.solicitudes.*') || request()->routeIs('sgc.resp_calidad.solicitudes.*');
+                            $isSolicitudesActive = request()->routeIs('sgc.solicitudes.*');
                             $calidadPendingCount = \Modules\SGC\Models\Solicitud::whereIn('estado', ['radicada', 'en_revision'])->count();
                         @endphp
                         <li class="nav-item">
@@ -90,7 +90,7 @@
                     <!-- 4. Versiones -->
                     @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'gestionar_versiones')))
                         @php
-                            $isVersionesCalidadActive = request()->routeIs('sgc.versiones.*') || request()->routeIs('sgc.admin.versiones.*');
+                            $isVersionesCalidadActive = request()->routeIs('sgc.versiones.*');
                         @endphp
                         <li class="nav-item">
                             <a href="{{ route('sgc.versiones.index') }}" 
@@ -120,7 +120,7 @@
                     <!-- 6. Trazabilidad -->
                     @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'ver_trazabilidad')))
                         @php
-                            $isTrazabilidadActive = request()->routeIs('sgc.trazabilidad.*') || request()->routeIs('sgc.admin.trazabilidad.*');
+                            $isTrazabilidadActive = request()->routeIs('sgc.trazabilidad.*');
                         @endphp
                         <li class="nav-item">
                             <a href="{{ route('sgc.trazabilidad.index') }}" 

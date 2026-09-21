@@ -4,10 +4,17 @@ namespace Modules\SGC\Http\Requests\Documento;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Class StoreDocumentoRequest
+ * 
+ * StoreDocumentoRequest
+ * Esto sirve para validar los datos requeridos al crear y registrar un nuevo documento en el SGC.
+ */
 class StoreDocumentoRequest extends FormRequest
 {
     /**
-     * Determina si el usuario está autorizado a realizar esta solicitud.
+     * authorize
+     * Esto sirve para verificar si el usuario autenticado tiene permisos para registrar un nuevo documento.
      */
     public function authorize(): bool
     {
@@ -15,7 +22,8 @@ class StoreDocumentoRequest extends FormRequest
     }
 
     /**
-     * Reglas de validación para registrar un nuevo documento en el SGC.
+     * rules
+     * Esto sirve para definir las reglas de validación (código único, relaciones, fechas y archivo digital) para el nuevo documento.
      */
     public function rules(): array
     {
@@ -36,7 +44,8 @@ class StoreDocumentoRequest extends FormRequest
     }
 
     /**
-     * Mensajes de validación personalizados en español.
+     * messages
+     * Esto sirve para personalizar los mensajes de validación en español al crear un documento.
      */
     public function messages(): array
     {

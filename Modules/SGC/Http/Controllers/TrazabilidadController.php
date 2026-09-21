@@ -9,10 +9,18 @@ use App\Models\User;
 use Carbon\Carbon;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * TrazabilidadController
+ * Esto sirve para consultar, auditar y exportar la bitácora integral de eventos y trazabilidad institucional del SGC.
+ * Registra todas las operaciones críticas (creación, edición, eliminación, aprobación, rechazo y descargas de documentos),
+ * permitiendo auditar responsables, fechas, direcciones IP, navegador y diferenciales de datos (valores anteriores y nuevos).
+ */
 class TrazabilidadController extends Controller
 {
     /**
-     * Muestra el panel y listado principal de la Bitácora de Trazabilidad Documental.
+     * index
+     * Esto sirve para consultar y paginar los registros de la bitácora de auditoría del SGC,
+     * aplicando filtros combinables por término de búsqueda general, tipo de acción normalizada, usuario autor y fecha del evento.
      */
     public function index(Request $request)
     {
@@ -124,7 +132,9 @@ class TrazabilidadController extends Controller
     }
 
     /**
-     * Exporta los registros filtrados de la bitácora a formato CSV estructurado para Excel.
+     * export
+     * Esto sirve para exportar el conjunto completo de eventos filtrados de la bitácora a un archivo CSV estructurado para Excel,
+     * incorporando la cabecera UTF-8 BOM institucional y procesando los datos mediante chunks en streaming.
      */
     public function export(Request $request): StreamedResponse
     {
@@ -244,7 +254,9 @@ class TrazabilidadController extends Controller
     }
 
     /**
-     * Retorna la información detallada de una fila de auditoría para visualización en modal.
+     * show
+     * Esto sirve para obtener los detalles completos de una entrada de auditoría en formato JSON (datos anteriores y nuevos),
+     * permitiendo visualizar el modal de inspección forense en la interfaz administrativa.
      */
     public function show($id)
     {

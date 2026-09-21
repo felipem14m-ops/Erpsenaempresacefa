@@ -17,10 +17,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * Class VersionesController
+ * 
+ * VersionesController
+ * Esto sirve para administrar el ciclo de vida, trazabilidad histórica, publicación,
+ * cambio de estados y descarga de versiones documentales dentro del SGC.
+ */
 class VersionesController extends Controller
 {
     /**
-     * Muestra el panel principal de control y gestión de versiones documentales.
+     * index
+     * Esto sirve para mostrar el panel principal de control y gestión de versiones documentales con filtros y métricas.
      */
     public function index(Request $request)
     {
@@ -126,7 +134,8 @@ class VersionesController extends Controller
     }
 
     /**
-     * Retorna los datos JSON completos de una versión para visualización en modal.
+     * show
+     * Esto sirve para consultar y retornar los datos completos de una versión en formato JSON para visualización en modal.
      */
     public function show($id)
     {
@@ -171,7 +180,8 @@ class VersionesController extends Controller
     }
 
     /**
-     * Muestra la vista dedicada de Historial de Cambios de un Documento específico.
+     * historialView
+     * Esto sirve para mostrar la vista dedicada de Historial de Cambios y línea de tiempo de un Documento específico.
      */
     public function historialView(Request $request, $documentoId = null)
     {
@@ -362,7 +372,8 @@ class VersionesController extends Controller
     }
 
     /**
-     * Retorna la cronología / línea de tiempo completa de un documento.
+     * historialDocumento
+     * Esto sirve para retornar la cronología / línea de tiempo completa y versiones de un documento vía JSON.
      */
     public function historialDocumento($documentoId)
     {
@@ -408,7 +419,8 @@ class VersionesController extends Controller
     }
 
     /**
-     * Registra y sube una nueva versión para un documento existente.
+     * store
+     * Esto sirve para registrar y subir una nueva versión para un documento existente, archivando versiones vigentes anteriores si aplica.
      */
     public function store(Request $request)
     {
@@ -520,7 +532,8 @@ class VersionesController extends Controller
     }
 
     /**
-     * Cambia el estado de una versión específica (Vigente / Obsoleto / Borrador).
+     * cambiarEstado
+     * Esto sirve para cambiar el estado de una versión específica (Vigente / Obsoleto / Borrador / En Revisión) y actualizar el Listado Maestro.
      */
     public function cambiarEstado(Request $request, $id)
     {
@@ -596,7 +609,8 @@ class VersionesController extends Controller
     }
 
     /**
-     * Descarga el archivo de una versión documental específica.
+     * download
+     * Esto sirve para descargar el archivo físico asociado a una versión documental específica.
      */
     public function download($id)
     {
@@ -617,7 +631,8 @@ class VersionesController extends Controller
     }
 
     /**
-     * Exporta el catálogo filtrado de versiones a formato CSV / Excel.
+     * exportExcel
+     * Esto sirve para exportar el catálogo filtrado de versiones a formato CSV / Excel.
      */
     public function exportExcel(Request $request)
     {

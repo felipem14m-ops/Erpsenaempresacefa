@@ -46,4 +46,28 @@ class VersionDoc extends Model
     {
         return $this->belongsTo(User::class, 'creado_por');
     }
+
+    /**
+     * Scope para filtrar únicamente versiones en estado vigente.
+     */
+    public function scopeVigente($query)
+    {
+        return $query->where('estado', 'vigente');
+    }
+
+    /**
+     * Scope para filtrar únicamente versiones en estado obsoleto.
+     */
+    public function scopeObsoleto($query)
+    {
+        return $query->where('estado', 'obsoleto');
+    }
+
+    /**
+     * Scope para filtrar versiones en borrador.
+     */
+    public function scopeBorrador($query)
+    {
+        return $query->where('estado', 'borrador');
+    }
 }

@@ -135,44 +135,63 @@
                     <p class="text-secondary mb-0" style="font-size: 13.5px; line-height: 1.6; white-space: pre-wrap;">{{ $solicitud->justificacion }}</p>
                 </div>
 
-                <!-- Evaluation Form (Approve or Reject with observations) -->
-                <form method="POST" id="formEvaluacionSolicitud">
-                    @csrf
-                    
-                    <div class="mb-4">
-                        <label class="form-label text-muted fw-medium mb-1" style="font-size: 12px;">
-                            Observaciones del Responsable de Calidad
-                        </label>
-                        <textarea name="observaciones" 
-                                  id="input_observaciones" 
-                                  class="form-control rounded-3 p-3 bg-white border" 
-                                  style="font-size: 13.5px; border-color: #e2e8f0;" 
-                                  rows="4" 
-                                  placeholder="Escriba observaciones o motivos de rechazo/aprobación...">{{ old('observaciones', $solicitud->observaciones_resp) }}</textarea>
-                    </div>
+                @can('resolver', $solicitud)
+                    <!-- Evaluation Form (Approve or Reject with observations) -->
+                    <form method="POST" id="formEvaluacionSolicitud">
+                        @csrf
+                        
+                        <div class="mb-4">
+                            <label class="form-label text-muted fw-medium mb-1" style="font-size: 12px;">
+                                Observaciones del Responsable de Calidad
+                            </label>
+                            <textarea name="observaciones" 
+                                      id="input_observaciones" 
+                                      class="form-control rounded-3 p-3 bg-white border" 
+                                      style="font-size: 13.5px; border-color: #e2e8f0;" 
+                                      rows="4" 
+                                      placeholder="Escriba observaciones o motivos de rechazo/aprobación...">{{ old('observaciones', $solicitud->observaciones_resp) }}</textarea>
+                        </div>
 
-                    <!-- Action Buttons -->
-                    <div class="d-flex justify-content-end align-items-center gap-3 pt-2">
-                        <!-- Reject Button -->
-                        <button type="submit" 
-                                formaction="{{ route('sgc.solicitudes.rechazar', $solicitud->id) }}" 
-                                class="btn rounded-3 px-4 py-2 fw-bold" 
-                                style="border: 1.5px solid #ef4444; color: #ef4444; background: #ffffff; font-size: 14px;"
-                                onclick="return confirm('¿Está seguro de rechazar esta solicitud con las observaciones indicadas?');">
-                            Rechazar Solicitud
-                        </button>
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-end align-items-center gap-3 pt-2">
+                            <!-- Reject Button -->
+                            <button type="submit" 
+                                    formaction="{{ route('sgc.solicitudes.rechazar', $solicitud->id) }}" 
+                                    class="btn rounded-3 px-4 py-2 fw-bold" 
+                                    style="border: 1.5px solid #ef4444; color: #ef4444; background: #ffffff; font-size: 14px;"
+                                    onclick="return confirm('¿Está seguro de rechazar esta solicitud con las observaciones indicadas?');">
+                                Rechazar Solicitud
+                            </button>
 
-                        <!-- Approve Button -->
-                        <button type="submit" 
-                                formaction="{{ route('sgc.solicitudes.aprobar', $solicitud->id) }}" 
-                                class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-xs" 
-                                style="background-color: #39A900; border: none; font-size: 14px;"
-                                onclick="return confirm('¿Está seguro de aprobar esta solicitud para su publicación oficial?');">
-                            Aprobar Solicitud
-                        </button>
-                    </div>
+                            <!-- Approve Button -->
+                            <button type="submit" 
+                                    formaction="{{ route('sgc.solicitudes.aprobar', $solicitud->id) }}" 
+                                    class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-xs" 
+                                    style="background-color: #39A900; border: none; font-size: 14px;"
+                                    onclick="return confirm('¿Está seguro de aprobar esta solicitud para su publicación oficial?');">
+                                Aprobar Solicitud
+                            </button>
+                        </div>
 
-                </form>
+                    </form>
+                @else
+                    <!-- Si ya fue dictaminada o el usuario no está asignado: Panel de Solo Lectura -->
+                    @if(!empty($solicitud->observaciones_resp))
+                        <div class="rounded-3 p-3 mt-3" style="background-color: {{ $solicitud->estado === 'aprobada' ? '#f0faf0' : '#fff1f2' }}; border: 1px solid {{ $solicitud->estado === 'aprobada' ? '#c8e6c9' : 'rgba(239, 68, 68, 0.35)' }};">
+                            <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+                                <strong style="color: {{ $solicitud->estado === 'aprobada' ? '#007832' : '#b91c1c' }}; font-size: 13.5px;">
+                                    {{ $solicitud->estado === 'aprobada' ? 'Respuesta de Aprobación' : 'Dictamen / Observaciones de Rechazo' }}
+                                </strong>
+                                <small class="text-muted" style="font-size: 11.5px;">
+                                    Resuelto el: {{ $solicitud->fecha_resolucion ? $solicitud->fecha_resolucion->translatedFormat('d-M-Y') : ($solicitud->actualizado_en ? $solicitud->actualizado_en->translatedFormat('d-M-Y') : now()->translatedFormat('d-M-Y')) }}
+                                </small>
+                            </div>
+                            <p class="text-dark mb-0" style="font-size: 13px; line-height: 1.55;">
+                                {{ $solicitud->observaciones_resp }}
+                            </p>
+                        </div>
+                    @endif
+                @endcan
 
             </div>
         </div>

@@ -4,10 +4,17 @@ namespace Modules\SGC\Http\Requests\Solicitud;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Class StoreSolicitudRequest
+ * 
+ * StoreSolicitudRequest
+ * Esto sirve para validar los datos de radicación de una solicitud de creación, modificación o eliminación documental en el SGC.
+ */
 class StoreSolicitudRequest extends FormRequest
 {
     /**
-     * Determina si el usuario está autorizado a radicar una solicitud.
+     * authorize
+     * Esto sirve para determinar si el usuario autenticado puede radicar solicitudes documentales.
      */
     public function authorize(): bool
     {
@@ -15,7 +22,8 @@ class StoreSolicitudRequest extends FormRequest
     }
 
     /**
-     * Reglas de validación para radicar una solicitud documental en el SGC.
+     * rules
+     * Esto sirve para definir las reglas de validación (tipo de solicitud, justificación, proceso, área, adjunto y validación del evaluador asignado).
      */
     public function rules(): array
     {
@@ -29,11 +37,34 @@ class StoreSolicitudRequest extends FormRequest
             'descripcion_cambio'=> 'nullable|string',
             'justificacion'     => 'required|string|min:10',
             'adjunto'           => 'nullable|file|mimes:pdf,docx,doc,xlsx,xls,png,jpg|max:20480',
+            'asignado_a'        => [
+                'required',
+                'integer',
+                'exists:usuarios,id',
+                function ($attribute, $value, $fail) {
+                    if (!$value) {
+                        return;
+                    }
+                    $usuario = \App\Models\User::with('rol.permisos')->find($value);
+                    if (!$usuario || !$usuario->activo) {
+                        $fail('El evaluador seleccionado no es un usuario activo en el sistema.');
+                        return;
+                    }
+
+                    $tienePermiso = $usuario->tieneAccesoModulo('SGC', 'aprobar_solicitud')
+                        || $usuario->tieneAccesoModulo('SGC', 'evaluar_solicitud');
+
+                    if (!$tienePermiso) {
+                        $fail('El usuario seleccionado no cuenta con los permisos necesarios para evaluar y aprobar solicitudes en el SGC.');
+                    }
+                },
+            ],
         ];
     }
 
     /**
-     * Mensajes de validación en español.
+     * messages
+     * Esto sirve para personalizar los mensajes de validación en español al radicar una solicitud documental.
      */
     public function messages(): array
     {
@@ -48,6 +79,8 @@ class StoreSolicitudRequest extends FormRequest
             'justificacion.min'     => 'La justificación debe contener al menos 10 caracteres explicativos.',
             'adjunto.mimes'         => 'El archivo borrador debe estar en formato PDF, Word, Excel o Imagen.',
             'adjunto.max'           => 'El archivo borrador no puede superar los 20 MB.',
+            'asignado_a.required'   => 'Debe seleccionar obligatoriamente a qué evaluador se asignará la solicitud.',
+            'asignado_a.exists'     => 'El evaluador seleccionado no existe en el sistema.',
         ];
     }
 }

@@ -61,9 +61,20 @@
 
                 <!-- Dropdown Footer -->
                 @php
-                    $isLiderUserNotif = auth()->check() && (auth()->user()->rol_id == 3 || str_contains(strtolower(auth()->user()->rol->nombre ?? ''), 'lider'));
-                    $solicitudesRoute = $isLiderUserNotif ? route('sgc.lider_area.solicitudes.index') : route('sgc.solicitudes.index');
-                    $solicitudesText = $isLiderUserNotif ? 'Ver Mis Solicitudes' : 'Ver Centro de Solicitudes';
+                    $user = auth()->user();
+                    $isAdminUserNotif = $user && ($user->rol_id == 1 || $user->hasSuperAdmin() || str_contains(strtolower($user->rol->nombre ?? ''), 'admin'));
+                    $isLiderUserNotif = $user && ($user->rol_id == 3 || str_contains(strtolower($user->rol->nombre ?? ''), 'lider'));
+                    
+                    if ($isAdminUserNotif) {
+                        $solicitudesRoute = route('sgc.admin.solicitudes.index');
+                        $solicitudesText = 'Ver Centro de Solicitudes';
+                    } elseif ($isLiderUserNotif) {
+                        $solicitudesRoute = route('sgc.lider_area.solicitudes.index');
+                        $solicitudesText = 'Ver Mis Solicitudes';
+                    } else {
+                        $solicitudesRoute = route('sgc.solicitudes.index');
+                        $solicitudesText = 'Ver Solicitudes a Evaluar';
+                    }
                 @endphp
                 <div class="text-center py-2 bg-light border-top">
                     <a href="{{ $solicitudesRoute }}" class="text-decoration-none fw-bold" style="font-size: 11.5px; color: #39A900;">

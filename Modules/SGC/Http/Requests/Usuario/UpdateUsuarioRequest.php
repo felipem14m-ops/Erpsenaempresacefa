@@ -4,10 +4,17 @@ namespace Modules\SGC\Http\Requests\Usuario;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Class UpdateUsuarioRequest
+ * 
+ * UpdateUsuarioRequest
+ * Esto sirve para validar los datos de edición de un usuario existente, contemplando excepciones de unicidad y contraseña opcional.
+ */
 class UpdateUsuarioRequest extends FormRequest
 {
     /**
-     * Determina si el usuario está autorizado a realizar esta solicitud.
+     * authorize
+     * Esto sirve para verificar si el usuario autenticado tiene permisos para actualizar los datos del usuario.
      */
     public function authorize(): bool
     {
@@ -15,7 +22,8 @@ class UpdateUsuarioRequest extends FormRequest
     }
 
     /**
-     * Reglas de validación para actualizar la información de un usuario en el SGC.
+     * rules
+     * Esto sirve para definir las reglas de validación (nombre, usuario único exceptuando el actual, correo único exceptuando el actual, rol y contraseña opcional).
      */
     public function rules(): array
     {
@@ -32,7 +40,8 @@ class UpdateUsuarioRequest extends FormRequest
     }
 
     /**
-     * Mensajes de validación personalizados en español.
+     * messages
+     * Esto sirve para personalizar los mensajes de validación en español al actualizar el usuario.
      */
     public function messages(): array
     {

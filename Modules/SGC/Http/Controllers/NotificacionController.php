@@ -7,10 +7,19 @@ use Illuminate\Http\Request;
 use App\Models\Notificacion;
 use Illuminate\Http\JsonResponse;
 
+/**
+ * NotificacionController
+ * Esto sirve para gestionar el sistema de notificaciones internas en tiempo real del módulo SGC.
+ * Proporciona el feed de alertas recientes (radicación de solicitudes, revisiones, aprobaciones, rechazos),
+ * el contador de notificaciones no leídas y las acciones para marcarlas como leídas.
+ */
 class NotificacionController extends Controller
 {
+    private const MODULO = 'SGC';
     /**
-     * Retorna el listado de notificaciones recientes y el conteo de no leídas para el usuario autenticado.
+     * index
+     * Esto sirve para consultar las 10 notificaciones más recientes dirigidas al usuario en sesión activa,
+     * calculando el contador total de elementos no leídos y formateando la respuesta en formato JSON para el dropdown del navbar.
      */
     public function index(): JsonResponse
     {
@@ -51,7 +60,9 @@ class NotificacionController extends Controller
     }
 
     /**
-     * Marca una notificación específica como leída.
+     * marcarLeida
+     * Esto sirve para marcar una notificación individual como leída por su identificador único (ID),
+     * validando que pertenezca al usuario autenticado y estampando la fecha y hora exacta de lectura.
      */
     public function marcarLeida($id): JsonResponse
     {
@@ -71,7 +82,9 @@ class NotificacionController extends Controller
     }
 
     /**
-     * Marca todas las notificaciones pendientes del usuario como leídas.
+     * marcarTodasLeidas
+     * Esto sirve para actualizar masivamente el estado de todas las notificaciones pendientes del usuario autenticado a 'leídas',
+     * reduciendo a cero el contador de alertas pendientes en la interfaz.
      */
     public function marcarTodasLeidas(): JsonResponse
     {

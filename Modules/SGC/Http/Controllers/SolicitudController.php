@@ -11,46 +11,34 @@ use Modules\SGC\Models\Proceso;
 use Modules\SGC\Models\Area;
 use Modules\SGC\Models\TipoDocumento;
 use Modules\SGC\Models\Documento;
-use Modules\SGC\Models\VersionDoc;
-use Modules\SGC\Models\ListadoMaestro;
 use Modules\SGC\Models\Bitacora;
 use App\Models\Notificacion;
+use App\Models\User;
 use Modules\SGC\Http\Requests\Solicitud\StoreSolicitudRequest;
+use Modules\SGC\Services\ResolutorSolicitudService;
 use Modules\SGC\Events\SolicitudRadicada;
-use Modules\SGC\Events\SolicitudRespondida;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+
+/**
+ * Class SolicitudController
+ * 
+ * SolicitudController
+ * Esto sirve para coordinar la radicación, evaluación técnica, aprobación y rechazo de solicitudes documentales en el SGC.
+ * El middleware de cada ruta controla el acceso por permisos, manteniendo los métodos limpios y desacoplados de roles fijos.
+ */
 class SolicitudController extends Controller
 {
+    use AuthorizesRequests;
+
     /**
-     * Muestra la lista de solicitudes documentales.
-     * Si la petición es del Administrador, muestra la gestión de sus solicitudes radicadas.
-     * Si la petición es del Líder de Área, muestra su portal de radicación.
-     * Si es del Responsable de Calidad, muestra la Evaluación y Dictamen Documental general.
+     * index
+     * Esto sirve para mostrar la bandeja de evaluación técnica de solicitudes documentales para el Responsable de Calidad.
      */
     public function index(Request $request)
     {
-        $userId = auth()->id();
-        $isAdminRoute = request()->routeIs('sgc.admin.solicitudes.*') || request()->routeIs('sgc.admin.*');
-        $isAdminUser = auth()->check() && (auth()->user()->rol_id == 1 || str_contains(strtolower(auth()->user()->rol->nombre ?? ''), 'admin'));
-        $isLiderRoute = request()->routeIs('sgc.lider_area.*');
-        $isLiderUser = auth()->check() && (auth()->user()->rol_id == 3 || str_contains(strtolower(auth()->user()->rol->nombre ?? ''), 'lider'));
-
-        // Si es la ruta del Administrador o usuario con rol Administrador:
-        if ($isAdminRoute || ($isAdminUser && !request()->routeIs('sgc.resp_calidad.*'))) {
-            return $this->indexAdmin($request);
-        }
-
-        // Si es la ruta del Líder de Área o el usuario autenticado tiene rol Líder de Área:
-        if ($isLiderRoute || $isLiderUser) {
-            return $this->indexLiderArea($request);
-        }
-
-        // ==========================================
-        // VISTA RESPONSABLE DE CALIDAD (EVALUACIÓN)
-        // ==========================================
         $query = Solicitud::with(['documento', 'proceso', 'area', 'tipoDoc', 'solicitante', 'asignado'])
             ->orderBy('id', 'desc');
 
-        // Filtro de Búsqueda
         if ($request->filled('search')) {
             $search = trim($request->search);
             $query->where(function ($q) use ($search) {
@@ -67,7 +55,6 @@ class SolicitudController extends Controller
             });
         }
 
-        // Filtro por Estado
         if ($request->filled('estado') && $request->estado !== 'all') {
             $query->where('estado', $request->estado);
         }
@@ -78,35 +65,244 @@ class SolicitudController extends Controller
     }
 
     /**
-     * Muestra la vista de evaluación y dictamen de solicitud para Responsable de Calidad.
-     * Al ser consultada por primera vez, pasa automáticamente de 'radicada' a 'en_revision'
-     * y se notifica en tiempo real al Líder de Área solicitante.
+     * indexLiderArea
+     * Esto sirve para mostrar la bandeja de solicitudes radicadas por el Líder de Área autenticado.
+     */
+    public function indexLiderArea(Request $request)
+    {
+        $userId = auth()->id();
+        $query = Solicitud::with(['documento', 'proceso', 'area', 'tipoDoc', 'solicitante', 'asignado']);
+
+        if (!$request->has('ver_todos')) {
+            $query->where('solicitado_por', $userId);
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('numero', 'like', "%{$search}%")
+                  ->orWhere('justificacion', 'like', "%{$search}%")
+                  ->orWhere('nombre_propuesto', 'like', "%{$search}%")
+                  ->orWhereHas('documento', function ($qd) use ($search) {
+                      $qd->where('nombre', 'like', "%{$search}%")
+                         ->orWhere('codigo', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($request->filled('tipo') && $request->tipo !== 'all') {
+            $query->where('tipo', $request->tipo);
+        }
+
+        if ($request->filled('estado') && $request->estado !== 'all') {
+            $query->where('estado', $request->estado);
+        }
+
+        if ($request->filled('proceso_id') && $request->proceso_id !== 'all') {
+            $query->where('proceso_id', $request->proceso_id);
+        }
+
+        if ($request->filled('area_id') && $request->area_id !== 'all') {
+            $query->where('area_id', $request->area_id);
+        }
+
+        $baseMetricsQuery = !$request->has('ver_todos') ? Solicitud::where('solicitado_por', $userId) : Solicitud::query();
+        $totalRadicadas = (clone $baseMetricsQuery)->count();
+        $enTramite = (clone $baseMetricsQuery)->whereIn('estado', ['radicada', 'en_revision'])->count();
+        $aprobadas = (clone $baseMetricsQuery)->where('estado', 'aprobada')->count();
+        $rechazadas = (clone $baseMetricsQuery)->whereIn('estado', ['rechazada', 'devuelta', 'cancelada'])->count();
+
+        $solicitudes = $query->orderBy('id', 'desc')->paginate(10)->withQueryString();
+
+        $procesos = Proceso::where('activo', 1)->orderBy('nombre')->get();
+        $areas = Area::where('activo', 1)->orderBy('nombre')->get();
+        $tiposDoc = TipoDocumento::where('activo', 1)->orderBy('nombre')->get();
+        $documentos = Documento::with(['proceso', 'area', 'tipoDoc', 'versionActual'])
+            ->where('estado', 'vigente')
+            ->orderBy('codigo')
+            ->get();
+
+        $evaluadores = User::with('rol.permisos')
+            ->where('activo', 1)
+            ->where(function ($query) {
+                $query->whereHas('rol.permisos', function ($q) {
+                    $q->where('modulo', 'SGC')
+                      ->whereIn('accion', ['evaluar_solicitud', 'aprobar_solicitud', 'gestionar_roles_permisos']);
+                })
+                ->orWhereHas('rol', function ($q) {
+                    $q->whereIn('slug', ['superadmin', 'admin', 'administrador', 'resp_calidad', 'responsable_calidad']);
+                });
+            })
+            ->orderBy('nombre_completo')
+            ->get();
+
+        return view('sgc::Lider_Area.Solicitudes.index', compact(
+            'solicitudes',
+            'totalRadicadas',
+            'enTramite',
+            'aprobadas',
+            'rechazadas',
+            'procesos',
+            'areas',
+            'tiposDoc',
+            'documentos',
+            'evaluadores'
+        ));
+    }
+
+    /**
+     * indexAdmin
+     * Esto sirve para mostrar la consola integral de supervisión de solicitudes para el Administrador del Sistema.
+     */
+    public function indexAdmin(Request $request)
+    {
+        $userId = auth()->id();
+        $query = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'asignado']);
+
+        if ($request->filled('origen') && $request->origen === 'mis_solicitudes') {
+            $query->where('solicitado_por', $userId);
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('numero', 'like', "%{$search}%")
+                  ->orWhere('justificacion', 'like', "%{$search}%")
+                  ->orWhere('nombre_propuesto', 'like', "%{$search}%")
+                  ->orWhereHas('solicitante', function ($qs) use ($search) {
+                      $qs->where('nombre_completo', 'like', "%{$search}%")
+                         ->orWhere('nombre_usuario', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('area', function ($qa) use ($search) {
+                      $qa->where('nombre', 'like', "%{$search}%");
+                  })
+                  ->orWhereHas('documento', function ($qd) use ($search) {
+                      $qd->where('nombre', 'like', "%{$search}%")
+                         ->orWhere('codigo', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($request->filled('tipo') && $request->tipo !== 'all') {
+            $query->where('tipo', $request->tipo);
+        }
+
+        if ($request->filled('estado') && $request->estado !== 'all') {
+            $query->where('estado', $request->estado);
+        }
+
+        if ($request->filled('proceso_id') && $request->proceso_id !== 'all') {
+            $query->where('proceso_id', $request->proceso_id);
+        }
+
+        if ($request->filled('area_id') && $request->area_id !== 'all') {
+            $query->where('area_id', $request->area_id);
+        }
+
+        $baseMetricsQuery = ($request->filled('origen') && $request->origen === 'mis_solicitudes')
+            ? Solicitud::where('solicitado_por', $userId)
+            : Solicitud::query();
+
+        $totalRadicadas = (clone $baseMetricsQuery)->count();
+        $enTramite = (clone $baseMetricsQuery)->whereIn('estado', ['radicada', 'en_revision'])->count();
+        $aprobadas = (clone $baseMetricsQuery)->where('estado', 'aprobada')->count();
+        $rechazadas = (clone $baseMetricsQuery)->whereIn('estado', ['rechazada', 'devuelta', 'cancelada'])->count();
+
+        $solicitudes = $query->orderBy('id', 'desc')->paginate(10)->withQueryString();
+
+        $procesos = Proceso::where('activo', 1)->orderBy('nombre')->get();
+        $areas = Area::where('activo', 1)->orderBy('nombre')->get();
+        $tiposDoc = TipoDocumento::where('activo', 1)->orderBy('nombre')->get();
+        $documentos = Documento::with(['proceso', 'area', 'tipoDoc', 'versionActual'])
+            ->where('estado', 'vigente')
+            ->orderBy('codigo')
+            ->get();
+
+        return view('sgc::Admin.Solicitudes.index', compact(
+            'solicitudes',
+            'totalRadicadas',
+            'enTramite',
+            'aprobadas',
+            'rechazadas',
+            'procesos',
+            'areas',
+            'tiposDoc',
+            'documentos'
+        ));
+    }
+
+    /**
+     * showAdmin
+     * Esto sirve para renderizar la vista de detalle de una solicitud para el Administrador.
+     */
+    public function showAdmin($id)
+    {
+        $solicitud = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'asignado'])
+            ->findOrFail($id);
+
+        return view('sgc::Admin.Solicitudes.Detalle', compact('solicitud'));
+    }
+
+    /**
+     * showLiderArea
+     * Esto sirve para renderizar la vista de detalle de una solicitud para el Líder de Área.
+     */
+    public function showLiderArea($id)
+    {
+        $solicitud = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'asignado'])
+            ->findOrFail($id);
+
+        return view('sgc::Lider_Area.Solicitudes.Detalle', compact('solicitud'));
+    }
+
+    /**
+     * show
+     * Esto sirve para mostrar el detalle de una solicitud documental.
+     */
+    public function show($id)
+    {
+        $solicitud = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'asignado'])
+            ->findOrFail($id);
+
+        return view('sgc::Resp_Calidad.Solicitudes.aprobar', compact('solicitud'));
+    }
+
+    /**
+     * evaluar
+     * Esto sirve para abrir la consola de revisión técnica de una solicitud, marcándola 'en_revision' si estaba 'radicada'.
      */
     public function evaluar($id)
     {
         $solicitud = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'asignado'])
             ->findOrFail($id);
 
-        // Si la solicitud está radicada y entra a evaluación, pasa automáticamente a 'en_revision'
+        if (!$solicitud->estaPendiente()) {
+            return redirect()->route('sgc.solicitudes.show', $solicitud->id)
+                ->with('warning', "La solicitud N° {$solicitud->numero} ya fue resuelta anteriormente con estado '{$solicitud->estado}' y no puede evaluarse nuevamente.");
+        }
+
+        $this->authorize('resolver', $solicitud);
+
+        $userName = auth()->user()->nombre_completo ?? (auth()->user()->nombre_usuario ?? 'Evaluador SGC');
+
         if ($solicitud->estado === 'radicada') {
             $solicitud->estado = 'en_revision';
-            $solicitud->asignado_a = auth()->id();
+            if (!$solicitud->asignado_a) {
+                $solicitud->asignado_a = auth()->id();
+            }
             $solicitud->save();
 
-            // Notificación al Líder de Área
             if ($solicitud->solicitado_por) {
                 Notificacion::notificarUsuario(
                     $solicitud->solicitado_por,
                     'solicitud_en_revision',
                     "Solicitud en Revisión ({$solicitud->numero})",
-                    "Su solicitud {$solicitud->numero} ({$solicitud->tipo}) ha pasado a estado 'En Revisión' por el Responsable de Calidad.",
+                    "Su solicitud {$solicitud->numero} ({$solicitud->tipo}) ha pasado a estado 'En Revisión'.",
                     'solicitudes',
                     $solicitud->id
                 );
             }
 
-            // Registro en Bitácora
-            $userName = auth()->user()->nombre_completo ?? auth()->user()->nombre_usuario ?? 'Responsable de Calidad';
             Bitacora::registrar(
                 'Modificación',
                 "Solicitud N° {$solicitud->numero} pasó a estado 'En Revisión' por {$userName}.",
@@ -123,227 +319,113 @@ class SolicitudController extends Controller
     }
 
     /**
-     * Aprueba formalmente una solicitud documental y publica automáticamente
-     * el documento oficial en el Listado Maestro.
+     * aprobar
+     * Esto sirve para dictaminar la aprobación técnica de una solicitud documental y publicar el documento mediante ResolutorSolicitudService.
      */
-    public function aprobar(Request $request, $id)
+    public function aprobar(Request $request, $id, ResolutorSolicitudService $resolutorService)
     {
-        $solicitud = Solicitud::with(['documento', 'proceso', 'area', 'tipoDoc', 'solicitante'])->findOrFail($id);
-        $userId = auth()->id();
-        $userName = auth()->user()->nombre_completo ?? auth()->user()->nombre_usuario ?? 'Responsable de Calidad';
+        $solicitud = Solicitud::findOrFail($id);
 
-        DB::transaction(function () use ($solicitud, $request, $userId, $userName) {
-            $estadoAnterior = $solicitud->estado;
-            $solicitud->estado = 'aprobada';
-            $solicitud->observaciones_resp = $request->input('observaciones', 'Solicitud aprobada y validada técnicamente para su inclusión en el Listado Maestro.');
-            $solicitud->fecha_resolucion = now();
-            $solicitud->asignado_a = $userId;
-            $solicitud->save();
-
-            // =========================================================================
-            // PUBLICACIÓN AUTOMÁTICA EN LISTADO MAESTRO (DOCUMENTO + VERSION)
-            // =========================================================================
-            if ($solicitud->tipo === 'Creación' || $solicitud->tipo === 'creacion') {
-                // 1. Generar código documental oficial estandarizado
-                $tipoPrefix = $solicitud->tipoDoc?->codigo ?? 'PR';
-                $areaPrefix = $solicitud->area?->codigo ?? 'AG';
-                $consecutivo = Documento::where('proceso_id', $solicitud->proceso_id)->count() + 1;
-                $codigoDoc = sprintf('%s-%s-%03d', $tipoPrefix, $areaPrefix, $consecutivo);
-
-                // Asegurar código único si ya existiera
-                while (Documento::where('codigo', $codigoDoc)->exists()) {
-                    $consecutivo++;
-                    $codigoDoc = sprintf('%s-%s-%03d', $tipoPrefix, $areaPrefix, $consecutivo);
-                }
-
-                // 2. Crear registro oficial en tabla documentos (vigente)
-                $documento = Documento::create([
-                    'codigo' => $codigoDoc,
-                    'nombre' => $solicitud->nombre_propuesto ?: "Documento Oficial {$codigoDoc}",
-                    'descripcion' => $solicitud->justificacion,
-                    'proceso_id' => $solicitud->proceso_id,
-                    'area_id' => $solicitud->area_id,
-                    'tipo_doc_id' => $solicitud->tipo_doc_id ?: 1,
-                    'responsable_id' => $solicitud->solicitado_por ?: $userId,
-                    'estado' => 'vigente',
-                    'fecha_elaboracion' => now()->toDateString(),
-                    'fecha_proxima_revision' => now()->addYear()->toDateString(),
-                    'fecha_publicacion' => now(),
-                    'creado_por' => $userId,
-                ]);
-
-                // 3. Crear primera versión oficial V1.0 en versiones_doc
-                $versionDoc = VersionDoc::create([
-                    'documento_id' => $documento->id,
-                    'numero_version' => '1.0',
-                    'descripcion_cambio' => $solicitud->justificacion ?: 'Emisión inicial del documento oficial aprobado.',
-                    'archivo_ruta' => $solicitud->adjunto_ruta ?: 'sgc/documentos/default.pdf',
-                    'archivo_nombre' => basename($solicitud->adjunto_ruta ?: 'documento.pdf'),
-                    'archivo_tamano_kb' => 125,
-                    'archivo_formato' => pathinfo($solicitud->adjunto_ruta ?? 'pdf', PATHINFO_EXTENSION) ?: 'pdf',
-                    'estado' => 'vigente',
-                    'publicado_por' => $userId,
-                    'fecha_publicacion' => now(),
-                    'creado_por' => $userId,
-                    'creado_en' => now(),
-                ]);
-
-                // 4. Registrar en el Listado Maestro oficial
-                ListadoMaestro::updateOrCreate(
-                    ['documento_id' => $documento->id],
-                    [
-                        'version_id' => $versionDoc->id,
-                        'proceso_id' => $documento->proceso_id,
-                        'publicado_por' => $userId,
-                        'fecha_pub' => now(),
-                        'activo' => true,
-                    ]
-                );
-
-                // Vincular la solicitud con el nuevo documento creado
-                $solicitud->documento_id = $documento->id;
-                $solicitud->save();
-
-            } elseif ($solicitud->tipo === 'Modificación' || $solicitud->tipo === 'modificacion') {
-                $doc = $solicitud->documento;
-                if ($doc) {
-                    // Marcar versiones anteriores como obsoletas
-                    VersionDoc::where('documento_id', $doc->id)->update(['estado' => 'obsoleto']);
-
-                    // Crear nueva versión (V2.0 o sucesiva)
-                    $versionActual = $doc->versiones()->max('numero_version') ?? '1.0';
-                    $nextVerNum = is_numeric($versionActual) ? number_format((float)$versionActual + 1.0, 1) : '2.0';
-
-                    $nuevaVersion = VersionDoc::create([
-                        'documento_id' => $doc->id,
-                        'numero_version' => $nextVerNum,
-                        'descripcion_cambio' => $solicitud->descripcion_cambio ?: ($solicitud->justificacion ?: 'Modificación oficial aprobada.'),
-                        'archivo_ruta' => $solicitud->adjunto_ruta ?: 'sgc/documentos/default.pdf',
-                        'archivo_nombre' => basename($solicitud->adjunto_ruta ?: 'documento_v2.pdf'),
-                        'archivo_tamano_kb' => 150,
-                        'archivo_formato' => pathinfo($solicitud->adjunto_ruta ?? 'pdf', PATHINFO_EXTENSION) ?: 'pdf',
-                        'estado' => 'vigente',
-                        'publicado_por' => $userId,
-                        'fecha_publicacion' => now(),
-                        'creado_por' => $userId,
-                        'creado_en' => now(),
-                    ]);
-
-                    $doc->update([
-                        'estado' => 'vigente',
-                        'fecha_proxima_revision' => now()->addYear()->toDateString(),
-                        'actualizado_en' => now(),
-                    ]);
-
-                    ListadoMaestro::updateOrCreate(
-                        ['documento_id' => $doc->id],
-                        [
-                            'version_id' => $nuevaVersion->id,
-                            'proceso_id' => $doc->proceso_id,
-                            'publicado_por' => $userId,
-                            'fecha_pub' => now(),
-                            'activo' => true,
-                        ]
-                    );
-                }
-            } elseif ($solicitud->tipo === 'Eliminación' || $solicitud->tipo === 'eliminacion') {
-                $doc = $solicitud->documento;
-                if ($doc) {
-                    $doc->update([
-                        'estado' => 'obsoleto',
-                        'fecha_obsolescencia' => now(),
-                    ]);
-                    ListadoMaestro::where('documento_id', $doc->id)->update(['activo' => false]);
-                }
+        if (!$solicitud->estaPendiente()) {
+            $mensaje = "La solicitud N° {$solicitud->numero} ya fue resuelta anteriormente con estado '{$solicitud->estado}' y no puede procesarse nuevamente.";
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => $mensaje], 409);
             }
+            return redirect()->back()->with('error', $mensaje);
+        }
 
-            // =========================================================================
-            // NOTIFICACIÓN AL LÍDER DE ÁREA
-            // =========================================================================
-            if ($solicitud->solicitado_por) {
-                Notificacion::notificarUsuario(
-                    $solicitud->solicitado_por,
-                    'solicitud_aprobada',
-                    "¡Solicitud Aprobada y Publicada! ({$solicitud->numero})",
-                    "Su solicitud {$solicitud->numero} ha sido APROBADA y el documento oficial ha sido incorporado al Listado Maestro vigente.",
-                    'solicitudes',
-                    $solicitud->id
-                );
+        $this->authorize('resolver', $solicitud);
+
+        $observaciones = $request->input('observaciones');
+        $usuario = auth()->user();
+
+        try {
+            $resolutorService->aprobar($solicitud, $usuario, $observaciones);
+        } catch (\DomainException $e) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => $e->getMessage()], 409);
             }
+            return redirect()->back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            \Log::error("Error al aprobar solicitud ID {$id}: " . $e->getMessage(), ['exception' => $e]);
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => 'Error al procesar la aprobación: ' . $e->getMessage()], 422);
+            }
+            return redirect()->back()->withInput()->with('error', 'Error al procesar la aprobación: ' . $e->getMessage());
+        }
 
-            // =========================================================================
-            // REGISTRO EN BITÁCORA
-            // =========================================================================
-            Bitacora::registrar(
-                'Aprobación',
-                "Solicitud N° {$solicitud->numero} ({$solicitud->tipo}) aprobada por {$userName} y publicada en el Listado Maestro.",
-                'solicitudes',
-                $solicitud->id,
-                ['estado' => $estadoAnterior],
-                ['estado' => 'aprobada', 'observaciones' => $solicitud->observaciones_resp],
-                'exitoso',
-                'Solicitudes'
-            );
-            event(new SolicitudRespondida($solicitud));
-        });
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => "La solicitud N° {$solicitud->numero} ha sido aprobada y el documento oficial ha sido publicado exitosamente en el Listado Maestro.",
+                'solicitud' => $solicitud->fresh(),
+            ]);
+        }
 
-        return redirect()->route('sgc.solicitudes.index')
+        return redirect()->back()
             ->with('success', "La solicitud N° {$solicitud->numero} ha sido aprobada y el documento oficial ha sido publicado exitosamente en el Listado Maestro.");
     }
 
     /**
-     * Rechaza formalmente una solicitud documental con observaciones.
+     * rechazar
+     * Esto sirve para rechazar una solicitud documental registrando las observaciones técnicas correspondientes.
      */
-    public function rechazar(Request $request, $id)
+    public function rechazar(Request $request, $id, ResolutorSolicitudService $resolutorService)
     {
         $solicitud = Solicitud::findOrFail($id);
-        $userId = auth()->id();
-        $userName = auth()->user()->nombre_completo ?? auth()->user()->nombre_usuario ?? 'Responsable de Calidad';
 
-        $estadoAnterior = $solicitud->estado;
-        $solicitud->estado = 'rechazada';
-        $solicitud->observaciones_resp = $request->input('observaciones', 'Solicitud rechazada por observaciones técnicas de Calidad.');
-        $solicitud->fecha_resolucion = now();
-        $solicitud->asignado_a = $userId;
-        $solicitud->save();
-
-        // Notificación al Líder de Área
-        if ($solicitud->solicitado_por) {
-            Notificacion::notificarUsuario(
-                $solicitud->solicitado_por,
-                'solicitud_rechazada',
-                "Solicitud Rechazada ({$solicitud->numero})",
-                "Su solicitud {$solicitud->numero} fue rechazada con la siguiente observación: {$solicitud->observaciones_resp}",
-                'solicitudes',
-                $solicitud->id
-            );
-
-            event(new SolicitudRespondida($solicitud));
+        if (!$solicitud->estaPendiente()) {
+            $mensaje = "La solicitud N° {$solicitud->numero} ya fue resuelta anteriormente con estado '{$solicitud->estado}' y no puede procesarse nuevamente.";
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => $mensaje], 409);
+            }
+            return redirect()->back()->with('error', $mensaje);
         }
 
-        // Registro en bitácora
-        Bitacora::registrar(
-            'Rechazo',
-            "Solicitud N° {$solicitud->numero} rechazada por {$userName}.",
-            'solicitudes',
-            $solicitud->id,
-            ['estado' => $estadoAnterior],
-            ['estado' => 'rechazada', 'observaciones' => $solicitud->observaciones_resp],
-            'exitoso',
-            'Solicitudes'
-        );
+        $this->authorize('resolver', $solicitud);
 
-        return redirect()->route('sgc.solicitudes.index')
-            ->with('warning', "La solicitud N° {$solicitud->numero} ha sido rechazada. Se notificó al Líder de Área con las observaciones registradas.");
+        $observaciones = $request->input('observaciones', '');
+        if (empty(trim($observaciones))) {
+            $observaciones = 'Solicitud rechazada en evaluación técnica documental.';
+        }
+
+        $usuario = auth()->user();
+
+        try {
+            $resolutorService->rechazar($solicitud, $usuario, $observaciones);
+        } catch (\DomainException $e) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => $e->getMessage()], 409);
+            }
+            return redirect()->back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            \Log::error("Error al rechazar solicitud ID {$id}: " . $e->getMessage(), ['exception' => $e]);
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => 'Error al procesar el rechazo: ' . $e->getMessage()], 422);
+            }
+            return redirect()->back()->withInput()->with('error', 'Error al procesar el rechazo: ' . $e->getMessage());
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => "La solicitud N° {$solicitud->numero} ha sido rechazada. Se notificó al solicitante con las observaciones registradas.",
+                'solicitud' => $solicitud->fresh(),
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('warning', "La solicitud N° {$solicitud->numero} ha sido rechazada. Se notificó al solicitante con las observaciones registradas.");
     }
 
     /**
-     * Radica una nueva solicitud en el sistema SGC (Líder de Área).
+     * store
+     * Esto sirve para radicar una nueva solicitud documental (Creación, Modificación o Eliminación).
      */
     public function store(StoreSolicitudRequest $request)
     {
         $userId = auth()->id() ?? 1;
-        $userName = auth()->user()->nombre_completo ?? auth()->user()->nombre_usuario ?? 'Líder de Área';
+        $userName = auth()->user()->nombre_completo ?? (auth()->user()->nombre_usuario ?? 'Líder de Área');
 
         $solicitud = DB::transaction(function () use ($request, $userId, $userName) {
             $year = date('Y');
@@ -383,31 +465,15 @@ class SolicitudController extends Controller
                 'descripcion_cambio' => $request->descripcion_cambio,
                 'adjunto_ruta' => $adjuntoRuta,
                 'solicitado_por' => $userId,
+                'asignado_a' => $request->asignado_a,
                 'fecha_radicacion' => now(),
                 'creado_en' => now(),
                 'actualizado_en' => now(),
             ]);
 
-            // Cargar relaciones para notificación y bitácora
-            $sol->load(['area', 'proceso', 'tipoDoc']);
+            $sol->load(['area', 'proceso', 'tipoDoc', 'documento']);
             $areaNombre = $sol->area->nombre ?? 'Centro Agroindustrial';
 
-            // =========================================================================
-            // NOTIFICAR EN TIEMPO REAL AL RESPONSABLE DE CALIDAD Y ADMINISTRADORES
-            // =========================================================================
-            Notificacion::notificarRol(
-                [1, 2, 'admin', 'administrador', 'resp_calidad', 'responsable_calidad'],
-                'solicitud_radicada',
-                "Nueva Solicitud Radicada ({$sol->numero})",
-                "El Líder de Área '{$userName}' ha radicado la solicitud {$sol->numero} ({$sol->tipo}) para el área '{$areaNombre}'.",
-                'solicitudes',
-                $sol->id,
-                $userId
-            );
-
-            // =========================================================================
-            // REGISTRO EN BITÁCORA
-            // =========================================================================
             Bitacora::registrar(
                 'Creación',
                 "Radicó la solicitud de {$sol->tipo} N° {$sol->numero} para el área {$areaNombre}.",
@@ -415,192 +481,30 @@ class SolicitudController extends Controller
                 $sol->id,
                 null,
                 [
-                    'numero' => $sol->numero,
-                    'tipo' => $sol->tipo,
+                    'numero'     => $sol->numero,
+                    'tipo'       => $sol->tipo,
                     'proceso_id' => $sol->proceso_id,
-                    'area_id' => $sol->area_id
+                    'area_id'    => $sol->area_id,
+                    'asignado_a' => $sol->asignado_a,
                 ],
                 'exitoso',
-                'Solicitudes',
+                'SGC',
                 $userId
             );
 
             return $sol;
         });
 
-        $redirectRoute = (request()->routeIs('sgc.admin.*') || (auth()->check() && (auth()->user()->rol_id == 1 || str_contains(strtolower(auth()->user()->rol->nombre ?? ''), 'admin'))))
-            ? route('sgc.admin.solicitudes.index')
-            : route('sgc.lider_area.solicitudes.index');
+        // Disparar evento de Solicitud Radicada fuera y después de la transacción
+        event(new SolicitudRadicada($solicitud));
 
-        return redirect($redirectRoute)
-            ->with('success', "Solicitud N° {$solicitud->numero} radicada exitosamente ante Calidad. Se ha notificado al Responsable de Calidad.");
+        return redirect()->back()
+            ->with('success', "Solicitud N° {$solicitud->numero} radicada exitosamente ante Calidad. Se ha notificado al Responsable asignado.");
     }
 
     /**
-     * Muestra las solicitudes radicadas exclusivamente por el usuario Administrador autenticado.
-     */
-    public function indexAdmin(Request $request)
-    {
-        $userId = auth()->id();
-        $query = Solicitud::with(['documento', 'proceso', 'area', 'tipoDoc', 'solicitante', 'asignado'])
-            ->where('solicitado_por', $userId);
-
-        if ($request->filled('search')) {
-            $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('numero', 'like', "%{$search}%")
-                  ->orWhere('justificacion', 'like', "%{$search}%")
-                  ->orWhere('nombre_propuesto', 'like', "%{$search}%")
-                  ->orWhereHas('documento', function ($qd) use ($search) {
-                      $qd->where('nombre', 'like', "%{$search}%")
-                         ->orWhere('codigo', 'like', "%{$search}%");
-                  });
-            });
-        }
-
-        if ($request->filled('tipo') && $request->tipo !== 'all') {
-            $query->where('tipo', $request->tipo);
-        }
-
-        if ($request->filled('estado') && $request->estado !== 'all') {
-            $query->where('estado', $request->estado);
-        }
-
-        if ($request->filled('proceso_id') && $request->proceso_id !== 'all') {
-            $query->where('proceso_id', $request->proceso_id);
-        }
-
-        if ($request->filled('area_id') && $request->area_id !== 'all') {
-            $query->where('area_id', $request->area_id);
-        }
-
-        $baseMetricsQuery = Solicitud::where('solicitado_por', $userId);
-        $totalRadicadas = (clone $baseMetricsQuery)->count();
-        $enTramite = (clone $baseMetricsQuery)->whereIn('estado', ['radicada', 'en_revision'])->count();
-        $aprobadas = (clone $baseMetricsQuery)->where('estado', 'aprobada')->count();
-        $rechazadas = (clone $baseMetricsQuery)->whereIn('estado', ['rechazada', 'devuelta', 'cancelada'])->count();
-
-        $solicitudes = $query->orderBy('id', 'desc')->paginate(10)->appends($request->all());
-
-        $procesos = Proceso::where('activo', 1)->orderBy('nombre')->get();
-        $areas = Area::where('activo', 1)->orderBy('nombre')->get();
-        $tiposDoc = TipoDocumento::where('activo', 1)->orderBy('nombre')->get();
-        $documentos = Documento::with(['proceso', 'area', 'tipoDoc', 'versionActual'])
-            ->where('estado', 'vigente')
-            ->orderBy('codigo')
-            ->get();
-
-        return view('sgc::Admin.Solicitudes.index', compact(
-            'solicitudes',
-            'totalRadicadas',
-            'enTramite',
-            'aprobadas',
-            'rechazadas',
-            'procesos',
-            'areas',
-            'tiposDoc',
-            'documentos'
-        ));
-    }
-
-    /**
-     * Muestra el detalle completo de una solicitud para el Administrador.
-     */
-    public function showAdmin($id)
-    {
-        $solicitud = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'asignado'])
-            ->findOrFail($id);
-
-        return view('sgc::Admin.Solicitudes.Detalle', compact('solicitud'));
-    }
-
-    /**
-     * Vista de Solicitudes del Líder de Área.
-     */
-    protected function indexLiderArea(Request $request)
-    {
-        $userId = auth()->id();
-        $query = Solicitud::with(['documento', 'proceso', 'area', 'tipoDoc', 'solicitante', 'asignado']);
-
-        if (!request()->has('ver_todos')) {
-            $query->where('solicitado_por', $userId);
-        }
-
-        if ($request->filled('search')) {
-            $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('numero', 'like', "%{$search}%")
-                  ->orWhere('justificacion', 'like', "%{$search}%")
-                  ->orWhere('nombre_propuesto', 'like', "%{$search}%")
-                  ->orWhereHas('documento', function ($qd) use ($search) {
-                      $qd->where('nombre', 'like', "%{$search}%")
-                         ->orWhere('codigo', 'like', "%{$search}%");
-                  });
-            });
-        }
-
-        if ($request->filled('tipo') && $request->tipo !== 'all') {
-            $query->where('tipo', $request->tipo);
-        }
-
-        if ($request->filled('estado') && $request->estado !== 'all') {
-            $query->where('estado', $request->estado);
-        }
-
-        if ($request->filled('proceso_id') && $request->proceso_id !== 'all') {
-            $query->where('proceso_id', $request->proceso_id);
-        }
-
-        if ($request->filled('area_id') && $request->area_id !== 'all') {
-            $query->where('area_id', $request->area_id);
-        }
-
-        $baseMetricsQuery = !request()->has('ver_todos') ? Solicitud::where('solicitado_por', $userId) : Solicitud::query();
-        $totalRadicadas = (clone $baseMetricsQuery)->count();
-        $enTramite = (clone $baseMetricsQuery)->whereIn('estado', ['radicada', 'en_revision'])->count();
-        $aprobadas = (clone $baseMetricsQuery)->where('estado', 'aprobada')->count();
-        $rechazadas = (clone $baseMetricsQuery)->whereIn('estado', ['rechazada', 'devuelta', 'cancelada'])->count();
-
-        $solicitudes = $query->orderBy('id', 'desc')->paginate(10)->appends($request->all());
-
-        $procesos = Proceso::where('activo', 1)->orderBy('nombre')->get();
-        $areas = Area::where('activo', 1)->orderBy('nombre')->get();
-        $tiposDoc = TipoDocumento::where('activo', 1)->orderBy('nombre')->get();
-        $documentos = Documento::with(['proceso', 'area', 'tipoDoc', 'versionActual'])
-            ->where('estado', 'vigente')
-            ->orderBy('codigo')
-            ->get();
-
-        return view('sgc::Lider_Area.Solicitudes.index', compact(
-            'solicitudes',
-            'totalRadicadas',
-            'enTramite',
-            'aprobadas',
-            'rechazadas',
-            'procesos',
-            'areas',
-            'tiposDoc',
-            'documentos'
-        ));
-    }
-
-    /**
-     * Muestra el detalle completo de una solicitud documental (Líder o Admin).
-     */
-    public function show($id)
-    {
-        $solicitud = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'asignado'])
-            ->findOrFail($id);
-
-        if (request()->routeIs('sgc.admin.*') || (auth()->check() && (auth()->user()->rol_id == 1 || str_contains(strtolower(auth()->user()->rol->nombre ?? ''), 'admin')))) {
-            return view('sgc::Admin.Solicitudes.Detalle', compact('solicitud'));
-        }
-
-        return view('sgc::Lider_Area.Solicitudes.Detalle', compact('solicitud'));
-    }
-
-    /**
-     * Descarga el archivo adjunto/borrador de la solicitud.
+     * downloadAdjunto
+     * Esto sirve para descargar el archivo digital borrador de soporte de la solicitud documental.
      */
     public function downloadAdjunto($id)
     {

@@ -205,7 +205,7 @@
                         </div>
 
                         <!-- Download Icon -->
-                        <a href="{{ route('sgc.lider_area.solicitudes.download-adjunto', $solicitud->id) }}" class="btn btn-light btn-sm border rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 text-secondary shadow-2xs" style="width: 36px; height: 36px;" title="Descargar Borrador">
+                        <a href="{{ route('sgc.solicitudes.download-adjunto', $solicitud->id) }}" class="btn btn-light btn-sm border rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 text-secondary shadow-2xs" style="width: 36px; height: 36px;" title="Descargar Borrador">
                             <i class="fas fa-download" style="font-size: 13px;"></i>
                         </a>
                     </div>

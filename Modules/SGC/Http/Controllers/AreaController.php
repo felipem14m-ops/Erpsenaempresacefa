@@ -8,12 +8,20 @@ use Modules\SGC\Http\Requests\Area\AreaRequest;
 use Modules\SGC\Models\Area;
 use Modules\SGC\Traits\RegistraBitacora;
 
+/**
+ * AreaController
+ * Esto sirve para administrar el catálogo de áreas y dependencias institucionales del Sistema de Gestión de Calidad (SGC).
+ * Permite registrar nuevas áreas vinculadas a macroprocesos, actualizar sus metadatos, alternar su estado operativo y gestionar su eliminación segura.
+ */
 class AreaController extends Controller
 {
     use RegistraBitacora;
 
     /**
-     * Registra una nueva área en el SGC.
+     * store
+     * Esto sirve para registrar una nueva área en la base de datos del SGC.
+     * Valida los datos recibidos mediante AreaRequest, estandariza el código en mayúsculas, asigna el estado activo por defecto,
+     * ejecuta la inserción dentro de una transacción segura y registra la acción en la bitácora de trazabilidad.
      */
     public function store(AreaRequest $request)
     {
@@ -33,7 +41,10 @@ class AreaController extends Controller
     }
 
     /**
-     * Actualiza los datos de un área existente.
+     * update
+     * Esto sirve para actualizar la información de un área existente en el catálogo.
+     * Valida la estructura mediante AreaRequest, actualiza los campos correspondientes dentro de una transacción
+     * y genera un registro de auditoría en la bitácora con los valores anteriores y nuevos para preservar la trazabilidad.
      */
     public function update(AreaRequest $request, Area $area)
     {
@@ -50,7 +61,10 @@ class AreaController extends Controller
     }
 
     /**
-     * Alterna el estado activo / inactivo del área.
+     * toggleStatus
+     * Esto sirve para alternar el estado operativo (activo/inactivo) de un área determinada.
+     * Invierte el valor booleano del campo 'activo', guarda los cambios en base de datos de manera transaccional
+     * y registra el evento de cambio de estado en la bitácora institucional.
      */
     public function toggleStatus(Area $area)
     {
@@ -65,7 +79,10 @@ class AreaController extends Controller
     }
 
     /**
-     * Elimina un área verificando que no tenga documentos asociados.
+     * destroy
+     * Esto sirve para eliminar un área del catálogo institucional.
+     * Realiza una validación previa de integridad referencial asegurando que no tenga documentos asociados;
+     * de cumplir con la condición, ejecuta el borrado físico y registra el evento de eliminación en la bitácora.
      */
     public function destroy(Area $area)
     {

@@ -40,7 +40,7 @@
                     
                     <!-- 1. Inicio / Dashboard Líder -->
                     @php
-                        $isInicioActive = request()->routeIs('sgc.lider_area.dashboard') || (request()->routeIs('sgc.dashboard') && (auth()->check() && str_contains(strtolower(auth()->user()->rol->nombre ?? ''), 'lider')));
+                        $isInicioActive = request()->routeIs('sgc.lider_area.dashboard');
                     @endphp
                     <li class="nav-item">
                         <a href="{{ route('sgc.lider_area.dashboard') }}" 
@@ -52,9 +52,9 @@
                     </li>
 
                     <!-- 2. Solicitudes -->
-                    @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'consultar_solicitud|crear_solicitud|aprobar_solicitud|rechazar_solicitud')))
+                    @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'crear_solicitud') || auth()->user()->tieneAccesoModulo('SGC', 'consultar_solicitud')))
                         @php
-                            $isHistorialActive = request()->routeIs('sgc.lider_area.solicitudes.*') || request()->routeIs('sgc.solicitudes.*');
+                            $isHistorialActive = request()->routeIs('sgc.lider_area.solicitudes.*');
                             $liderPendingCount = auth()->check() ? \Modules\SGC\Models\Solicitud::where('solicitado_por', auth()->id())->whereIn('estado', ['radicada', 'en_revision'])->count() : 0;
                         @endphp
                         <li class="nav-item">

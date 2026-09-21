@@ -4,6 +4,9 @@ namespace Modules\SGC\Providers;
 
 use Nwidart\Modules\Support\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Gate;
+use Modules\SGC\Models\Solicitud;
+use Modules\SGC\Policies\SolicitudPolicy;
 
 class SGCServiceProvider extends ModuleServiceProvider
 {
@@ -42,6 +45,9 @@ class SGCServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+
+        // Registrar políticas de autorización del módulo SGC
+        Gate::policy(Solicitud::class, SolicitudPolicy::class);
 
         \Illuminate\Support\Facades\View::composer(
             ['sgc::layouts.NavbarAdmin', 'sgc::Lider_Area.Dashboard', 'sgc::Lider_Area.*'],

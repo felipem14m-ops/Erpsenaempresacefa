@@ -52,7 +52,7 @@
                     <!-- 2. Gestión de Usuarios -->
                     @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'gestionar_usuarios')))
                         @php
-                            $isUsuariosActive = request()->routeIs('sgc.usuarios.*') || request()->routeIs('sgc.users.*');
+                            $isUsuariosActive = request()->routeIs('sgc.usuarios.*');
                         @endphp
                         <li class="nav-item">
                             <a href="{{ route('sgc.usuarios.index') }}" class="nav-link d-flex align-items-center gap-3 {{ $isUsuariosActive ? 'active' : '' }}" title="Usuarios">
@@ -76,10 +76,10 @@
                     @endif
 
                     <!-- 2.2. Solicitudes SGC -->
-                    @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'consultar_solicitud|crear_solicitud|aprobar_solicitud|rechazar_solicitud')))
+                    @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'gestionar_roles_permisos') || auth()->user()->tieneAccesoModulo('SGC', 'consultar_solicitud')))
                         @php
-                            $isSolicitudesAdminActive = request()->routeIs('sgc.solicitudes.*') || request()->routeIs('sgc.admin.solicitudes.*');
-                            $adminPendingSolicitudes = \Modules\SGC\Models\Solicitud::where('solicitado_por', auth()->id())->whereIn('estado', ['radicada', 'en_revision'])->count();
+                            $isSolicitudesAdminActive = request()->routeIs('sgc.admin.solicitudes.*');
+                            $adminPendingSolicitudes = \Modules\SGC\Models\Solicitud::whereIn('estado', ['radicada', 'en_revision'])->count();
                         @endphp
                         <li class="nav-item">
                             <a href="{{ route('sgc.admin.solicitudes.index') }}" class="nav-link d-flex align-items-center justify-content-between gap-2 {{ $isSolicitudesAdminActive ? 'active' : '' }}" title="Solicitudes">
@@ -123,7 +123,7 @@
                     <!-- 5. Versiones -->
                     @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'gestionar_versiones')))
                         @php
-                            $isVersionesActive = request()->routeIs('sgc.versiones.*') || request()->routeIs('sgc.admin.versiones.*');
+                            $isVersionesActive = request()->routeIs('sgc.versiones.*');
                         @endphp
                         <li class="nav-item">
                             <a href="{{ route('sgc.versiones.index') }}" class="nav-link d-flex align-items-center gap-3 {{ $isVersionesActive ? 'active' : '' }}" title="Versiones">
@@ -136,7 +136,7 @@
                     <!-- 6. Trazabilidad -->
                     @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'ver_trazabilidad')))
                         @php
-                            $isTrazabilidadActive = request()->routeIs('sgc.trazabilidad.*') || request()->routeIs('sgc.admin.trazabilidad.*');
+                            $isTrazabilidadActive = request()->routeIs('sgc.trazabilidad.*');
                         @endphp
                         <li class="nav-item">
                             <a href="{{ route('sgc.trazabilidad.index') }}" class="nav-link d-flex align-items-center gap-3 {{ $isTrazabilidadActive ? 'active' : '' }}" title="Trazabilidad">
@@ -149,7 +149,7 @@
                     <!-- 7. Reportes -->
                     @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'ver_reportes')))
                         @php
-                            $isReportesActive = request()->routeIs('sgc.reportes.*') || request()->routeIs('sgc.admin.reportes.*');
+                            $isReportesActive = request()->routeIs('sgc.reportes.*');
                         @endphp
                         <li class="nav-item">
                             <a href="{{ route('sgc.reportes.index') }}" class="nav-link d-flex align-items-center gap-3 {{ $isReportesActive ? 'active' : '' }}" title="Reportes">

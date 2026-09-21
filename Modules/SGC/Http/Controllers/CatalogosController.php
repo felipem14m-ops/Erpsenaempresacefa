@@ -7,13 +7,17 @@ use Modules\SGC\Models\Proceso;
 use Modules\SGC\Models\Area;
 use Modules\SGC\Models\TipoDocumento;
 
+/**
+ * CatalogosController
+ * Esto sirve para coordinar y centralizar la visualización de los tres catálogos maestros del Sistema de Gestión de Calidad (SGC):
+ * Procesos institucionales, Áreas o dependencias operativas, y Tipos Documentales (formatos, guías, manuales, etc.).
+ */
 class CatalogosController extends Controller
 {
     /**
-     * Muestra la vista principal con los 3 catálogos maestros del SGC:
-     * 1. Procesos: Macroprocesos institucionales.
-     * 2. Áreas: Dependencias y unidades productivas vinculadas a un proceso.
-     * 3. Tipos Documentales: Catálogo global e independiente de formatos/tipologías (FO, IT, PR, MN, GU, RG).
+     * index
+     * Esto sirve para consultar y cargar simultáneamente los registros de Procesos, Áreas y Tipos Documentales junto con el conteo de sus documentos asociados,
+     * renderizando la interfaz de administración del catálogo maestro del SGC según la vista configurada.
      */
     public function index()
     {

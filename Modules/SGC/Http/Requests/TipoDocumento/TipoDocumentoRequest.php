@@ -4,10 +4,17 @@ namespace Modules\SGC\Http\Requests\TipoDocumento;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Class TipoDocumentoRequest
+ * 
+ * TipoDocumentoRequest
+ * Esto sirve para validar los datos al registrar o actualizar tipos de documentos (Formatos, Instructivos, Procedimientos, etc.) en el SGC.
+ */
 class TipoDocumentoRequest extends FormRequest
 {
     /**
-     * Determina si el usuario está autorizado a realizar esta solicitud.
+     * authorize
+     * Esto sirve para verificar si el usuario autenticado tiene permisos para gestionar tipos de documentos.
      */
     public function authorize(): bool
     {
@@ -15,7 +22,8 @@ class TipoDocumentoRequest extends FormRequest
     }
 
     /**
-     * Reglas de validación para crear o actualizar un tipo de documento.
+     * rules
+     * Esto sirve para definir las reglas de validación (código/sigla única, nombre y descripción) para los tipos documentales.
      */
     public function rules(): array
     {
@@ -30,7 +38,8 @@ class TipoDocumentoRequest extends FormRequest
     }
 
     /**
-     * Mensajes de error personalizados en español.
+     * messages
+     * Esto sirve para personalizar los mensajes de error en español para la validación de tipos documentales.
      */
     public function messages(): array
     {

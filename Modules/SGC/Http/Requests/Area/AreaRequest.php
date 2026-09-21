@@ -4,10 +4,17 @@ namespace Modules\SGC\Http\Requests\Area;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Class AreaRequest
+ * 
+ * AreaRequest
+ * Esto sirve para validar los datos de entrada al crear o actualizar un área en el módulo SGC.
+ */
 class AreaRequest extends FormRequest
 {
     /**
-     * Determina si el usuario está autorizado a realizar esta solicitud.
+     * authorize
+     * Esto sirve para determinar si el usuario autenticado tiene permisos para ejecutar esta solicitud de validación.
      */
     public function authorize(): bool
     {
@@ -15,7 +22,8 @@ class AreaRequest extends FormRequest
     }
 
     /**
-     * Reglas de validación para crear o actualizar un área.
+     * rules
+     * Esto sirve para definir las reglas de validación (código único, nombre, proceso asociado) para crear o editar un área.
      */
     public function rules(): array
     {
@@ -30,7 +38,8 @@ class AreaRequest extends FormRequest
     }
 
     /**
-     * Mensajes de error personalizados en español.
+     * messages
+     * Esto sirve para personalizar los mensajes de error en español para las validaciones del formulario de área.
      */
     public function messages(): array
     {

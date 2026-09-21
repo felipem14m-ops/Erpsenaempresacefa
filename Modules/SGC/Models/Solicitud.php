@@ -68,4 +68,28 @@ class Solicitud extends Model
     {
         return $this->belongsTo(User::class, 'asignado_a');
     }
+
+    /**
+     * Verifica si la solicitud está pendiente de resolución (radicada o en_revision).
+     */
+    public function estaPendiente(): bool
+    {
+        return in_array($this->estado, ['radicada', 'en_revision']);
+    }
+
+    /**
+     * Verifica si la solicitud ya fue resuelta (aprobada, rechazada, etc.).
+     */
+    public function estaResuelta(): bool
+    {
+        return in_array($this->estado, ['aprobada', 'rechazada', 'devuelta', 'cancelada']);
+    }
+
+    /**
+     * Scope para filtrar solicitudes pendientes de dictamen.
+     */
+    public function scopePendientes($query)
+    {
+        return $query->whereIn('estado', ['radicada', 'en_revision']);
+    }
 }

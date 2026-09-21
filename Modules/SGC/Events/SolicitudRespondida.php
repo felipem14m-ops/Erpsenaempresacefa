@@ -6,20 +6,20 @@ use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Modules\SGC\Models\Solicitud;
+use App\Models\User;
 
 class SolicitudRespondida
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $solicitud;
-
     /**
      * Create a new event instance.
      *
-     * @return void
+     * @param Solicitud $solicitud
+     * @param User $resolutor
      */
-    public function __construct(Solicitud $solicitud)
-    {
-        $this->solicitud = $solicitud;
-    }
+    public function __construct(
+        public readonly Solicitud $solicitud,
+        public readonly User $resolutor
+    ) {}
 }

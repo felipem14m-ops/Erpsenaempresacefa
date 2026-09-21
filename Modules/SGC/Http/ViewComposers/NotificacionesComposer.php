@@ -6,10 +6,17 @@ use Illuminate\View\View;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Notificacion;
 
+/**
+ * Class NotificacionesComposer
+ * 
+ * NotificacionesComposer
+ * Esto sirve para compartir automáticamente las notificaciones sin leer del usuario autenticado a todas las vistas del SGC.
+ */
 class NotificacionesComposer
 {
     /**
-     * Bind data to the view.
+     * compose
+     * Esto sirve para inyectar la colección de notificaciones no leídas en la vista que se está renderizando.
      *
      * @param  View  $view
      * @return void

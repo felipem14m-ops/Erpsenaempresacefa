@@ -26,14 +26,14 @@ use Modules\SGC\Http\Controllers\NotificacionController;
 
 Route::prefix('sgc')->name('sgc.')->group(function () {
 
-    // 1. Vista de Bienvenida Pública del SGC y Consulta de Documentos Vigentes
+    // 1. Vista Pública del SGC y Consulta de Documentos Vigentes
     Route::get('/', [SGCController::class, 'index'])->name('index');
     Route::get('/public/documentos/{id}/detalle', [SGCController::class, 'documentoDetallePublico'])->name('public.documento.detalle');
     Route::get('/public/documentos/{id}/preview', [SGCController::class, 'documentoPreviewPublico'])->name('public.documento.preview');
     Route::get('/public/documentos/{id}/pdf', [SGCController::class, 'documentoPdfPublico'])->name('public.documento.pdf');
     Route::get('/public/versiones/{versionId}/download', [SGCController::class, 'versionDownloadPublico'])->name('public.version.download');
 
-    // 2. Dashboards de Acceso General y Específico por Rol
+    // 2. Tableros de Control (Dashboards)
     Route::middleware(['auth', 'acceso.modulo:SGC'])->group(function () {
         Route::get('/dashboard', [SGCController::class, 'dashboard'])->name('dashboard');
         Route::get('/resp-calidad/dashboard', [SGCController::class, 'respCalidadDashboard'])->name('resp_calidad.dashboard');
@@ -77,13 +77,6 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
         Route::put('/usuarios/{user}', [UsuarioController::class, 'update'])->name('usuarios.update');
         Route::delete('/usuarios/{user}', [UsuarioController::class, 'destroy'])->name('usuarios.destroy');
         Route::post('/usuarios/{user}/toggle-status', [UsuarioController::class, 'toggleStatus'])->name('usuarios.toggle-status');
-
-        // Aliases compatibles en inglés
-        Route::get('/users', [UsuarioController::class, 'index'])->name('users.index');
-        Route::post('/users', [UsuarioController::class, 'store'])->name('users.store');
-        Route::put('/users/{user}', [UsuarioController::class, 'update'])->name('users.update');
-        Route::delete('/users/{user}', [UsuarioController::class, 'destroy'])->name('users.destroy');
-        Route::post('/users/{user}/toggle-status', [UsuarioController::class, 'toggleStatus'])->name('users.toggle-status');
     });
 
     // 5. Gestión de Roles y Permisos (Matriz y Catálogo)
@@ -122,39 +115,40 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
 
     // 7. Solicitudes Documentales
     Route::middleware(['auth'])->group(function () {
-        // Consulta de solicitudes (accesible para cualquier rol que pueda consultar, crear, aprobar o rechazar)
-        Route::middleware(['acceso.modulo:SGC,consultar_solicitud|crear_solicitud|aprobar_solicitud|rechazar_solicitud'])->group(function () {
-            Route::get('/solicitudes', [SolicitudController::class, 'index'])->name('solicitudes.index');
-            Route::get('/solicitudes/{id}', [SolicitudController::class, 'show'])->name('solicitudes.show')->where('id', '[0-9]+');
-            Route::get('/solicitudes/{id}/download-adjunto', [SolicitudController::class, 'downloadAdjunto'])->name('solicitudes.download-adjunto');
-
-            // Aliases de consulta para Líder de Área y Administrador
-            Route::get('/lider-area/solicitudes', [SolicitudController::class, 'index'])->name('lider_area.solicitudes.index');
-            Route::get('/lider-area/solicitudes/{id}', [SolicitudController::class, 'show'])->name('lider_area.solicitudes.show')->where('id', '[0-9]+');
-            Route::get('/lider-area/solicitudes/{id}/download-adjunto', [SolicitudController::class, 'downloadAdjunto'])->name('lider_area.solicitudes.download-adjunto');
-
-            Route::get('/admin/solicitudes', [SolicitudController::class, 'indexAdmin'])->name('admin.solicitudes.index');
-            Route::get('/admin/solicitudes/{id}', [SolicitudController::class, 'showAdmin'])->name('admin.solicitudes.show')->where('id', '[0-9]+');
-            Route::get('/admin/solicitudes/{id}/download-adjunto', [SolicitudController::class, 'downloadAdjunto'])->name('admin.solicitudes.download-adjunto');
-        });
-
-        // Radicación / Creación de solicitudes
+        // Radicación de solicitudes (Líder de Área)
         Route::middleware(['acceso.modulo:SGC,crear_solicitud'])->group(function () {
             Route::post('/solicitudes', [SolicitudController::class, 'store'])->name('solicitudes.store');
-            Route::post('/lider-area/solicitudes', [SolicitudController::class, 'store'])->name('lider_area.solicitudes.store');
-            Route::post('/admin/solicitudes', [SolicitudController::class, 'store'])->name('admin.solicitudes.store');
+            Route::get('/lider-area/solicitudes', [SolicitudController::class, 'indexLiderArea'])->name('lider_area.solicitudes.index');
+            Route::get('/lider-area/solicitudes/{id}', [SolicitudController::class, 'showLiderArea'])->name('lider_area.solicitudes.show')->where('id', '[0-9]+');
         });
 
-        // Evaluación y Aprobación
+        // Evaluación de solicitudes (Responsable de Calidad)
         Route::middleware(['acceso.modulo:SGC,aprobar_solicitud'])->group(function () {
+            Route::get('/solicitudes', [SolicitudController::class, 'index'])->name('solicitudes.index');
             Route::get('/solicitudes/{id}/evaluar', [SolicitudController::class, 'evaluar'])->name('solicitudes.evaluar');
+        });
+
+        // Aprobación y Rechazo (Resolución)
+        Route::middleware(['acceso.modulo:SGC,aprobar_solicitud'])->group(function () {
             Route::post('/solicitudes/{id}/aprobar', [SolicitudController::class, 'aprobar'])->name('solicitudes.aprobar');
         });
 
-        // Rechazo de solicitudes
         Route::middleware(['acceso.modulo:SGC,rechazar_solicitud'])->group(function () {
             Route::post('/solicitudes/{id}/rechazar', [SolicitudController::class, 'rechazar'])->name('solicitudes.rechazar');
         });
+
+        // Consola de Supervisión Integral (Administrador)
+        Route::middleware(['acceso.modulo:SGC,gestionar_roles_permisos'])->group(function () {
+            Route::get('/admin/solicitudes', [SolicitudController::class, 'indexAdmin'])->name('admin.solicitudes.index');
+            Route::get('/admin/solicitudes/{id}', [SolicitudController::class, 'showAdmin'])->name('admin.solicitudes.show')->where('id', '[0-9]+');
+        });
+
+        // Consulta de detalle y descarga de adjunto soporte
+        Route::middleware(['acceso.modulo:SGC,consultar_solicitud'])->group(function () {
+            Route::get('/solicitudes/{id}', [SolicitudController::class, 'show'])->name('solicitudes.show')->where('id', '[0-9]+');
+        });
+
+        Route::get('/solicitudes/{id}/download-adjunto', [SolicitudController::class, 'downloadAdjunto'])->name('solicitudes.download-adjunto');
     });
 
     // 8. Control y Gestión de Versiones Documentales
@@ -168,17 +162,12 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
         Route::post('/{id}/cambiar-estado', [VersionesController::class, 'cambiarEstado'])->name('cambiar-estado');
         Route::get('/{id}/download', [VersionesController::class, 'download'])->name('download');
     });
-    Route::middleware(['auth', 'acceso.modulo:SGC,gestionar_versiones'])->group(function () {
-        Route::get('/admin/versiones', [VersionesController::class, 'index'])->name('admin.versiones.index');
-        Route::get('/documentos/{id}/historial-versiones', [VersionesController::class, 'historialView'])->name('documentos.historial-versiones');
-    });
 
     // 9. Trazabilidad y Auditoría Documental
     Route::middleware(['auth', 'acceso.modulo:SGC,ver_trazabilidad'])->group(function () {
         Route::get('/trazabilidad', [TrazabilidadController::class, 'index'])->name('trazabilidad.index');
         Route::get('/trazabilidad/export', [TrazabilidadController::class, 'export'])->name('trazabilidad.export');
         Route::get('/trazabilidad/{id}', [TrazabilidadController::class, 'show'])->name('trazabilidad.show');
-        Route::get('/admin/trazabilidad', [TrazabilidadController::class, 'index'])->name('admin.trazabilidad.index');
     });
 
     // 10. Reportes e Indicadores de Calidad
@@ -186,7 +175,6 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
         Route::get('/reportes', [ReportesController::class, 'index'])->name('reportes.index');
         Route::get('/reportes/export/excel', [ReportesController::class, 'exportExcel'])->name('reportes.export.excel');
         Route::match(['get', 'post'], '/reportes/generar', [ReportesController::class, 'generar'])->name('reportes.generar');
-        Route::get('/admin/reportes', [ReportesController::class, 'index'])->name('admin.reportes.index');
     });
 
     // 11. Notificaciones del SGC

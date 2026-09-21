@@ -19,6 +19,12 @@ use Modules\SGC\Models\HistorialEstado;
 use Modules\SGC\Http\Requests\Documento\StoreDocumentoRequest;
 use Modules\SGC\Http\Requests\Documento\UpdateDocumentoRequest;
 
+/**
+ * DocumentoController
+ * Esto sirve para administrar el inventario y ciclo de vida de los documentos oficiales del Sistema de Gestión de Calidad (SGC).
+ * Gestiona el Listado Maestro documental, el registro inicial en estado Borrador, la edición de metadatos, la trazabilidad de versiones,
+ * el ranking de documentos frecuentes, la auditoría en bitácora y la descarga protegida de archivos digitales.
+ */
 class DocumentoController extends Controller
 {
     /**

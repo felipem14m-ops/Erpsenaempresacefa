@@ -13,10 +13,17 @@ use Modules\SGC\Models\Bitacora;
 use Modules\SGC\Models\VersionDoc;
 use Carbon\Carbon;
 
+/**
+ * ReportesController
+ * Esto sirve para procesar, estructurar y exportar los informes oficiales e indicadores de gestión del Sistema de Gestión de Calidad (SGC).
+ * Permite generar reportes en formato PDF institucional y exportaciones estructuradas en Excel/CSV (Listado Maestro, Solicitudes, Auditoría, Indicadores y Control de Cambios).
+ */
 class ReportesController extends Controller
 {
     /**
-     * Muestra la Consola de Reportes del SGC con diseño institucional.
+     * index
+     * Esto sirve para consultar las métricas clave de calidad (total de documentos, solicitudes del mes, tasa de aprobación, documentos próximos a vencer),
+     * cargar los catálogos de procesos y áreas y renderizar la consola principal de generación de reportes del SGC.
      */
     public function index(Request $request)
     {
@@ -64,7 +71,9 @@ class ReportesController extends Controller
     }
 
     /**
-     * Genera y descarga el reporte solicitado en PDF o Excel/CSV.
+     * generar
+     * Esto sirve para recibir los parámetros de filtrado (tipo de reporte, formato PDF o Excel, proceso y rango de fechas)
+     * y despachar la generación hacia el motor de PDF o hacia la generación del archivo Excel/CSV descargable.
      */
     public function generar(Request $request)
     {
@@ -82,7 +91,8 @@ class ReportesController extends Controller
     }
 
     /**
-     * Alias compatible para exportación Excel
+     * exportExcel
+     * Esto sirve como alias de compatibilidad de ruta directa para la descarga y exportación de reportes en formato Excel/CSV.
      */
     public function exportExcel(Request $request)
     {
@@ -90,7 +100,9 @@ class ReportesController extends Controller
     }
 
     /**
-     * Generación de archivo Excel/CSV con BOM UTF-8
+     * generarExcelReporte
+     * Esto sirve para construir dinámicamente un archivo estructurado CSV compatible con Microsoft Excel (con cabecera UTF-8 BOM institucional),
+     * transmitiendo los registros por streaming para optimizar el consumo de memoria en exportaciones masivas.
      */
     protected function generarExcelReporte($tipo, $procesoId, $fechaInicio, $fechaFin)
     {
@@ -204,7 +216,9 @@ class ReportesController extends Controller
     }
 
     /**
-     * Generación de PDF institucional descargable
+     * generarPdfReporte
+     * Esto sirve para consultar la información requerida, estructurar la vista imprimible con membrete y estilos institucionales
+     * y renderizar la plantilla PDF correspondiente lista para descarga o impresión.
      */
     protected function generarPdfReporte($tipo, $procesoId, $fechaInicio, $fechaFin)
     {

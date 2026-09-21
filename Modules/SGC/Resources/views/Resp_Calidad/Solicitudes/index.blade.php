@@ -95,9 +95,15 @@
                         <tr>
                             <!-- 1. Número -->
                             <td class="ps-4 py-3">
-                                <a href="{{ route('sgc.solicitudes.evaluar', $sol->id) }}" class="fw-bold text-decoration-none font-monospace" style="color: #39A900; font-size: 13.5px;">
-                                    {{ $sol->numero }}
-                                </a>
+                                @can('resolver', $sol)
+                                    <a href="{{ route('sgc.solicitudes.evaluar', $sol->id) }}" class="fw-bold text-decoration-none font-monospace" style="color: #39A900; font-size: 13.5px;" title="Evaluar Solicitud">
+                                        {{ $sol->numero }}
+                                    </a>
+                                @else
+                                    <a href="{{ route('sgc.solicitudes.show', $sol->id) }}" class="fw-bold text-decoration-none font-monospace" style="color: #39A900; font-size: 13.5px;" title="Ver Detalle de la Solicitud">
+                                        {{ $sol->numero }}
+                                    </a>
+                                @endcan
                             </td>
 
                             <!-- 2. Tipo -->
@@ -147,10 +153,18 @@
 
                             <!-- 7. Acciones -->
                             <td class="pe-4 py-3 text-end">
-                                <a href="{{ route('sgc.solicitudes.evaluar', $sol->id) }}" class="btn btn-sm btn-outline-success rounded-2 px-2.5 py-1 d-inline-flex align-items-center gap-1.5" title="Evaluar y Dictaminar Solicitud">
-                                    <i class="fas fa-clipboard-check"></i>
-                                    <span>Evaluar</span>
-                                </a>
+                                <div class="d-inline-flex align-items-center gap-1.5">
+                                    @can('resolver', $sol)
+                                        <a href="{{ route('sgc.solicitudes.evaluar', $sol->id) }}" class="btn btn-sm btn-success text-white rounded-2 px-2.5 py-1 d-inline-flex align-items-center gap-1.5 shadow-xs" style="background-color: #39A900; border: none; font-size: 12.5px;" title="Evaluar y Dictaminar Solicitud">
+                                            <i class="fas fa-clipboard-check"></i>
+                                            <span>Evaluar</span>
+                                        </a>
+                                    @endcan
+                                    <a href="{{ route('sgc.solicitudes.show', $sol->id) }}" class="btn btn-sm btn-outline-secondary rounded-2 px-2.5 py-1 d-inline-flex align-items-center gap-1.5" style="font-size: 12.5px;" title="Ver Detalle de la Solicitud">
+                                        <i class="fas fa-eye"></i>
+                                        <span>Ver detalle</span>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

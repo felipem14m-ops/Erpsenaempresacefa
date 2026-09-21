@@ -12,13 +12,20 @@ use Modules\SGC\Http\Requests\Permiso\PermisoSGCRequest;
 use Modules\SGC\Http\Requests\Permiso\AsignarPermisoSGCRequest;
 use Modules\SGC\Models\Bitacora;
 
+/**
+ * RolesPermisosController
+ * Esto sirve para administrar la matriz de seguridad basada en roles (RBAC) y el catálogo de permisos granulares del módulo SGC.
+ * Permite listar los roles institucionales, crear y editar permisos específicos de SGC, asignar y revocar permisos dinámicamente
+ * (con soporte AJAX en tiempo real) y auditar qué usuarios cuentan con acceso efectivo al módulo.
+ */
 class RolesPermisosController extends Controller
 {
     private const MODULO = 'SGC';
 
     /**
-     * Vista principal: catálogo de roles institucional,
-     * permisos del SGC categorizados y matriz de asignación interactiva.
+     * index
+     * Esto sirve para renderizar la matriz de asignación de roles y permisos del SGC,
+     * organizando la jerarquía institucional (Admin, Resp. Calidad, Líder de Área) y cargando las asignaciones vigentes.
      */
     public function index()
     {
@@ -43,7 +50,11 @@ class RolesPermisosController extends Controller
         return view('sgc::Admin.Roles-Permisos.index', compact('roles', 'permisos', 'asignaciones'));
     }
 
-    /** Crear un permiso nuevo para el módulo SGC */
+    /**
+     * storePermiso
+     * Esto sirve para registrar una nueva acción/permiso en el catálogo de seguridad exclusivo del módulo SGC,
+     * validando los datos con PermisoSGCRequest y registrando el evento en la bitácora de trazabilidad.
+     */
     public function storePermiso(PermisoSGCRequest $request)
     {
         $permiso = Permiso::create(array_merge($request->validated(), ['modulo' => self::MODULO]));
@@ -62,7 +73,11 @@ class RolesPermisosController extends Controller
         return back()->with('success', "Permiso '{$permiso->accion}' creado correctamente para el SGC.");
     }
 
-    /** Editar descripción o metadatos de un permiso */
+    /**
+     * updatePermiso
+     * Esto sirve para actualizar la descripción o los metadatos de un permiso existente perteneciente al módulo SGC,
+     * guardando la auditoría de valores anteriores y nuevos en la bitácora institucional.
+     */
     public function updatePermiso(PermisoSGCRequest $request, int $permisoId)
     {
         $permiso = Permiso::deModulo(self::MODULO)->findOrFail($permisoId);
@@ -83,7 +98,11 @@ class RolesPermisosController extends Controller
         return back()->with('success', 'Permiso actualizado.');
     }
 
-    /** Eliminar un permiso del SGC */
+    /**
+     * destroyPermiso
+     * Esto sirve para eliminar un permiso del catálogo del SGC,
+     * purgando previamente las asignaciones previas en la tabla intermedia rol_permisos y auditando la acción en la bitácora.
+     */
     public function destroyPermiso(int $permisoId)
     {
         $permiso = Permiso::deModulo(self::MODULO)->findOrFail($permisoId);
@@ -108,8 +127,9 @@ class RolesPermisosController extends Controller
     }
 
     /**
-     * Asignar un permiso de SGC a un rol.
-     * Soporta peticiones web estándar y AJAX en tiempo real.
+     * asignar
+     * Esto sirve para vincular un permiso del SGC a un rol institucional específico en la tabla rol_permisos,
+     * respondiendo de forma asíncrona en formato JSON para peticiones AJAX o redirigiendo con mensaje flash en peticiones web estándar.
      */
     public function asignar(AsignarPermisoSGCRequest $request)
     {
@@ -146,8 +166,9 @@ class RolesPermisosController extends Controller
     }
 
     /**
-     * Quitar un permiso de SGC de un rol.
-     * Soporta peticiones web estándar y AJAX en tiempo real.
+     * quitar
+     * Esto sirve para revocar la asociación de un permiso de un rol en la matriz de acceso del SGC,
+     * eliminando la tupla de la tabla rol_permisos y auditando la revocación en la bitácora del sistema.
      */
     public function quitar(AsignarPermisoSGCRequest $request)
     {
@@ -171,7 +192,7 @@ class RolesPermisosController extends Controller
         );
 
         if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
+            return response()->json([/**Para guardar sin recargar la pagina */
                 'success' => true,
                 'assigned' => false,
                 'message' => "Permiso '{$permiso->accion}' revocado de '{$rol->nombre}'.",
@@ -183,7 +204,10 @@ class RolesPermisosController extends Controller
         return back()->with('success', "Permiso '{$permiso->accion}' retirado del rol {$rol->nombre}.");
     }
 
-    /** Vista de usuarios que tienen acceso efectivo a SGC */
+    /**
+     * usuariosPorRol
+     * Esto sirve para consultar y paginar el listado de usuarios que cuentan con permisos efectivos de acceso al módulo SGC según su rol.
+     */
     public function usuariosPorRol()
     {
         $usuarios = User::with('rol')

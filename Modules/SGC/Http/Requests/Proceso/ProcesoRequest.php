@@ -4,10 +4,17 @@ namespace Modules\SGC\Http\Requests\Proceso;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Class ProcesoRequest
+ * 
+ * ProcesoRequest
+ * Esto sirve para validar los datos de entrada al crear o actualizar un proceso en el mapa de procesos del SGC.
+ */
 class ProcesoRequest extends FormRequest
 {
     /**
-     * Determina si el usuario está autorizado a realizar esta solicitud.
+     * authorize
+     * Esto sirve para determinar si el usuario autenticado tiene permisos para gestionar procesos.
      */
     public function authorize(): bool
     {
@@ -15,7 +22,8 @@ class ProcesoRequest extends FormRequest
     }
 
     /**
-     * Reglas de validación para crear o actualizar un proceso.
+     * rules
+     * Esto sirve para definir las reglas de validación (código único, nombre y descripción) de un proceso.
      */
     public function rules(): array
     {
@@ -30,7 +38,8 @@ class ProcesoRequest extends FormRequest
     }
 
     /**
-     * Mensajes de error personalizados en español.
+     * messages
+     * Esto sirve para personalizar los mensajes de error en español para la validación de procesos.
      */
     public function messages(): array
     {

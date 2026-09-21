@@ -4,10 +4,17 @@ namespace Modules\SGC\Http\Requests\Permiso;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Class PermisoSGCRequest
+ * 
+ * PermisoSGCRequest
+ * Esto sirve para validar los datos de creación o edición de permisos del sistema SGC.
+ */
 class PermisoSGCRequest extends FormRequest
 {
     /**
-     * Determina si el usuario está autorizado a realizar esta solicitud.
+     * authorize
+     * Esto sirve para verificar si el usuario autenticado tiene autorización para gestionar permisos del SGC.
      */
     public function authorize(): bool
     {
@@ -15,7 +22,8 @@ class PermisoSGCRequest extends FormRequest
     }
 
     /**
-     * Reglas de validación para crear/actualizar un permiso de SGC.
+     * rules
+     * Esto sirve para definir las reglas de validación (acción obligatoria, descripción opcional y módulo fijado en SGC).
      */
     public function rules(): array
     {
@@ -27,7 +35,8 @@ class PermisoSGCRequest extends FormRequest
     }
 
     /**
-     * El módulo NUNCA viene del formulario — se fuerza aquí para seguridad del módulo SGC.
+     * prepareForValidation
+     * Esto sirve para forzar e inyectar el valor del módulo 'SGC' antes de validar la petición, garantizando la seguridad.
      */
     protected function prepareForValidation(): void
     {
@@ -35,7 +44,8 @@ class PermisoSGCRequest extends FormRequest
     }
 
     /**
-     * Mensajes de error personalizados en español.
+     * messages
+     * Esto sirve para personalizar los mensajes de error en español para la validación del permiso.
      */
     public function messages(): array
     {

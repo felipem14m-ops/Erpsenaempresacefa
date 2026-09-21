@@ -289,7 +289,7 @@
                             <!-- 5. Borrador / Anexo -->
                             <td class="py-3">
                                 @if($sol->adjunto_ruta)
-                                    <a href="{{ route('sgc.lider_area.solicitudes.download-adjunto', $sol->id) }}" class="btn btn-sm btn-outline-success rounded-2 px-2 py-1 d-inline-flex align-items-center gap-1" title="Descargar borrador adjunto" style="font-size: 11.5px;">
+                                    <a href="{{ route('sgc.solicitudes.download-adjunto', $sol->id) }}" class="btn btn-sm btn-outline-success rounded-2 px-2 py-1 d-inline-flex align-items-center gap-1" title="Descargar borrador adjunto" style="font-size: 11.5px;">
                                         <i class="fas fa-file-arrow-down"></i>
                                         <span>Anexo</span>
                                     </a>
@@ -429,7 +429,7 @@
                                                                     <small class="text-muted" style="font-size: 10.5px;">{{ strtoupper(pathinfo($sol->adjunto_ruta, PATHINFO_EXTENSION)) }} · Adjunto</small>
                                                                 </div>
                                                             </div>
-                                                            <a href="{{ route('sgc.lider_area.solicitudes.download-adjunto', $sol->id) }}" class="btn btn-light btn-sm border rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;">
+                                                            <a href="{{ route('sgc.solicitudes.download-adjunto', $sol->id) }}" class="btn btn-light btn-sm border rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;">
                                                                 <i class="fas fa-download text-secondary" style="font-size: 12px;"></i>
                                                             </a>
                                                         </div>
@@ -518,29 +518,54 @@
                             <div class="card border rounded-4 bg-white shadow-xs p-4 h-100 d-flex flex-column justify-content-between">
                                 <div>
                                     
-                                    <!-- 1. Tipo de Solicitud (Radio buttons exactly as in image) -->
-                                    <div class="mb-4">
-                                        <label class="form-label small fw-semibold text-secondary mb-2" style="font-size: 13px;">
-                                            Tipo de Solicitud <span class="text-danger">*</span>
-                                        </label>
-                                        <div class="d-flex flex-wrap align-items-center gap-4">
-                                            <div class="form-check d-flex align-items-center gap-2 m-0">
-                                                <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_creacion" value="creacion" checked onchange="toggleModalTipo('creacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
-                                                <label class="form-check-label fw-semibold text-dark" for="modal_tipo_creacion" style="cursor: pointer; font-size: 13.5px;">
-                                                    Creación
-                                                </label>
+                                    <!-- 1. Tipo de Solicitud y Asignar Evaluador (Lado a Lado) -->
+                                    <div class="row g-3 align-items-center mb-3">
+                                        <!-- Tipo de Solicitud -->
+                                        <div class="col-12 col-md-7">
+                                            <label class="form-label small fw-semibold text-secondary mb-2" style="font-size: 13px;">
+                                                Tipo de Solicitud <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="d-flex flex-wrap align-items-center gap-3 gap-sm-4">
+                                                <div class="form-check d-flex align-items-center gap-2 m-0">
+                                                    <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_creacion" value="creacion" checked onchange="toggleModalTipo('creacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
+                                                    <label class="form-check-label fw-semibold text-dark" for="modal_tipo_creacion" style="cursor: pointer; font-size: 13.5px;">
+                                                        Creación
+                                                    </label>
+                                                </div>
+                                                <div class="form-check d-flex align-items-center gap-2 m-0">
+                                                    <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_modificacion" value="modificacion" onchange="toggleModalTipo('modificacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
+                                                    <label class="form-check-label fw-semibold text-dark" for="modal_tipo_modificacion" style="cursor: pointer; font-size: 13.5px;">
+                                                        Modificación
+                                                    </label>
+                                                </div>
+                                                <div class="form-check d-flex align-items-center gap-2 m-0">
+                                                    <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_eliminacion" value="eliminacion" onchange="toggleModalTipo('eliminacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
+                                                    <label class="form-check-label fw-semibold text-dark" for="modal_tipo_eliminacion" style="cursor: pointer; font-size: 13.5px;">
+                                                        Eliminación
+                                                    </label>
+                                                </div>
                                             </div>
-                                            <div class="form-check d-flex align-items-center gap-2 m-0">
-                                                <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_modificacion" value="modificacion" onchange="toggleModalTipo('modificacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
-                                                <label class="form-check-label fw-semibold text-dark" for="modal_tipo_modificacion" style="cursor: pointer; font-size: 13.5px;">
-                                                    Modificación
-                                                </label>
-                                            </div>
-                                            <div class="form-check d-flex align-items-center gap-2 m-0">
-                                                <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_eliminacion" value="eliminacion" onchange="toggleModalTipo('eliminacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
-                                                <label class="form-check-label fw-semibold text-dark" for="modal_tipo_eliminacion" style="cursor: pointer; font-size: 13.5px;">
-                                                    Eliminación
-                                                </label>
+                                        </div>
+
+                                        <!-- Asignar Evaluador -->
+                                        <div class="col-12 col-md-5">
+                                            <label class="form-label small fw-semibold text-secondary mb-1" style="font-size: 13px;" for="modal_asignado_a">
+                                                Asignar a Evaluador <span class="text-danger">*</span>
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-end-0 text-muted ps-2.5 pe-2" style="border-color: #e2e8f0;">
+                                                    <i class="fas fa-user-check text-success" style="font-size: 13px;"></i>
+                                                </span>
+                                                <select name="asignado_a" id="modal_asignado_a" class="form-select rounded-end-3 py-2 px-2.5 bg-white border border-start-0" style="font-size: 13px; border-color: #e2e8f0;" required>
+                                                    <option value="" disabled selected>Seleccione evaluador...</option>
+                                                    @if(isset($evaluadores) && count($evaluadores) > 0)
+                                                        @foreach($evaluadores as $evaluador)
+                                                            <option value="{{ $evaluador->id }}" {{ old('asignado_a') == $evaluador->id ? 'selected' : '' }}>
+                                                                {{ $evaluador->nombre_completo ?? $evaluador->nombre_usuario }} ({{ $evaluador->rol->nombre ?? 'Evaluador' }})
+                                                            </option>
+                                                        @endforeach
+                                                    @endif
+                                                </select>
                                             </div>
                                         </div>
                                     </div>
@@ -634,7 +659,7 @@
                                         </div>
                                     </div>
 
-                                    <!-- 4. Justificación de la Solicitud -->
+                                    <!-- 5. Justificación de la Solicitud -->
                                     <div class="mb-3">
                                         <label class="form-label small fw-semibold text-secondary mb-1" style="font-size: 13px;">
                                             Justificación de la Solicitud <span class="text-danger">*</span>

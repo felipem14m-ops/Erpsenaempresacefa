@@ -4,11 +4,17 @@ namespace Modules\SGC\Http\Requests\Usuario;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Class StoreUsuarioRequest
+ * 
+ * StoreUsuarioRequest
+ * Esto sirve para validar los datos de registro de un nuevo usuario y su asignación de rol en el sistema.
+ */
 class StoreUsuarioRequest extends FormRequest
 {
     /**
-     * Determina si el usuario está autorizado a realizar esta solicitud.
-     * La verificación general de acceso ya fue validada por el middleware de ruta.
+     * authorize
+     * Esto sirve para determinar si el usuario autenticado tiene permisos para crear usuarios.
      */
     public function authorize(): bool
     {
@@ -16,7 +22,8 @@ class StoreUsuarioRequest extends FormRequest
     }
 
     /**
-     * Reglas de validación para registrar un nuevo usuario en el SGC.
+     * rules
+     * Esto sirve para definir las reglas de validación (nombre, usuario único, correo único, rol válido y longitud de contraseña).
      */
     public function rules(): array
     {
@@ -31,7 +38,8 @@ class StoreUsuarioRequest extends FormRequest
     }
 
     /**
-     * Mensajes de validación personalizados en español.
+     * messages
+     * Esto sirve para personalizar los mensajes de error en español para el formulario de creación de usuario.
      */
     public function messages(): array
     {

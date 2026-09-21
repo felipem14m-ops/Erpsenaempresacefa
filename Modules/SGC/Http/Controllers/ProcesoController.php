@@ -33,7 +33,9 @@ class ProcesoController extends Controller
     }
 
     /**
-     * Actualiza los datos de un proceso existente.
+     * update
+     * Esto sirve para actualizar los datos identificativos (código, nombre, descripción) de un macroproceso existente.
+     * Valida las reglas de unicidad mediante ProcesoRequest, persiste los cambios de forma transaccional y audita en la bitácora los valores previos y nuevos.
      */
     public function update(ProcesoRequest $request, Proceso $proceso)
     {
@@ -50,7 +52,9 @@ class ProcesoController extends Controller
     }
 
     /**
-     * Alterna el estado activo / inactivo del proceso.
+     * toggleStatus
+     * Esto sirve para conmutar el estado de disponibilidad operativa (activo / inactivo) de un macroproceso.
+     * Invierte el campo booleano 'activo', actualiza la base de datos y deja registro del cambio de estado en la bitácora del SGC.
      */
     public function toggleStatus(Proceso $proceso)
     {
@@ -65,7 +69,10 @@ class ProcesoController extends Controller
     }
 
     /**
-     * Elimina un proceso verificando que no tenga áreas ni documentos vinculados.
+     * destroy
+     * Esto sirve para eliminar un macroproceso del sistema.
+     * Verifica previamente que no existan áreas ni documentos asociados a dicho proceso para proteger la integridad del mapa de procesos;
+     * de no existir dependencias, ejecuta la eliminación y la registra en bitácora.
      */
     public function destroy(Proceso $proceso)
     {

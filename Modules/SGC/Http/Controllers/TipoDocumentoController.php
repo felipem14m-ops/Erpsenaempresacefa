@@ -8,12 +8,20 @@ use Modules\SGC\Http\Requests\TipoDocumento\TipoDocumentoRequest;
 use Modules\SGC\Models\TipoDocumento;
 use Modules\SGC\Traits\RegistraBitacora;
 
+/**
+ * TipoDocumentoController
+ * Esto sirve para administrar la tipología y categorización documental normativa del SGC (formatos, instructivos, manuales, guías, procedimientos, etc.).
+ * Permite registrar nuevas tipologías documentales con su respectiva sigla o código, actualizar su información, conmutar su estado operativo y eliminarlas con validación de dependencias.
+ */
 class TipoDocumentoController extends Controller
 {
     use RegistraBitacora;
 
     /**
-     * Registra un nuevo tipo documental en el SGC.
+     * store
+     * Esto sirve para registrar una nueva tipología documental en la base de datos del SGC.
+     * Valida los datos recibidos mediante TipoDocumentoRequest, estandariza la sigla en mayúsculas, asigna el estado activo,
+     * efectúa la inserción de manera transaccional y genera la traza correspondiente en la bitácora.
      */
     public function store(TipoDocumentoRequest $request)
     {
@@ -32,7 +40,9 @@ class TipoDocumentoController extends Controller
     }
 
     /**
-     * Actualiza los datos de un tipo documental existente.
+     * update
+     * Esto sirve para modificar la información de una tipología documental existente.
+     * Valida la sigla y descripción mediante TipoDocumentoRequest, guarda los cambios de forma transaccional y registra el antes y después en la bitácora institucional.
      */
     public function update(TipoDocumentoRequest $request, TipoDocumento $tipoDocumento)
     {
@@ -49,7 +59,9 @@ class TipoDocumentoController extends Controller
     }
 
     /**
-     * Alterna el estado activo / inactivo del tipo documental.
+     * toggleStatus
+     * Esto sirve para alternar el estado activo / inactivo de un tipo documental en el sistema.
+     * Invierte el campo booleano 'activo', persiste la actualización y deja constancia del cambio en la bitácora de eventos.
      */
     public function toggleStatus(TipoDocumento $tipoDocumento)
     {
@@ -64,7 +76,10 @@ class TipoDocumentoController extends Controller
     }
 
     /**
-     * Elimina un tipo documental verificando que no tenga documentos asociados.
+     * destroy
+     * Esto sirve para eliminar un tipo documental del catálogo maestro.
+     * Valida previamente que no existan documentos vigentes o históricos asociados a dicha tipología;
+     * tras superar la validación, elimina el registro y audita la acción en la bitácora.
      */
     public function destroy(TipoDocumento $tipoDocumento)
     {

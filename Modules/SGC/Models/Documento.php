@@ -73,6 +73,41 @@ class Documento extends Model
         return $this->hasOne(VersionDoc::class, 'documento_id')->latestOfMany('id');
     }
 
+    /**
+     * Relación con la versión actualmente vigente del documento.
+     */
+    public function versionVigente()
+    {
+        return $this->hasOne(VersionDoc::class, 'documento_id')
+            ->ofMany(['id' => 'max'], function ($query) {
+                $query->where('estado', 'vigente');
+            });
+    }
+
+    /**
+     * Retorna la versión actualmente vigente del documento o null si no tiene ninguna.
+     */
+    public function getVersionVigente(): ?VersionDoc
+    {
+        return $this->versiones()->where('estado', 'vigente')->orderBy('id', 'desc')->first();
+    }
+
+    /**
+     * Scope para filtrar únicamente documentos en estado vigente.
+     */
+    public function scopeVigente($query)
+    {
+        return $query->where('estado', 'vigente');
+    }
+
+    /**
+     * Scope para filtrar únicamente documentos en estado obsoleto.
+     */
+    public function scopeObsoleto($query)
+    {
+        return $query->where('estado', 'obsoleto');
+    }
+
     public function historialEstados()
     {
         return $this->hasMany(HistorialEstado::class, 'documento_id')->orderBy('id', 'desc');

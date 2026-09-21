@@ -4,10 +4,17 @@ namespace Modules\SGC\Http\Requests\Documento;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Class UpdateDocumentoRequest
+ * 
+ * UpdateDocumentoRequest
+ * Esto sirve para validar los datos al actualizar la información general o archivo de un documento existente en el SGC.
+ */
 class UpdateDocumentoRequest extends FormRequest
 {
     /**
-     * Determina si el usuario está autorizado a realizar esta solicitud.
+     * authorize
+     * Esto sirve para verificar si el usuario autenticado tiene permisos para actualizar los metadatos o archivo del documento.
      */
     public function authorize(): bool
     {
@@ -15,7 +22,8 @@ class UpdateDocumentoRequest extends FormRequest
     }
 
     /**
-     * Reglas de validación para actualizar los datos de un documento existente en el SGC.
+     * rules
+     * Esto sirve para definir las reglas de validación (nombre, proceso, área, responsable, tipo y archivo opcional) al modificar un documento.
      */
     public function rules(): array
     {
@@ -32,7 +40,8 @@ class UpdateDocumentoRequest extends FormRequest
     }
 
     /**
-     * Mensajes de validación personalizados en español.
+     * messages
+     * Esto sirve para personalizar los mensajes de validación en español al actualizar un documento.
      */
     public function messages(): array
     {

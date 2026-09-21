@@ -11,10 +11,18 @@ use Modules\SGC\Http\Requests\Usuario\StoreUsuarioRequest;
 use Modules\SGC\Http\Requests\Usuario\UpdateUsuarioRequest;
 use Modules\SGC\Models\Bitacora;
 
+/**
+ * UsuarioController
+ * Esto sirve para administrar las cuentas de usuario, asignación de roles y estados de acceso en el módulo SGC.
+ * Proporciona el listado y filtrado de usuarios, registro con validación reforzada y hash seguro de contraseñas,
+ * edición de perfiles, conmutación de estado activo/inactivo y eliminación segura protegiendo la trazabilidad histórica institucional.
+ */
 class UsuarioController extends Controller
 {
     /**
-     * Muestra el listado de usuarios con filtros de búsqueda y rol.
+     * index
+     * Esto sirve para consultar y paginar el directorio de usuarios con acceso al SGC,
+     * permitiendo búsquedas textuales por nombre, usuario o correo, así como filtrado por rol institucional.
      */
     public function index(Request $request)
     {
@@ -38,15 +46,14 @@ class UsuarioController extends Controller
         $users = $query->paginate(10)->withQueryString();
         $roles = Rol::orderBy('id')->get();
 
-        if (view()->exists('sgc::Admin.Usuarios.Dashboard')) {
-            return view('sgc::Admin.Usuarios.Dashboard', compact('users', 'roles', 'search', 'rolId'));
-        }
-
-        return view('sgc::Admin.Users.index', compact('users', 'roles', 'search', 'rolId'));
+        return view('sgc::Admin.Usuarios.Dashboard', compact('users', 'roles', 'search', 'rolId'));
     }
 
     /**
-     * Guarda un nuevo usuario en el SGC utilizando StoreUsuarioRequest.
+     * store
+     * Esto sirve para registrar un nuevo usuario en la base de datos del SGC.
+     * Valida la unicidad y reglas mediante StoreUsuarioRequest, encripta la contraseña con Bcrypt, asigna el estado activo
+     * y genera la entrada de auditoría en la bitácora del sistema.
      */
     public function store(StoreUsuarioRequest $request)
     {
@@ -72,7 +79,10 @@ class UsuarioController extends Controller
     }
 
     /**
-     * Actualiza la información de un usuario existente utilizando UpdateUsuarioRequest.
+     * update
+     * Esto sirve para modificar los datos de un usuario existente en el SGC.
+     * Valida el formulario con UpdateUsuarioRequest, actualiza la contraseña únicamente si se suministró una nueva
+     * y audita en la bitácora los valores previos y nuevos del usuario.
      */
     public function update(UpdateUsuarioRequest $request, $id)
     {
@@ -104,7 +114,9 @@ class UsuarioController extends Controller
     }
 
     /**
-     * Alterna el estado activo/inactivo del usuario.
+     * toggleStatus
+     * Esto sirve para conmutar el estado de acceso (activar o desactivar) de un usuario en el SGC,
+     * impidiendo el inicio de sesión a usuarios inactivos y auditando el evento en la bitácora.
      */
     public function toggleStatus($id)
     {
@@ -129,26 +141,72 @@ class UsuarioController extends Controller
     }
 
     /**
-     * Elimina un usuario del sistema.
+     * destroy
+     * Esto sirve para eliminar un usuario del sistema o desactivarlo automáticamente si cuenta con registros históricos asociados
+     * (bitácora, solicitudes radicadas o evaluadas, autoría de documentos y versiones), protegiendo la integridad referencial y legal institucional.
      */
     public function destroy($id)
     {
         $user = User::findOrFail($id);
         $name = $user->full_name;
-        $user->delete();
 
-        Bitacora::registrar(
-            'Eliminación',
-            "Eliminó el usuario '{$name}' del sistema.",
-            'usuarios',
-            $id,
-            null,
-            null,
-            'exitoso',
-            'Usuarios'
-        );
+        // 1. Evitar que el usuario elimine su propia cuenta en sesión
+        if ((int)$user->id === (int)auth()->id()) {
+            return redirect()->back()->with('error', 'No puede eliminar su propia cuenta de usuario en sesión activa.');
+        }
 
-        return redirect()->back()->with('success', "Usuario '{$name}' eliminado correctamente.");
+        // 2. Verificar si el usuario cuenta con registros históricos asociados
+        $tieneHistorial = $user->bitacoras()->exists()
+            || $user->notificaciones()->exists()
+            || \Modules\SGC\Models\Solicitud::where('solicitado_por', $id)->orWhere('asignado_a', $id)->exists()
+            || \Modules\SGC\Models\Documento::where('creado_por', $id)->orWhere('responsable_id', $id)->exists()
+            || \Modules\SGC\Models\VersionDoc::where('creado_por', $id)->orWhere('publicado_por', $id)->exists()
+            || \Modules\SGC\Models\HistorialEstado::where('cambiado_por', $id)->exists();
+
+        if ($tieneHistorial) {
+            // Desactivar usuario en lugar de eliminación física para proteger la integridad referencial
+            $user->update(['activo' => false]);
+
+            Bitacora::registrar(
+                'Modificación',
+                "Desactivó la cuenta del usuario '{$name}' para preservar la trazabilidad institucional (posee registros históricos asociados).",
+                'usuarios',
+                $user->id,
+                ['activo' => true],
+                ['activo' => false],
+                'exitoso',
+                'Usuarios'
+            );
+
+            return redirect()->back()->with(
+                'warning',
+                "El usuario '{$name}' cuenta con registros históricos en el sistema (bitácora, solicitudes o documentos) y no puede ser eliminado físicamente. Ha sido desactivado para preservar la trazabilidad institucional."
+            );
+        }
+
+        // 3. Si no tiene historial, proceder con la eliminación segura
+        try {
+            $user->delete();
+
+            Bitacora::registrar(
+                'Eliminación',
+                "Eliminó el usuario '{$name}' del sistema.",
+                'usuarios',
+                $id,
+                null,
+                null,
+                'exitoso',
+                'Usuarios'
+            );
+
+            return redirect()->back()->with('success', "Usuario '{$name}' eliminado correctamente.");
+        } catch (\Illuminate\Database\QueryException $e) {
+            $user->update(['activo' => false]);
+            return redirect()->back()->with(
+                'warning',
+                "No fue posible eliminar físicamente al usuario '{$name}' por dependencias de integridad. Ha sido desactivado."
+            );
+        }
     }
 }
 

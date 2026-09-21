@@ -11,15 +11,12 @@ class SolicitudRadicada
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $solicitud;
-
     /**
      * Create a new event instance.
      *
-     * @return void
+     * @param Solicitud $solicitud
      */
-    public function __construct(Solicitud $solicitud)
-    {
-        $this->solicitud = $solicitud;
-    }
+    public function __construct(
+        public readonly Solicitud $solicitud
+    ) {}
 }
