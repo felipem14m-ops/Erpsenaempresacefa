@@ -15,6 +15,7 @@ class Notificacion extends Model
 
     protected $fillable = [
         'usuario_id',
+        'modulo',
         'tipo',
         'titulo',
         'mensaje',
@@ -31,6 +32,30 @@ class Notificacion extends Model
             'leida_en'  => 'datetime',
             'creado_en' => 'datetime',
         ];
+    }
+
+    public function scopeDelModulo($query, string $modulo = 'SGC')
+    {
+        return $query->where('modulo', $modulo);
+    }
+
+    public function scopeDeUsuario($query, $usuario)
+    {
+        $id = is_object($usuario) ? $usuario->id : $usuario;
+        return $query->where('usuario_id', $id);
+    }
+
+    public function scopeNoLeidas($query)
+    {
+        return $query->where('leida', false);
+    }
+
+    public function marcarLeida(): void
+    {
+        $this->update([
+            'leida'    => true,
+            'leida_en' => now(),
+        ]);
     }
 
     /**

@@ -72,54 +72,28 @@
                         </li>
                     @endif
 
-                    <!-- 3. Documentos de mi Área -->
+                    <!-- 3. Documentos -->
                     @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'consultar_documento')))
                         @php
-                            $isDocsActive = request()->routeIs('sgc.documentos.*') && !request()->has('tipo_doc_id');
+                            $isDocsActive = request()->routeIs('sgc.documentosVigentes.*') || (request()->routeIs('sgc.documentos.*') && !request()->has('tipo_doc_id'));
                         @endphp
                         <li class="nav-item">
-                            <a href="{{ route('sgc.documentos.index') }}" 
+                            <a href="{{ route('sgc.documentosVigentes.index') }}" 
                                class="nav-link d-flex align-items-center gap-3 {{ $isDocsActive ? 'active' : '' }}" 
-                               title="Documentos de mi Área">
+                               title="Documentos">
                                 <i class="nav-icon fas fa-folder-open"></i>
-                                <p class="mb-0 text-truncate">Documentos de mi Área</p>
-                            </a>
-                        </li>
-
-                        <!-- 4. Formatos y Registros -->
-                        @php
-                            $isFormatosActive = request()->routeIs('sgc.documentos.*') && request()->has('tipo_doc_id');
-                        @endphp
-                        <li class="nav-item">
-                            <a href="{{ route('sgc.documentos.index') }}?tipo_doc_id=fo" 
-                               class="nav-link d-flex align-items-center gap-3 {{ $isFormatosActive ? 'active' : '' }}" 
-                               title="Formatos y Registros">
-                                <i class="nav-icon fas fa-table-list"></i>
-                                <p class="mb-0 text-truncate">Formatos y Registros</p>
+                                <p class="mb-0 text-truncate">Documentos</p>
                             </a>
                         </li>
                     @endif
 
-                    <!-- 5. Estructura y Procesos -->
-                    @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'gestionar_catalogos')))
-                        @php
-                            $isCatalogosActive = request()->routeIs('sgc.catalogos.*');
-                        @endphp
-                        <li class="nav-item">
-                            <a href="{{ route('sgc.catalogos.index') }}" 
-                               class="nav-link d-flex align-items-center gap-3 {{ $isCatalogosActive ? 'active' : '' }}" 
-                               title="Estructura y Procesos">
-                                <i class="nav-icon fas fa-folder-tree"></i>
-                                <p class="mb-0 text-truncate">Estructura y Procesos</p>
-                            </a>
-                        </li>
-                    @endif
+                   
 
                 </ul>
             </nav>
         </div>
 
-        <!-- Sidebar Bottom: Logout -->
+        <!-- Sidebar Botto Logout -->
         <div class="p-3 border-top bg-white mt-auto sidebar-logout-container" style="overflow: hidden; width: 100%;">
             <a href="{{ route('logout') }}" class="text-danger text-decoration-none fw-bold d-flex align-items-center gap-2 px-2 py-1 rounded-2" title="Cerrar Sesión" style="width: 100%; overflow: hidden;">
                 <i class="fas fa-arrow-right-from-bracket flex-shrink-0"></i>

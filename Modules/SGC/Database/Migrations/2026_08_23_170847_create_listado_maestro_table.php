@@ -20,8 +20,8 @@ return new class extends Migration
             $table->timestamp('fecha_pub')->useCurrent();
             $table->tinyInteger('activo')->default(1);
 
-            $table->foreign('documento_id')->references('id')->on('documentos');
-            $table->foreign('version_id')->references('id')->on('versiones_doc');
+            $table->foreign('documento_id')->references('id')->on('documentos')->cascadeOnDelete();
+            $table->foreign('version_id')->references('id')->on('versiones_doc')->cascadeOnDelete();
             $table->foreign('proceso_id')->references('id')->on('procesos');
             $table->foreign('publicado_por')->references('id')->on('usuarios');
         });

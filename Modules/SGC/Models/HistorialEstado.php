@@ -2,12 +2,13 @@
 
 namespace Modules\SGC\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 
 class HistorialEstado extends Model
 {
     protected $table = 'historial_estados';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -17,7 +18,7 @@ class HistorialEstado extends Model
         'estado_nuevo',
         'observaciones',
         'cambiado_por',
-        'cambiado_en'
+        'cambiado_en',
     ];
 
     protected $casts = [

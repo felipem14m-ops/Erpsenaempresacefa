@@ -18,6 +18,9 @@
     </div>
 </div>
 
+<!-- ======= FLASH ALERTS ======= -->
+@include('sgc::partials.flash-alerts')
+
 <!-- Table Card -->
 <div class="card border rounded-4 bg-white shadow-sm overflow-hidden mb-4">
     <div class="table-responsive">

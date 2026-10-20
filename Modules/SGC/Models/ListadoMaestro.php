@@ -2,12 +2,13 @@
 
 namespace Modules\SGC\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 
 class ListadoMaestro extends Model
 {
     protected $table = 'listado_maestro';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -16,7 +17,7 @@ class ListadoMaestro extends Model
         'proceso_id',
         'publicado_por',
         'fecha_pub',
-        'activo'
+        'activo',
     ];
 
     protected $casts = [

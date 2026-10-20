@@ -23,6 +23,9 @@
         </div>
     </div>
 
+    <!-- ======= FLASH ALERTS ======= -->
+    @include('sgc::partials.flash-alerts')
+
     <!-- ======= TOP CARDS: DOCUMENTOS FRECUENTES ======= -->
     <div class="mb-4">
         <div class="text-uppercase text-secondary fw-bold mb-3" style="font-size: 11.5px; letter-spacing: 0.6px;">
@@ -52,7 +55,7 @@
                                 </div>
                             </div>
                             <div>
-                                <a href="{{ route('sgc.documentos.download', $frecItem->id) }}" class="btn btn-sm btn-light text-secondary rounded-2 border-0 p-2" title="Descargar documento">
+                                <a href="{{ route('sgc.documentos.download', $frecItem->id) }}" target="_blank" class="btn btn-sm btn-light text-secondary rounded-2 border-0 p-2" title="Descargar o visualizar documento">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
                                         <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
                                         <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
@@ -139,10 +142,10 @@
                         <th class="border-0 ps-4 py-3">Código</th>
                         <th class="border-0 py-3">Nombre del Documento</th>
                         <th class="border-0 py-3">Proceso</th>
-                        <th class="border-0 py-3">Versión</th>
+                        <th class="border-0 py-3 text-center fw-bold text-dark text-uppercase" style="font-size: 12px; letter-spacing: 0.5px;">VERSIÓN</th>
                         <th class="border-0 py-3">Fecha Pub.</th>
-                        <th class="border-0 py-3 text-center">Estado</th>
-                        <th class="border-0 pe-4 py-3 text-center" style="width: 140px;">Acciones</th>
+                        <th class="border-0 py-3 text-center fw-bold text-dark text-uppercase" style="font-size: 12px; letter-spacing: 0.5px;">ESTADO</th>
+                        <th class="border-0 pe-4 py-3 text-center fw-bold text-dark text-uppercase" style="width: 140px; font-size: 12px; letter-spacing: 0.5px;">ACCIONES</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -150,34 +153,25 @@
                         @php
                             $verNum = $docItem->versionActual->numero_version ?? '1.0';
                             $fechaPub = $docItem->fecha_publicacion ? \Carbon\Carbon::parse($docItem->fecha_publicacion)->translatedFormat('d-M-Y') : (\Carbon\Carbon::parse($docItem->creado_en)->translatedFormat('d-M-Y'));
-                            
-                            $estadoLabel = 'Vigente';
-                            $badgeBg = '#eaf8ea';
-                            $badgeColor = '#16a34a';
-
-                            if ($docItem->estado === 'borrador') {
-                                $estadoLabel = 'Borrador';
-                                $badgeBg = '#fef3c7';
-                                $badgeColor = '#b45309';
-                            } elseif ($docItem->estado === 'en_revision') {
-                                $estadoLabel = 'En Revisión';
-                                $badgeBg = '#eff6ff';
-                                $badgeColor = '#1d4ed8';
-                            } elseif ($docItem->estado === 'obsoleto') {
-                                $estadoLabel = 'Obsoleto';
-                                $badgeBg = '#f1f5f9';
-                                $badgeColor = '#64748b';
-                            }
                         @endphp
                         <tr>
-                            <!-- Código (Verde destacado como en la imagen) -->
-                            <td class="ps-4 py-3">
-                                <span class="fw-bold" style="color: #39A900; font-weight: 700;">{{ $docItem->codigo }}</span>
+                            <!-- Código (con Tipo de Documento, idéntico a Versiones) -->
+                            <td class="ps-4 py-3 text-nowrap">
+                                <div class="d-inline-flex align-items-center gap-1.5">
+                                    <span class="badge px-2 py-0.5 fw-bold font-monospace" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11.5px;">
+                                        {{ $docItem->codigo }}
+                                    </span>
+                                    @if($docItem->tipoDoc)
+                                        <span class="text-muted small" style="font-size: 11px;">
+                                            {{ $docItem->tipoDoc->nombre }}
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
 
                             <!-- Nombre -->
                             <td class="py-3">
-                                <span class="fw-bold text-dark d-block">{{ $docItem->nombre }}</span>
+                                <span class="fw-bold text-dark d-block text-truncate" style="font-size: 13.5px; max-width: 280px;" title="{{ $docItem->nombre }}">{{ $docItem->nombre }}</span>
                                 @if($docItem->area)
                                     <small class="text-muted" style="font-size: 11.5px;">Área: {{ $docItem->area->nombre }}</small>
                                 @endif
@@ -188,33 +182,35 @@
                                 {{ $docItem->proceso->nombre ?? 'N/A' }}
                             </td>
 
-                            <!-- Versión -->
-                            <td class="py-3 text-muted">
-                                {{ $verNum }}
+                            <!-- Versión (Imagen 1) -->
+                            <td class="py-3 text-center">
+                                <span class="badge px-2.5 py-1 fw-bold rounded-pill" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12px;">
+                                    V.{{ $verNum }}
+                                </span>
                             </td>
 
                             <!-- Fecha Publicación -->
-                            <td class="py-3 text-muted">
-                                {{ $fechaPub }}
+                            <td class="py-3">
+                                <strong class="text-dark d-block" style="font-size: 13px;">
+                                    {{ $fechaPub }}
+                                </strong>
                             </td>
 
                             <!-- Estado -->
                             <td class="py-3 text-center">
-                                <span class="badge rounded-2 px-2 py-1 fw-semibold" style="background-color: {{ $badgeBg }}; color: {{ $badgeColor }}; font-size: 11.5px;">
-                                    {{ $estadoLabel }}
-                                </span>
+                                <x-sgc::badge-estado :estado="$docItem->estado" class="px-2.5 py-1 fw-semibold" style="font-size: 11.5px;" />
                             </td>
 
-                            <!-- Acciones -->
+                            <!-- Acciones (Solo iconos sin texto) -->
                             <td class="pe-4 py-3 text-center">
                                 <div class="d-inline-flex align-items-center justify-content-center gap-1">
                                     <!-- Historial de Cambios y Versiones -->
-                                    <a href="{{ route('sgc.versiones.historial-view', $docItem->id) }}" class="btn btn-sm btn-outline-success rounded-2 d-inline-flex align-items-center justify-content-center" title="Historial de Cambios y Versiones">
+                                    <a href="{{ route('sgc.versiones.historial-view', $docItem->id) }}" class="btn btn-sm btn-outline-success rounded-2 d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="Historial de Cambios y Versiones">
                                         <i class="fas fa-timeline" style="font-size: 13px;"></i>
                                     </a>
 
                                     <!-- Ver Detalle / Historial / Trazabilidad (Ojo SVG) -->
-                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 d-inline-flex align-items-center justify-content-center" title="Ver Detalle y Trazabilidad" onclick="openDetailModal({{ $docItem->id }})">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-2 d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="Ver Detalle y Trazabilidad" onclick="openDetailModal({{ $docItem->id }})">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">
                                             <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
                                             <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
@@ -222,30 +218,32 @@
                                     </button>
 
                                     <!-- Descargar Archivo (Descarga SVG) -->
-                                    <a href="{{ route('sgc.documentos.download', $docItem->id) }}" class="btn btn-sm btn-outline-success rounded-2 d-inline-flex align-items-center justify-content-center" title="Descargar Documento">
+                                    <a href="{{ route('sgc.documentos.download', $docItem->id) }}" target="_blank" class="btn btn-sm btn-outline-success rounded-2 d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="Descargar o visualizar Documento">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
-                                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 .5-.5v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+                                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
                                             <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
                                         </svg>
                                     </a>
 
                                     <!-- Editar Documento (Lápiz SVG) -->
-                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-2 d-inline-flex align-items-center justify-content-center" title="Editar Datos" onclick="openEditDocModal({{ json_encode($docItem) }})">
+                                    <button type="button" class="btn btn-sm btn-outline-primary rounded-2 d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="Editar Datos" onclick="openEditDocModal({{ json_encode($docItem) }})">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-pencil" viewBox="0 0 16 16">
                                             <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
                                         </svg>
                                     </button>
 
-                                    <!-- Eliminar Documento (Canasta SVG con SweetAlert2) -->
-                                    <form id="form-delete-doc-{{ $docItem->id }}" action="{{ route('sgc.documentos.destroy', $docItem->id) }}" method="POST" class="d-inline m-0 p-0">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-2 d-inline-flex align-items-center justify-content-center" title="Eliminar Documento" onclick="confirmDeleteDoc({{ $docItem->id }}, '{{ addslashes($docItem->codigo) }}', '{{ addslashes($docItem->nombre) }}')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
-                                                <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 0-.5-.5"/>
+                                    {{-- HU-07 E5: Marcar como Obsoleto (acción estándar sin borrado físico) --}}
+                                    @if(($docItem->esVigente() || $docItem->esBorrador()) && !$docItem->estaBloqueadoPorTramite())
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-secondary rounded-2 d-inline-flex align-items-center justify-content-center"
+                                                style="width: 32px; height: 32px;"
+                                                title="Marcar como Obsoleto"
+                                                onclick="openObsoletoModal({{ $docItem->id }}, '{{ addslashes($docItem->codigo) }}', '{{ addslashes($docItem->nombre) }}')">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-archive" viewBox="0 0 16 16">
+                                                <path d="M0 2a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1v7.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 1 12.5V5a1 1 0 0 1-1-1zm2 3v7.5A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5V5zm13-3H1v2h14zM5 7.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/>
                                             </svg>
                                         </button>
-                                    </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -263,10 +261,10 @@
             </table>
         </div>
 
-        <!-- Pagination Footer -->
-        <div class="card-footer bg-white border-top py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <!-- Pagination Footer (Estandarizado al formato del líder) -->
+        <div class="card-footer bg-white border-top py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="text-muted small">
-                Mostrando {{ $documentos->firstItem() ?? 0 }}-{{ $documentos->lastItem() ?? 0 }} de {{ $documentos->total() }} documentos registrados
+                Mostrando {{ $documentos->firstItem() ?? 0 }} - {{ $documentos->lastItem() ?? 0 }} de {{ $documentos->total() }} registros
             </div>
             <div>
                 {{ $documentos->links('sgc::layouts.partials.pagination') }}
@@ -313,15 +311,28 @@
                                     <!-- Fila 1: Código + Versión -->
                                     <div class="row g-3 mb-3">
                                         <div class="col-12 col-md-6">
-                                            <label class="form-label small fw-semibold text-secondary mb-1" style="font-size: 13px;">
-                                                Código de Documento <span class="text-danger">*</span>
+                                            <label class="form-label small fw-semibold text-secondary mb-1 d-flex align-items-center justify-content-between" style="font-size: 13px;">
+                                                <span>Código de Documento <span class="text-danger">*</span></span>
+                                                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle fw-semibold" style="font-size: 10.5px;">Autogenerado</span>
                                             </label>
-                                            <input type="text" 
-                                                   name="codigo" 
-                                                   class="form-control rounded-3 py-2 px-3 bg-white border text-uppercase font-monospace" 
-                                                   style="font-size: 13.5px; border-color: #e2e8f0;"
-                                                   placeholder="PR-CA-001" 
-                                                   required>
+                                            <div class="input-group">
+                                                <input type="text" 
+                                                       name="codigo" 
+                                                       id="modalInputCodigoDoc"
+                                                       class="form-control rounded-start-3 py-2 px-3 bg-light border text-uppercase font-monospace fw-bold text-dark" 
+                                                       style="font-size: 13.5px; border-color: #e2e8f0;"
+                                                       placeholder="Seleccione área solicitante..." 
+                                                       readonly 
+                                                       required>
+                                                <button class="btn btn-outline-secondary rounded-end-3" type="button" id="modalBtnUnlockCodigo" title="Editar código manualmente">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" class="bi bi-pencil" viewBox="0 0 16 16">
+                                                        <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            <small class="text-muted d-block mt-1" style="font-size: 11px;" id="modalCodigoHelp">
+                                                Generado automáticamente según siglas del área solicitante y consecutivo correlativo único.
+                                            </small>
                                         </div>
                                         <div class="col-12 col-md-6">
                                             <label class="form-label small fw-semibold text-secondary mb-1" style="font-size: 13px;">
@@ -453,7 +464,7 @@
                                          class="dropzone-area p-4 rounded-4 text-center d-flex flex-column align-items-center justify-content-center position-relative" 
                                          style="border: 2px dashed #86efac; background-color: #f8fafc; min-height: 220px; cursor: pointer; transition: all 0.25s ease;">
                                         
-                                        <input type="file" name="archivo" id="modalFileDoc" class="d-none" accept=".pdf,.docx,.doc" required>
+                                        <input type="file" name="archivo" id="modalFileDoc" class="d-none" accept=".xlsx,.docx,.pdf" required>
 
                                         <!-- Estado Vacío -->
                                         <div id="modalDropzoneIdle" class="d-flex flex-column align-items-center justify-content-center">
@@ -465,7 +476,7 @@
                                             </div>
                                             <div class="fw-bold text-dark mb-1" style="font-size: 15px;">Arrastre el documento aquí</div>
                                             <div class="text-muted small mb-2" style="font-size: 13px;">o haga clic para seleccionar</div>
-                                            <span class="text-muted" style="font-size: 11.5px;">Formatos soportados: PDF o DOCX (Máx. 15MB)</span>
+                                            <span class="text-muted" style="font-size: 11.5px;">Formatos soportados: XLSX, DOCX o PDF (Máx. 25MB)</span>
                                         </div>
 
                                         <!-- Estado Seleccionado -->
@@ -579,8 +590,8 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label small fw-semibold text-dark mb-1">Actualizar Archivo (Opcional)</label>
-                            <input type="file" name="archivo" class="form-control" accept=".pdf,.docx,.doc">
-                            <div class="form-text text-muted" style="font-size: 11.5px;">Dejar vacío si no desea sustituir el archivo vigente actual.</div>
+                            <input type="file" name="archivo" class="form-control" accept=".xlsx,.docx,.pdf">
+                            <div class="form-text text-muted" style="font-size: 11.5px;">Formatos admitidos: XLSX, DOCX o PDF (Máx. 25MB). Dejar vacío si no desea sustituir el archivo vigente actual.</div>
                         </div>
                         <div class="col-12">
                             <label class="form-label small fw-semibold text-dark mb-1">Descripción</label>
@@ -970,6 +981,65 @@
                         modalSelectArea.appendChild(opt.cloneNode(true));
                     }
                 });
+
+                if (modalSelectArea.value) {
+                    cargarCodigoModalSegunArea(modalSelectArea.value);
+                } else if (modalInputCodigo) {
+                    modalInputCodigo.value = '';
+                    modalInputCodigo.placeholder = 'Seleccione área solicitante...';
+                }
+            });
+        }
+
+        // Autogeneración dinámica de Código en Modal según Área Solicitante
+        const modalInputCodigo = document.getElementById('modalInputCodigoDoc');
+        const modalBtnUnlock = document.getElementById('modalBtnUnlockCodigo');
+        const modalCodigoHelp = document.getElementById('modalCodigoHelp');
+
+        function cargarCodigoModalSegunArea(areaId) {
+            if (!areaId || !modalInputCodigo) return;
+
+            modalInputCodigo.placeholder = 'Generando código...';
+
+            fetch(`{{ route('sgc.documentos.siguiente-codigo') }}?area_id=${areaId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.codigo) {
+                        modalInputCodigo.value = data.codigo;
+                        if (modalCodigoHelp) {
+                            modalCodigoHelp.innerHTML = `<span class="text-success fw-semibold">✓ Código autogenerado: <strong>${data.codigo}</strong> (Siglas de área + correlativo único).</span>`;
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error('Error al generar código automático en modal:', err);
+                });
+        }
+
+        if (modalSelectArea) {
+            modalSelectArea.addEventListener('change', function () {
+                cargarCodigoModalSegunArea(this.value);
+            });
+        }
+
+        if (modalBtnUnlock && modalInputCodigo) {
+            modalBtnUnlock.addEventListener('click', function () {
+                if (modalInputCodigo.hasAttribute('readonly')) {
+                    modalInputCodigo.removeAttribute('readonly');
+                    modalInputCodigo.classList.remove('bg-light');
+                    modalInputCodigo.classList.add('bg-white');
+                    modalInputCodigo.focus();
+                    if (modalCodigoHelp) {
+                        modalCodigoHelp.innerHTML = `<span class="text-warning fw-semibold">Modo manual activo. Ingrese un código único con las siglas del área.</span>`;
+                    }
+                } else {
+                    modalInputCodigo.setAttribute('readonly', 'readonly');
+                    modalInputCodigo.classList.remove('bg-white');
+                    modalInputCodigo.classList.add('bg-light');
+                    if (modalSelectArea && modalSelectArea.value) {
+                        cargarCodigoModalSegunArea(modalSelectArea.value);
+                    }
+                }
             });
         }
 
@@ -1007,18 +1077,38 @@
                 }, false);
             });
 
+            const allowedModalExtensions = ['xlsx', 'docx', 'pdf'];
+
+            function isValidModalExtension(file) {
+                if (!file || !file.name) return false;
+                const ext = file.name.split('.').pop().toLowerCase();
+                return allowedModalExtensions.includes(ext);
+            }
+
             modalDropzone.addEventListener('drop', function (e) {
                 const dt = e.dataTransfer;
                 const files = dt.files;
                 if (files.length > 0) {
+                    const file = files[0];
+                    if (!isValidModalExtension(file)) {
+                        alert('Formato de archivo no permitido. Solo se pueden registrar documentos en formato XLSX, DOCX o PDF.');
+                        modalFileInput.value = '';
+                        return;
+                    }
                     modalFileInput.files = files;
-                    updateModalFilePreview(files[0]);
+                    updateModalFilePreview(file);
                 }
             });
 
             modalFileInput.addEventListener('change', function () {
                 if (this.files && this.files.length > 0) {
-                    updateModalFilePreview(this.files[0]);
+                    const file = this.files[0];
+                    if (!isValidModalExtension(file)) {
+                        alert('Formato de archivo no permitido. Solo se pueden registrar documentos en formato XLSX, DOCX o PDF.');
+                        this.value = '';
+                        return;
+                    }
+                    updateModalFilePreview(file);
                 }
             });
 
@@ -1113,4 +1203,101 @@
         box-shadow: 0 4px 10px rgba(34, 197, 94, 0.18);
     }
 </style>
+@endpush
+
+{{-- ======================================================== --}}
+{{-- HU-07 E5: Modal de Confirmación — Marcar Documento Obsoleto --}}
+{{-- ======================================================== --}}
+<div class="modal fade" id="modalMarcarObsoleto" tabindex="-1" aria-labelledby="modalMarcarObsoletoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+
+            <div class="modal-header border-bottom px-4 pt-4 pb-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                         style="width: 40px; height: 40px; background-color: #f1f5f9; color: #64748b;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-archive" viewBox="0 0 16 16">
+                            <path d="M0 2a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1v7.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 1 12.5V5a1 1 0 0 1-1-1zm2 3v7.5A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5V5zm13-3H1v2h14zM5 7.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h6 class="modal-title fw-bold text-dark mb-0" id="modalMarcarObsoletoLabel"
+                            style="font-size: 16px; font-family: 'Outfit', sans-serif;">
+                            Marcar Documento como Obsoleto
+                        </h6>
+                        <small class="text-muted" style="font-size: 12px;" id="obsoletoDocSubtitle"></small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <form id="formMarcarObsoleto" method="POST" action="">
+                @csrf
+                <div class="modal-body px-4 py-3">
+                    <p class="text-secondary mb-3" style="font-size: 13.5px; line-height: 1.6;">
+                        Esta acción retira el documento del
+                        <strong>Listado Maestro activo</strong> y marca todas sus versiones como
+                        <span class="badge fw-semibold" style="background-color: #f1f5f9; color: #475569; font-size: 11.5px;">Obsoleto</span>.
+                        La operación es <strong>irreversible</strong> desde esta interfaz.
+                    </p>
+
+                    <div class="mb-1">
+                        <label for="obsoletoMotivo" class="form-label fw-medium text-dark mb-1" style="font-size: 13px;">
+                            Motivo de obsolescencia
+                            <span class="text-muted fw-normal" style="font-size: 11.5px;">(opcional — queda en historial)</span>
+                        </label>
+                        <textarea name="motivo"
+                                  id="obsoletoMotivo"
+                                  class="form-control rounded-3 border"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Ej: Documento reemplazado por nueva versión aprobada, normativa derogada, etc."
+                                  style="font-size: 13.5px; border-color: #e2e8f0; resize: none;"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-top px-4 pb-4 pt-3 d-flex justify-content-end gap-2">
+                    <button type="button"
+                            class="btn rounded-3 px-4 fw-semibold"
+                            data-bs-dismiss="modal"
+                            style="border: 1.5px solid #e2e8f0; color: #64748b; background: #fff; font-size: 13.5px;">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                            class="btn rounded-3 px-4 fw-bold text-white"
+                            style="background-color: #64748b; border: none; font-size: 13.5px;">
+                        <i class="fas fa-archive me-1"></i> Confirmar Obsolescencia
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+    /**
+     * HU-07 E5: Abre el modal de confirmación para marcar un documento como obsoleto.
+     * Inyecta dinámicamente el ID del documento en la acción del formulario y
+     * muestra el código/nombre en el subtítulo del modal.
+     *
+     * @param {number} docId    - ID del documento
+     * @param {string} docCodigo - Código institucional del documento
+     * @param {string} docNombre - Nombre del documento
+     */
+    function openObsoletoModal(docId, docCodigo, docNombre) {
+        const baseUrl = '{{ url("sgc/documentos") }}';
+        const form    = document.getElementById('formMarcarObsoleto');
+        const subtitle = document.getElementById('obsoletoDocSubtitle');
+        const motivo  = document.getElementById('obsoletoMotivo');
+
+        form.action = baseUrl + '/' + docId + '/marcar-obsoleto';
+        subtitle.textContent = docCodigo + ' — ' + docNombre;
+        motivo.value = '';
+
+        const modal = new bootstrap.Modal(document.getElementById('modalMarcarObsoleto'));
+        modal.show();
+    }
+</script>
 @endpush

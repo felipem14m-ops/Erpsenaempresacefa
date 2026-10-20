@@ -3,12 +3,17 @@
 namespace Modules\SGC\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notificacion;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Modules\SGC\Models\Bitacora;
 use Modules\SGC\Models\Documento;
-use Modules\SGC\Models\VersionDoc;
 use Modules\SGC\Models\Proceso;
+use Modules\SGC\Models\Solicitud;
+use Modules\SGC\Models\VersionDoc;
+use Modules\SGC\Services\DocumentoPdfGeneratorService;
 
 /**
  * SGCController
@@ -44,7 +49,7 @@ class SGCController extends Controller
     public function dashboard()
     {
         $user = Auth::user();
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login', ['redirect' => '/sgc']);
         }
 
@@ -67,16 +72,20 @@ class SGCController extends Controller
     public function adminDashboard()
     {
         $metricVigentes = Documento::where('estado', 'vigente')->count();
-        $metricPendientes = \Modules\SGC\Models\Solicitud::whereIn('estado', ['radicada', 'en_revision'])->count();
-        $metricUsuarios = \App\Models\User::where('activo', 1)->count();
-        $metricProximosVencer = 5;
+        $metricPendientes = Solicitud::whereIn('estado', ['radicada', 'en_revision'])->count();
+        $metricUsuarios = User::where('activo', 1)->count();
+        $metricRoles = \App\Models\Rol::count();
+        $metricProximosVencer = Documento::where('estado', 'vigente')
+            ->whereNotNull('fecha_proxima_revision')
+            ->whereBetween('fecha_proxima_revision', [now(), now()->addDays(30)])
+            ->count();
 
-        $solicitudes = \Modules\SGC\Models\Solicitud::with(['solicitante', 'documento', 'tipoDoc', 'area'])
+        $solicitudes = Solicitud::with(['solicitante', 'documento', 'tipoDoc', 'area'])
             ->orderBy('id', 'desc')
             ->take(5)
             ->get();
 
-        $bitacora = \Modules\SGC\Models\Bitacora::with('usuario')
+        $bitacora = Bitacora::with('usuario')
             ->orderBy('id', 'desc')
             ->take(6)
             ->get();
@@ -85,6 +94,7 @@ class SGCController extends Controller
             'metricVigentes',
             'metricPendientes',
             'metricUsuarios',
+            'metricRoles',
             'metricProximosVencer',
             'solicitudes',
             'bitacora'
@@ -98,25 +108,27 @@ class SGCController extends Controller
      */
     public function respCalidadDashboard()
     {
-        // 1. Contadores y Métricas
-        $totalVigentes = Documento::where('estado', 'vigente')->count();
-        $metricVigentes = max(47, $totalVigentes);
-
-        $solicitudesPendientesCount = \Modules\SGC\Models\Solicitud::whereIn('estado', ['radicada', 'en_revision'])->count();
-        $metricPendientes = max(8, $solicitudesPendientesCount);
-
-        $metricProximosVencer = 5;
-        $metricVersionesHoy = 3;
+        // 1. Contadores y Métricas Reales
+        $metricVigentes = Documento::where('estado', 'vigente')->count();
+        $metricPendientes = Solicitud::whereIn('estado', ['radicada', 'en_revision'])->count();
+        $metricProximosVencer = Documento::where('estado', 'vigente')
+            ->whereNotNull('fecha_proxima_revision')
+            ->whereBetween('fecha_proxima_revision', [now(), now()->addDays(30)])
+            ->count();
+        $metricVersionesHoy = VersionDoc::whereDate('fecha_publicacion', now()->toDateString())->count();
 
         // 2. Solicitudes Pendientes para la Tabla
-        $solicitudes = \Modules\SGC\Models\Solicitud::with(['solicitante', 'documento', 'tipoDoc'])
+        $solicitudes = Solicitud::with(['solicitante', 'documento', 'tipoDoc', 'area'])
             ->whereIn('estado', ['radicada', 'en_revision'])
             ->orderBy('id', 'desc')
             ->take(5)
             ->get();
 
         // 3. Actividad Reciente de Bitácora
-        $bitacora = \Modules\SGC\Models\Bitacora::with('usuario')->orderBy('id', 'desc')->take(6)->get();
+        $bitacora = Bitacora::with('usuario')
+            ->orderBy('id', 'desc')
+            ->take(6)
+            ->get();
 
         return view('sgc::Resp_Calidad.Dashboard', compact(
             'metricVigentes',
@@ -135,7 +147,52 @@ class SGCController extends Controller
      */
     public function liderAreaDashboard()
     {
-        return view('sgc::Lider_Area.Dashboard');
+        $user = Auth::user();
+        $userId = $user ? $user->id : 0;
+
+        // Determinar área del líder: por asignación o por su última solicitud radicada
+        $areaId = $user->area_id ?? Solicitud::where('solicitado_por', $userId)->whereNotNull('area_id')->value('area_id');
+
+        $metricDocumentosArea = Documento::where('estado', 'vigente')
+            ->when($areaId, fn($q) => $q->where('area_id', $areaId))
+            ->count();
+
+        $metricSolicitudesTramite = Solicitud::where('solicitado_por', $userId)
+            ->whereIn('estado', ['radicada', 'en_revision'])
+            ->count();
+
+        $metricFormatos = Documento::where('estado', 'vigente')
+            ->where(function ($q) {
+                $q->where('codigo', 'like', 'FO-%')
+                  ->orWhere('codigo', 'like', 'F-%')
+                  ->orWhereHas('tipoDoc', fn($t) => $t->where('nombre', 'like', '%Formato%'));
+            })
+            ->count();
+
+        $metricSolicitudesAprobadas = Solicitud::where('solicitado_por', $userId)
+            ->where('estado', 'aprobada')
+            ->count();
+
+        $solicitudes = Solicitud::with(['documento', 'tipoDoc', 'area'])
+            ->where('solicitado_por', $userId)
+            ->orderBy('id', 'desc')
+            ->take(5)
+            ->get();
+
+        $novedades = Notificacion::delModulo('SGC')
+            ->deUsuario($userId)
+            ->orderBy('id', 'desc')
+            ->take(5)
+            ->get();
+
+        return view('sgc::Lider_Area.Dashboard', compact(
+            'metricDocumentosArea',
+            'metricSolicitudesTramite',
+            'metricFormatos',
+            'metricSolicitudesAprobadas',
+            'solicitudes',
+            'novedades'
+        ));
     }
 
     /**
@@ -149,12 +206,12 @@ class SGCController extends Controller
             ->where('estado', 'vigente')
             ->findOrFail($id);
 
-        $mesesEn = ['Jan'=>'Ene', 'Feb'=>'Feb', 'Mar'=>'Mar', 'Apr'=>'Abr', 'May'=>'May', 'Jun'=>'Jun', 'Jul'=>'Jul', 'Aug'=>'Ago', 'Sep'=>'Sep', 'Oct'=>'Oct', 'Nov'=>'Nov', 'Dec'=>'Dic'];
+        $mesesEn = ['Jan' => 'Ene', 'Feb' => 'Feb', 'Mar' => 'Mar', 'Apr' => 'Abr', 'May' => 'May', 'Jun' => 'Jun', 'Jul' => 'Jul', 'Aug' => 'Ago', 'Sep' => 'Sep', 'Oct' => 'Oct', 'Nov' => 'Nov', 'Dec' => 'Dic'];
 
         $versiones = $doc->versiones->map(function ($ver) use ($doc, $mesesEn) {
             $versionNum = $ver->numero_version ?? '1.0';
             $stdFileName = "{$doc->codigo}_{$doc->nombre}_v{$versionNum}.pdf";
-            
+
             $dt = $ver->fecha_publicacion ?? ($ver->creado_en ?? now());
             $fechaFormateada = $dt ? $dt->format('d-M-Y, h:i A') : date('d-M-Y, h:i A');
             foreach ($mesesEn as $en => $es) {
@@ -204,12 +261,12 @@ class SGCController extends Controller
                 'tipo_doc' => $doc->tipoDoc?->nombre ?? 'Guía',
                 'responsable' => $doc->responsable?->nombre_completo ?? ($doc->responsable?->nombre_usuario ?? 'Juan Felipe'),
                 'fecha_vigencia' => $fechaVigenciaStr,
-                'version_actual' => 'V' . $versionActualNum,
+                'version_actual' => 'V'.$versionActualNum,
                 'std_filename' => $stdFileName,
                 'download_url' => route('sgc.public.documento.pdf', $doc->id),
                 'preview_url' => route('sgc.public.documento.preview', $doc->id),
                 'versiones' => $versiones,
-            ]
+            ],
         ]);
     }
 
@@ -233,39 +290,12 @@ class SGCController extends Controller
      * Esto sirve para descargar el archivo oficial en PDF de la versión vigente de un documento,
      * garantizando la nomenclatura estandarizada institucional (Código_Nombre_Versión.pdf).
      */
-    public function documentoPdfPublico($id)
+    public function documentoPdfPublico($id, DocumentoPdfGeneratorService $pdfService, Request $request)
     {
         $documento = Documento::with(['versionVigente', 'versionActual'])->where('estado', 'vigente')->findOrFail($id);
-        $version = $documento->versionVigente ?? $documento->versionActual;
-        $verNum = $version?->numero_version ?? '1.0';
+        $forzarDescarga = $request->boolean('download', false);
 
-        $cleanCodigo = preg_replace('/[^a-zA-Z0-9_-]/', '_', $documento->codigo);
-        $cleanNombre = preg_replace('/[^a-zA-Z0-9_-]/', '_', $documento->nombre);
-        $cleanVer = preg_replace('/[^a-zA-Z0-9._-]/', '_', $verNum);
-        $fileName = "{$cleanCodigo}_{$cleanNombre}_v{$cleanVer}.pdf";
-
-        // Si existe archivo físico en almacenamiento
-        if ($version && $version->archivo_ruta && Storage::disk('public')->exists($version->archivo_ruta)) {
-            $ext = strtolower(pathinfo($version->archivo_ruta, PATHINFO_EXTENSION));
-            if ($ext === 'pdf') {
-                return Storage::disk('public')->download($version->archivo_ruta, $fileName, [
-                    'Content-Type' => 'application/pdf',
-                    'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
-                ]);
-            } else {
-                // Si es docx u otro formato, descargar con el nombre formal
-                $wordFileName = "{$cleanCodigo}_{$cleanNombre}_v{$cleanVer}.{$ext}";
-                return Storage::disk('public')->download($version->archivo_ruta, $wordFileName);
-            }
-        }
-
-        // Si no hay archivo binario, generar respuesta PDF institucional descargable
-        $content = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n3 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R/Resources<<>>>>endobj\nxref\n0 4\n0000000000 65535 f\n0000000009 00000 n\n0000000052 00000 n\n0000000108 00000 n\ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n185\n%%EOF";
-
-        return response($content, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
-        ]);
+        return $pdfService->descargarOVisualizar($documento, null, $forzarDescarga);
     }
 
     /**
@@ -273,35 +303,11 @@ class SGCController extends Controller
      * Esto sirve para permitir la descarga directa de cualquier versión histórica específica de un documento,
      * aplicando la nomenclatura de archivo normada por el sistema.
      */
-    public function versionDownloadPublico($versionId)
+    public function versionDownloadPublico($versionId, DocumentoPdfGeneratorService $pdfService, Request $request)
     {
         $version = VersionDoc::with('documento')->findOrFail($versionId);
-        $documento = $version->documento;
-        $verNum = $version->numero_version ?? '1.0';
+        $forzarDescarga = $request->boolean('download', false);
 
-        $cleanCodigo = preg_replace('/[^a-zA-Z0-9_-]/', '_', $documento->codigo ?? 'SGC-DOC');
-        $cleanNombre = preg_replace('/[^a-zA-Z0-9_-]/', '_', $documento->nombre ?? 'Documento');
-        $cleanVer = preg_replace('/[^a-zA-Z0-9._-]/', '_', $verNum);
-        $fileName = "{$cleanCodigo}_{$cleanNombre}_v{$cleanVer}.pdf";
-
-        if ($version->archivo_ruta && Storage::disk('public')->exists($version->archivo_ruta)) {
-            $ext = strtolower(pathinfo($version->archivo_ruta, PATHINFO_EXTENSION));
-            if ($ext === 'pdf') {
-                return Storage::disk('public')->download($version->archivo_ruta, $fileName, [
-                    'Content-Type' => 'application/pdf',
-                    'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
-                ]);
-            } else {
-                $customFileName = "{$cleanCodigo}_{$cleanNombre}_v{$cleanVer}.{$ext}";
-                return Storage::disk('public')->download($version->archivo_ruta, $customFileName);
-            }
-        }
-
-        $content = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n3 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R/Resources<<>>>>endobj\nxref\n0 4\n0000000000 65535 f\n0000000009 00000 n\n0000000052 00000 n\n0000000108 00000 n\ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n185\n%%EOF";
-
-        return response($content, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
-        ]);
+        return $pdfService->descargarOVisualizar($version->documento, $version, $forzarDescarga);
     }
 }

@@ -48,31 +48,7 @@
     </div>
 
     <!-- ======= FLASH ALERTS ======= -->
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #eaf8ea; color: #39A900;">
-                <i class="fas fa-check-circle fs-5"></i>
-            </div>
-            <div class="flex-grow-1">
-                <strong class="d-block text-dark" style="font-size: 13px;">Operación Exitosa</strong>
-                <span class="text-secondary small">{{ session('success') }}</span>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #fef2f2; color: #dc2626;">
-                <i class="fas fa-exclamation-triangle fs-5"></i>
-            </div>
-            <div class="flex-grow-1">
-                <strong class="d-block text-dark" style="font-size: 13px;">Atención</strong>
-                <span class="text-secondary small">{{ session('error') }}</span>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
+    @include('sgc::partials.flash-alerts')
 
     <!-- ======= 4 METRIC KPI CARDS (Dashboard Style) ======= -->
     <div class="row g-3 mb-4">
@@ -214,12 +190,13 @@
             <table class="table table-hover align-middle mb-0" style="font-size: 13.5px;">
                 <thead class="table-light">
                     <tr class="text-muted text-uppercase" style="font-size: 11.5px; letter-spacing: 0.5px;">
-                        <th class="border-0 ps-4 py-3" style="min-width: 260px;">Documento</th>
-                        <th class="border-0 py-3 text-center" style="width: 100px;">Versión</th>
+                        <th class="border-0 ps-4 py-3" style="width: 150px;">Código</th>
+                        <th class="border-0 py-3" style="min-width: 220px;">Nombre</th>
+                        <th class="border-0 py-3 text-center fw-bold text-dark text-uppercase" style="width: 100px; font-size: 12px; letter-spacing: 0.5px;">VERSIÓN</th>
                         <th class="border-0 py-3" style="min-width: 180px;">Tipo de Cambio</th>
                         <th class="border-0 py-3" style="min-width: 170px;">Fecha Entrada</th>
-                        <th class="border-0 py-3 text-center" style="width: 120px;">Estado</th>
-                        <th class="border-0 pe-4 py-3 text-center" style="width: 140px;">Acciones</th>
+                        <th class="border-0 py-3 text-center fw-bold text-dark text-uppercase" style="width: 120px; font-size: 12px; letter-spacing: 0.5px;">ESTADO</th>
+                        <th class="border-0 pe-4 py-3 text-center fw-bold text-dark text-uppercase" style="width: 140px; font-size: 12px; letter-spacing: 0.5px;">ACCIONES</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -227,15 +204,6 @@
                         @php
                             $doc = $v->documento;
                             
-                            // Formato y estilos de estado
-                            $badgeEstadoClass = match($v->estado) {
-                                'vigente' => 'background-color: #eaf8ea; color: #2b8000; border: 1px solid rgba(57, 169, 0, 0.2);',
-                                'obsoleto' => 'background-color: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0;',
-                                'borrador' => 'background-color: #fef3c7; color: #b45309; border: 1px solid rgba(245, 158, 11, 0.2);',
-                                'en_revision' => 'background-color: #ebf5ff; color: #1d4ed8; border: 1px solid rgba(29, 78, 216, 0.2);',
-                                default => 'background-color: #f1f5f9; color: #475569;'
-                            };
-
                             // Determinar badge semántico del Tipo de Cambio
                             $descLower = strtolower($v->descripcion_cambio ?? '');
                             $tipoCambioBadge = 'Cambio de estado';
@@ -266,30 +234,38 @@
                                 ?? ($v->creador->nombre_completo ?? ($v->creador->nombre_usuario ?? 'Sandra Perdomo'));
                         @endphp
                         <tr>
-                            <!-- 1. Documento (Código + Nombre + Clasificación limpia) -->
-                            <td class="ps-4 py-3">
+                            <!-- 1. Código (con Tipo de Documento) -->
+                            <td class="ps-4 py-3 text-nowrap">
                                 @if($doc)
-                                    <div>
-                                        <div class="d-flex align-items-center gap-1.5 mb-0.5">
-                                            <span class="badge px-2 py-0.5 fw-bold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11.5px;">
-                                                {{ $doc->codigo }}
-                                            </span>
-                                            <span class="text-muted small" style="font-size: 11px;">
-                                                {{ $doc->tipoDoc->nombre ?? 'Procedimiento' }}
-                                            </span>
-                                        </div>
-                                        <span class="fw-bold text-dark d-block text-truncate" style="font-size: 13.5px; max-width: 280px;" title="{{ $doc->nombre }}">
-                                            {{ $doc->nombre }}
+                                    <div class="d-inline-flex align-items-center gap-1.5">
+                                        <span class="badge px-2 py-0.5 fw-bold font-monospace" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11.5px;">
+                                            {{ $doc->codigo }}
                                         </span>
+                                        @if($doc->tipoDoc)
+                                            <span class="text-muted small" style="font-size: 11px;">
+                                                {{ $doc->tipoDoc->nombre }}
+                                            </span>
+                                        @endif
                                     </div>
+                                @else
+                                    <span class="text-muted fst-italic">N/A</span>
+                                @endif
+                            </td>
+
+                            <!-- 2. Nombre del Documento -->
+                            <td class="py-3">
+                                @if($doc)
+                                    <span class="fw-bold text-dark d-block text-truncate" style="font-size: 13.5px; max-width: 320px;" title="{{ $doc->nombre }}">
+                                        {{ $doc->nombre }}
+                                    </span>
                                 @else
                                     <span class="text-muted fst-italic">Documento desvinculado</span>
                                 @endif
                             </td>
 
-                            <!-- 2. Versión -->
+                            <!-- 2. Versión (Imagen 1) -->
                             <td class="py-3 text-center">
-                                <span class="badge rounded-pill px-2.5 py-1 fw-bold" style="font-size: 12px; background-color: #0f172a; color: #ffffff; font-family: 'Outfit', sans-serif;">
+                                <span class="badge px-2.5 py-1 fw-bold rounded-pill" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12px;">
                                     V.{{ $v->numero_version }}
                                 </span>
                             </td>
@@ -317,14 +293,12 @@
 
                             <!-- 5. Estado -->
                             <td class="py-3 text-center">
-                                <span class="badge rounded-pill px-2.5 py-1 fw-bold text-uppercase" style="{{ $badgeEstadoClass }} font-size: 11px;">
-                                    {{ $v->estado }}
-                                </span>
+                                <x-sgc::badge-estado :estado="$v->estado" class="px-2.5 py-1 fw-bold" style="font-size: 11px;" />
                             </td>
 
-                            <!-- 6. Acciones Clave -->
+                            <!-- 6. Acciones (Solo iconos sin texto, idéntico a GestionDocumentos.blade.php) -->
                             <td class="pe-4 py-3 text-center">
-                                <div class="d-inline-flex align-items-center justify-content-center gap-1.5">
+                                <div class="d-inline-flex align-items-center justify-content-center gap-1">
                                     <!-- Ver Historial de Cambios (Acción Principal Destacada) -->
                                     @if($doc)
                                         <a href="{{ route('sgc.versiones.historial-view', $doc->id) }}" 
@@ -335,28 +309,34 @@
                                         </a>
                                     @endif
 
-                                    <!-- Descargar Versión -->
-                                    <a href="{{ route('sgc.versiones.download', $v->id) }}" 
-                                       class="btn btn-sm btn-light border text-secondary rounded-2 d-inline-flex align-items-center justify-content-center" 
-                                       style="width: 32px; height: 32px;" 
-                                       title="Descargar Archivo Oficial">
-                                        <i class="fas fa-download" style="font-size: 13px;"></i>
-                                    </a>
-
-                                    <!-- Ver Ficha Técnica / Detalle Modal -->
+                                    <!-- Ver Ficha Técnica / Detalle Modal (Ojo SVG) -->
                                     <button type="button" 
-                                            class="btn btn-sm btn-light border text-muted rounded-2 d-inline-flex align-items-center justify-content-center" 
+                                            class="btn btn-sm btn-outline-secondary rounded-2 d-inline-flex align-items-center justify-content-center" 
                                             style="width: 32px; height: 32px;" 
-                                            title="Ficha Técnica Completa" 
+                                            title="Ver Detalle y Trazabilidad" 
                                             onclick="openDetalleVersionModal({{ $v->id }})">
-                                        <i class="fas fa-eye" style="font-size: 13px;"></i>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">
+                                            <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
+                                            <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
+                                        </svg>
                                     </button>
+
+                                    <!-- Descargar Versión (Descarga SVG) -->
+                                    <a href="{{ route('sgc.versiones.download', $v->id) }}" 
+                                       class="btn btn-sm btn-outline-success rounded-2 d-inline-flex align-items-center justify-content-center" 
+                                       style="width: 32px; height: 32px;" 
+                                       title="Descargar o visualizar Archivo">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+                                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+                                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
+                                        </svg>
+                                    </a>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-5">
+                            <td colspan="7" class="text-center py-5">
                                 <div class="py-4">
                                     <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 48px; height: 48px; background-color: #f1f5f9; color: #94a3b8;">
                                         <i class="fas fa-code-fork fs-4"></i>
@@ -374,17 +354,15 @@
             </table>
         </div>
 
-        <!-- Paginación -->
-        @if($versiones->hasPages())
-            <div class="p-3 border-top bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <small class="text-muted" style="font-size: 12px;">
-                    Mostrando {{ $versiones->firstItem() ?? 0 }}-{{ $versiones->lastItem() ?? 0 }} de {{ $versiones->total() }} versiones registradas
-                </small>
-                <div>
-                    {{ $versiones->links() }}
-                </div>
+        <!-- Card Footer with Pagination (Estandarizado) -->
+        <div class="card-footer bg-white border-top px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="text-muted small">
+                Mostrando {{ $versiones->firstItem() ?? 0 }} - {{ $versiones->lastItem() ?? 0 }} de {{ $versiones->total() }} registros
             </div>
-        @endif
+            <div>
+                {{ $versiones->links('sgc::layouts.partials.pagination') }}
+            </div>
+        </div>
     </div>
 
 </div>

@@ -2,12 +2,13 @@
 
 namespace Modules\SGC\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 
 class AlertaRevision extends Model
 {
     protected $table = 'alertas_revision';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -17,7 +18,7 @@ class AlertaRevision extends Model
         'notificado_a',
         'activa',
         'creado_en',
-        'resuelta_en'
+        'resuelta_en',
     ];
 
     protected $casts = [

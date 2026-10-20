@@ -206,3 +206,4 @@ class AuthenticatedSessionController extends Controller
         return redirect()->route('login')->with('info', 'Has cerrado sesión exitosamente.');
     }
 }
+

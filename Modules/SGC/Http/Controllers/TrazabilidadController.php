@@ -3,10 +3,10 @@
 namespace Modules\SGC\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Modules\SGC\Models\Bitacora;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Modules\SGC\Models\Bitacora;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -34,7 +34,7 @@ class TrazabilidadController extends Controller
             ->orderBy('id', 'desc');
 
         // 1. Filtro por término de búsqueda global
-        if (!empty($search)) {
+        if (! empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('descripcion', 'LIKE', "%{$search}%")
                     ->orWhere('modulo', 'LIKE', "%{$search}%")
@@ -50,7 +50,7 @@ class TrazabilidadController extends Controller
         }
 
         // 2. Filtro por Tipo de Acción
-        if (!empty($accion) && $accion !== 'all' && $accion !== 'Todas') {
+        if (! empty($accion) && $accion !== 'all' && $accion !== 'Todas') {
             $query->where(function ($q) use ($accion) {
                 $q->where('accion', 'LIKE', "%{$accion}%");
                 // Mapeos comunes de equivalencia
@@ -73,7 +73,7 @@ class TrazabilidadController extends Controller
         }
 
         // 3. Filtro por Usuario
-        if (!empty($usuario) && $usuario !== 'all' && $usuario !== 'Todos') {
+        if (! empty($usuario) && $usuario !== 'all' && $usuario !== 'Todos') {
             if (is_numeric($usuario)) {
                 $query->where('usuario_id', $usuario);
             } elseif ($usuario === 'sistema' || $usuario === 'Sistema SGC') {
@@ -87,7 +87,7 @@ class TrazabilidadController extends Controller
         }
 
         // 4. Filtro por Fecha
-        if (!empty($fecha)) {
+        if (! empty($fecha)) {
             if ($fecha === 'hoy') {
                 $query->whereDate('registrado_en', Carbon::today());
             } else {
@@ -117,7 +117,7 @@ class TrazabilidadController extends Controller
             'Rechazo',
             'Creación',
             'Descarga',
-            'Eliminación'
+            'Eliminación',
         ];
 
         return view('sgc::Admin.Trazabilidad.index', compact(
@@ -147,7 +147,7 @@ class TrazabilidadController extends Controller
             ->orderBy('registrado_en', 'desc')
             ->orderBy('id', 'desc');
 
-        if (!empty($search)) {
+        if (! empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('descripcion', 'LIKE', "%{$search}%")
                     ->orWhere('modulo', 'LIKE', "%{$search}%")
@@ -162,11 +162,11 @@ class TrazabilidadController extends Controller
             });
         }
 
-        if (!empty($accion) && $accion !== 'all' && $accion !== 'Todas') {
+        if (! empty($accion) && $accion !== 'all' && $accion !== 'Todas') {
             $query->where('accion', 'LIKE', "%{$accion}%");
         }
 
-        if (!empty($usuario) && $usuario !== 'all' && $usuario !== 'Todos') {
+        if (! empty($usuario) && $usuario !== 'all' && $usuario !== 'Todos') {
             if (is_numeric($usuario)) {
                 $query->where('usuario_id', $usuario);
             } elseif ($usuario === 'sistema' || $usuario === 'Sistema SGC') {
@@ -179,18 +179,19 @@ class TrazabilidadController extends Controller
             }
         }
 
-        if (!empty($fecha)) {
+        if (! empty($fecha)) {
             if ($fecha === 'hoy') {
                 $query->whereDate('registrado_en', Carbon::today());
             } else {
                 try {
                     $parsedDate = Carbon::parse($fecha)->format('Y-m-d');
                     $query->whereDate('registrado_en', $parsedDate);
-                } catch (\Exception $e) {}
+                } catch (\Exception $e) {
+                }
             }
         }
 
-        $filename = 'SGC_Bitacora_Trazabilidad_' . date('Y-m-d_His') . '.csv';
+        $filename = 'SGC_Bitacora_Trazabilidad_'.date('Y-m-d_His').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -202,9 +203,9 @@ class TrazabilidadController extends Controller
 
         $callback = function () use ($query) {
             $file = fopen('php://output', 'w');
-            
+
             // Inyectar BOM UTF-8 para apertura directa y limpia en Microsoft Excel
-            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
 
             // Encabezado institucional
             fputcsv($file, ['SENA - CENTRO DE FORMACIÓN AGROINDUSTRIAL LA ANGOSTURA']);
@@ -225,7 +226,7 @@ class TrazabilidadController extends Controller
                 'Detalle de la Operación',
                 'Resultado',
                 'Dirección IP',
-                'Navegador / User Agent'
+                'Navegador / User Agent',
             ]);
 
             $query->chunk(200, function ($registros) use ($file) {
@@ -242,7 +243,7 @@ class TrazabilidadController extends Controller
                         $row->descripcion,
                         ucfirst($row->resultado ?? 'exitoso'),
                         $row->ip_address ?? '127.0.0.1',
-                        $row->user_agent ?? 'N/A'
+                        $row->user_agent ?? 'N/A',
                     ]);
                 }
             });
@@ -280,7 +281,7 @@ class TrazabilidadController extends Controller
                 'user_agent' => $bitacora->user_agent ?? 'N/A',
                 'datos_anteriores' => $bitacora->datos_anteriores,
                 'datos_nuevos' => $bitacora->datos_nuevos,
-            ]
+            ],
         ]);
     }
 }

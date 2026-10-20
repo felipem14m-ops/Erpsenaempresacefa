@@ -21,46 +21,7 @@
     </div>
 
     <!-- ======= FLASH ALERTS ======= -->
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #eaf8ea; color: #39A900;">
-                <i class="fas fa-circle-check fs-5"></i>
-            </div>
-            <div class="flex-grow-1">
-                <strong class="d-block text-dark" style="font-size: 13.5px;">Operación Exitosa</strong>
-                <span class="text-secondary small">{{ session('success') }}</span>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #ffebee; color: #ef4444;">
-                <i class="fas fa-triangle-exclamation fs-5"></i>
-            </div>
-            <div class="flex-grow-1">
-                <strong class="d-block text-dark" style="font-size: 13.5px;">Atención</strong>
-                <span class="text-secondary small">{{ session('error') }}</span>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    @if(isset($errors) && $errors->any())
-        <div class="alert alert-warning alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white" role="alert">
-            <div class="d-flex align-items-center gap-2 mb-2">
-                <i class="fas fa-circle-exclamation text-warning fs-5"></i>
-                <strong class="text-dark" style="font-size: 13.5px;">Se encontraron observaciones:</strong>
-            </div>
-            <ul class="mb-0 text-secondary small ps-3">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
+    @include('sgc::partials.flash-alerts')
 
     <!-- ======= 4 METRIC STAT CARDS GRID ======= -->
     <div class="row g-3 mb-4">
@@ -139,7 +100,7 @@
                         <span class="input-group-text bg-light border-end-0 text-muted ps-3">
                             <i class="fas fa-search"></i>
                         </span>
-                        <input type="text" name="search" value="{{ request('search') }}" class="form-control bg-light border-start-0 ps-0" placeholder="Buscar por código de radicado (SOL-...), documento o justificación...">
+                        <input type="text" name="search" value="{{ request('search') }}" class="form-control bg-light border-start-0 ps-0" placeholder="Buscar por número de radicación, fecha de radicación, documento o justificación...">
                     </div>
                 </div>
                 <div class="col-12 col-md-2 col-lg-2">
@@ -217,12 +178,11 @@
                 <thead class="table-light">
                     <tr class="text-muted text-uppercase" style="font-size: 11.5px; letter-spacing: 0.5px;">
                         <th class="border-0 ps-3 py-3">Radicado / Fecha</th>
-                        <th class="border-0 py-3">Tipo de Trámite</th>
+                        <th class="border-0 py-3 fw-bold text-dark text-uppercase" style="font-size: 12px; letter-spacing: 0.5px;">TIPO DE TRÁMITE</th>
                         <th class="border-0 py-3">Documento / Proceso</th>
                         <th class="border-0 py-3">Justificación</th>
-                        <th class="border-0 py-3">Borrador</th>
-                        <th class="border-0 py-3">Estado</th>
-                        <th class="border-0 pe-3 py-3 text-end">Acciones</th>
+                        <th class="border-0 py-3 fw-bold text-dark text-uppercase" style="font-size: 12px; letter-spacing: 0.5px;">ESTADO</th>
+                        <th class="border-0 pe-3 py-3 text-end fw-bold text-dark text-uppercase" style="font-size: 12px; letter-spacing: 0.5px;">ACCIONES</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -230,31 +190,30 @@
                         <tr>
                             <!-- 1. Radicado / Fecha -->
                             <td class="ps-3 py-3">
+                                @php
+                                    $fRad = $sol->fecha_radicacion ?: ($sol->creado_en ?: now());
+                                    $mesesEn = ['Jan'=>'Ene', 'Feb'=>'Feb', 'Mar'=>'Mar', 'Apr'=>'Abr', 'May'=>'May', 'Jun'=>'Jun', 'Jul'=>'Jul', 'Aug'=>'Ago', 'Sep'=>'Sep', 'Oct'=>'Oct', 'Nov'=>'Nov', 'Dec'=>'Dic'];
+                                    $mesRad = $mesesEn[$fRad->format('M')] ?? $fRad->format('M');
+                                    $fechaRadFormato = $fRad->format('d') . '-' . $mesRad . '-' . $fRad->format('Y');
+                                @endphp
                                 <span class="fw-bold d-block text-dark font-monospace" style="font-size: 13.5px;">
                                     {{ $sol->numero }}
                                 </span>
-                                <small class="text-muted" style="font-size: 11px;">
-                                    {{ $sol->fecha_radicacion ? $sol->fecha_radicacion->format('d/m/Y h:i A') : ($sol->creado_en ? $sol->creado_en->format('d/m/Y h:i A') : 'N/A') }}
-                                </small>
+                                <div class="d-flex align-items-center gap-1.5 mt-0.5">
+                                    <strong class="text-dark" style="font-size: 12px;">{{ $fechaRadFormato }}</strong>
+                                    <small class="text-muted" style="font-size: 11px;">{{ $fRad->format('h:i A') }}</small>
+                                </div>
                             </td>
 
-                            <!-- 2. Tipo de Trámite -->
+                            <!-- 2. Tipo de Trámite (Imagen 4) -->
                             <td class="py-3">
-                                @if($sol->tipo === 'creacion')
-                                    <span class="badge rounded-pill px-2.5 py-1 text-primary bg-primary-subtle fw-semibold" style="font-size: 11.5px;">
-                                        <i class="fas fa-plus-circle me-1"></i> Creación
-                                    </span>
-                                @elseif($sol->tipo === 'modificacion')
-                                    <span class="badge rounded-pill px-2.5 py-1 text-warning-emphasis bg-warning-subtle fw-semibold" style="font-size: 11.5px;">
-                                        <i class="fas fa-pen-to-square me-1"></i> Modificación
-                                    </span>
-                                @elseif($sol->tipo === 'eliminacion')
-                                    <span class="badge rounded-pill px-2.5 py-1 text-danger bg-danger-subtle fw-semibold" style="font-size: 11.5px;">
-                                        <i class="fas fa-trash-can me-1"></i> Eliminación
+                                @if($sol->tipo)
+                                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="{{ $sol->tipo->badgeStyle() }}; font-size: 12px;">
+                                        <i class="{{ $sol->tipo->icono() }} me-1.5"></i> {{ $sol->tipo->etiqueta() }}
                                     </span>
                                 @else
                                     <span class="badge rounded-pill px-2.5 py-1 bg-light text-secondary border fw-semibold">
-                                        {{ ucfirst($sol->tipo) }}
+                                        N/A
                                     </span>
                                 @endif
                             </td>
@@ -263,7 +222,7 @@
                             <td class="py-3">
                                 @if($sol->documento)
                                     <div class="fw-bold text-dark text-truncate" style="max-width: 260px;" title="{{ $sol->documento->nombre }}">
-                                        <span class="badge bg-light text-dark border me-1">{{ $sol->documento->codigo }}</span>
+                                        <span class="badge px-2 py-0.5 fw-bold font-monospace me-1" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11px;">{{ $sol->documento->codigo }}</span>
                                         {{ $sol->documento->nombre }}
                                     </div>
                                     <small class="text-muted d-block" style="font-size: 11px;">
@@ -286,49 +245,45 @@
                                 </span>
                             </td>
 
-                            <!-- 5. Borrador / Anexo -->
+                            <!-- 5. Estado -->
                             <td class="py-3">
-                                @if($sol->adjunto_ruta)
-                                    <a href="{{ route('sgc.solicitudes.download-adjunto', $sol->id) }}" class="btn btn-sm btn-outline-success rounded-2 px-2 py-1 d-inline-flex align-items-center gap-1" title="Descargar borrador adjunto" style="font-size: 11.5px;">
-                                        <i class="fas fa-file-arrow-down"></i>
-                                        <span>Anexo</span>
-                                    </a>
-                                @else
-                                    <span class="text-muted small fst-italic" style="font-size: 11px;">Sin anexo</span>
-                                @endif
-                            </td>
-
-                            <!-- 6. Estado -->
-                            <td class="py-3">
-                                @if($sol->estado === 'radicada')
-                                    <span class="badge rounded-pill px-2.5 py-1 text-secondary bg-light border fw-semibold" style="font-size: 11.5px;">
-                                        <i class="fas fa-clock me-1"></i> Radicada
-                                    </span>
-                                @elseif($sol->estado === 'en_revision')
-                                    <span class="badge rounded-pill px-2.5 py-1 text-warning-emphasis bg-warning-subtle fw-semibold" style="font-size: 11.5px;">
-                                        <i class="fas fa-spinner fa-spin me-1"></i> En revisión
-                                    </span>
-                                @elseif($sol->estado === 'aprobada')
-                                    <span class="badge rounded-pill px-2.5 py-1 text-success bg-success-subtle fw-semibold" style="font-size: 11.5px;">
-                                        <i class="fas fa-circle-check me-1"></i> Aprobada
-                                    </span>
-                                @elseif(in_array($sol->estado, ['rechazada', 'devuelta']))
-                                    <span class="badge rounded-pill px-2.5 py-1 text-danger bg-danger-subtle fw-semibold" style="font-size: 11.5px;">
-                                        <i class="fas fa-circle-xmark me-1"></i> Con Observaciones
+                                @if($sol->estado)
+                                    <span class="badge rounded-pill px-2.5 py-1 {{ $sol->estado->badgeClass() }} fw-semibold" style="font-size: 11.5px;">
+                                        <i class="{{ $sol->estado->icono() }} me-1"></i> {{ $sol->estado->etiquetaLider() }}
                                     </span>
                                 @else
                                     <span class="badge rounded-pill px-2.5 py-1 bg-light text-secondary border fw-semibold">
-                                        {{ ucfirst($sol->estado) }}
+                                        N/A
                                     </span>
                                 @endif
                             </td>
 
-                            <!-- 7. Acciones -->
+                            <!-- 6. Acciones (Solo iconos sin texto, idéntico a GestionDocumentos.blade.php) -->
                             <td class="pe-3 py-3 text-end">
-                                <a href="{{ route('sgc.lider_area.solicitudes.show', $sol->id) }}" class="btn btn-sm btn-light border rounded-2 px-2.5 py-1 text-dark fw-medium d-inline-flex align-items-center gap-1.5 shadow-2xs" title="Ver Detalles de la Solicitud">
-                                    <i class="fas fa-eye text-secondary"></i>
-                                    <span>Detalle</span>
-                                </a>
+                                <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                    <!-- Descargar Borrador Adjunto (si adjuntó archivo) -->
+                                    @if($sol->adjunto_ruta)
+                                        <a href="{{ route('sgc.solicitudes.download-adjunto', $sol->id) }}" 
+                                           class="btn btn-sm btn-outline-success rounded-2 d-inline-flex align-items-center justify-content-center" 
+                                           style="width: 32px; height: 32px;" 
+                                           title="Descargar Borrador Adjunto">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+                                                <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+                                                <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
+                                            </svg>
+                                        </a>
+                                    @endif
+
+                                    <a href="{{ route('sgc.lider_area.solicitudes.show', $sol->id) }}" 
+                                       class="btn btn-sm btn-outline-secondary rounded-2 d-inline-flex align-items-center justify-content-center" 
+                                       style="width: 32px; height: 32px;" 
+                                       title="Ver Detalle de la Solicitud">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">
+                                            <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
+                                            <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
+                                        </svg>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
 
@@ -341,14 +296,10 @@
                                             <h5 class="modal-title fw-bold text-dark mb-0 fs-6" id="modalDetalleLabel{{ $sol->id }}" style="font-family: 'Outfit', sans-serif;">
                                                 Solicitud {{ $sol->numero }}
                                             </h5>
-                                            @if($sol->estado === 'aprobada')
-                                                <span class="badge rounded-pill px-2.5 py-1 text-success bg-success-subtle fw-semibold" style="font-size: 11.5px;">Aprobada</span>
-                                            @elseif($sol->estado === 'radicada')
-                                                <span class="badge rounded-pill px-2.5 py-1 text-secondary bg-light border fw-semibold" style="font-size: 11.5px;">Radicada</span>
-                                            @elseif($sol->estado === 'en_revision')
-                                                <span class="badge rounded-pill px-2.5 py-1 text-warning-emphasis bg-warning-subtle fw-semibold" style="font-size: 11.5px;">En revisión</span>
-                                            @else
-                                                <span class="badge rounded-pill px-2.5 py-1 text-danger bg-danger-subtle fw-semibold" style="font-size: 11.5px;">Con Observaciones</span>
+                                            @if($sol->estado)
+                                                <span class="badge rounded-pill px-2.5 py-1 {{ $sol->estado->badgeClass() }} fw-semibold" style="font-size: 11.5px;">
+                                                    <i class="{{ $sol->estado->icono() }} me-1"></i> {{ $sol->estado->etiquetaLider() }}
+                                                </span>
                                             @endif
                                         </div>
                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -368,7 +319,7 @@
                                                         </div>
                                                         <div class="col-4">
                                                             <small class="text-muted d-block" style="font-size: 11px;">Tipo de Solicitud</small>
-                                                            <strong class="text-dark text-capitalize" style="font-size: 13.5px;">{{ $sol->tipo }}</strong>
+                                                            <strong class="text-dark" style="font-size: 13.5px;">{{ $sol->tipo?->etiqueta() ?? $sol->tipo }}</strong>
                                                         </div>
                                                         <div class="col-4">
                                                             <small class="text-muted d-block" style="font-size: 11px;">Fecha Radicación</small>
@@ -400,7 +351,7 @@
                                                         <p class="text-secondary mb-0 small" style="line-height: 1.5; white-space: pre-wrap;">{{ $sol->justificacion }}</p>
                                                     </div>
 
-                                                    @if($sol->estado === 'aprobada' || $sol->observaciones_resp)
+                                                    @if($sol->esAprobada() || $sol->observaciones_resp)
                                                         <div class="p-3 rounded-3" style="background-color: #f0faf0; border: 1px solid #c8e6c9;">
                                                             <div class="d-flex justify-content-between align-items-center mb-1">
                                                                 <strong style="color: #007832; font-size: 13px;">Respuesta del Responsable de Calidad</strong>
@@ -456,7 +407,7 @@
 
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center py-5">
+                            <td colspan="6" class="text-center py-5">
                                 <div class="py-4">
                                     <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; background-color: #f1f5f9; color: #94a3b8;">
                                         <i class="fas fa-folder-open fs-2"></i>
@@ -518,10 +469,10 @@
                             <div class="card border rounded-4 bg-white shadow-xs p-4 h-100 d-flex flex-column justify-content-between">
                                 <div>
                                     
-                                    <!-- 1. Tipo de Solicitud y Asignar Evaluador (Lado a Lado) -->
+                                    <!-- 1. Tipo de Solicitud -->
                                     <div class="row g-3 align-items-center mb-3">
                                         <!-- Tipo de Solicitud -->
-                                        <div class="col-12 col-md-7">
+                                        <div class="col-12">
                                             <label class="form-label small fw-semibold text-secondary mb-2" style="font-size: 13px;">
                                                 Tipo de Solicitud <span class="text-danger">*</span>
                                             </label>
@@ -544,28 +495,6 @@
                                                         Eliminación
                                                     </label>
                                                 </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Asignar Evaluador -->
-                                        <div class="col-12 col-md-5">
-                                            <label class="form-label small fw-semibold text-secondary mb-1" style="font-size: 13px;" for="modal_asignado_a">
-                                                Asignar a Evaluador <span class="text-danger">*</span>
-                                            </label>
-                                            <div class="input-group">
-                                                <span class="input-group-text bg-light border-end-0 text-muted ps-2.5 pe-2" style="border-color: #e2e8f0;">
-                                                    <i class="fas fa-user-check text-success" style="font-size: 13px;"></i>
-                                                </span>
-                                                <select name="asignado_a" id="modal_asignado_a" class="form-select rounded-end-3 py-2 px-2.5 bg-white border border-start-0" style="font-size: 13px; border-color: #e2e8f0;" required>
-                                                    <option value="" disabled selected>Seleccione evaluador...</option>
-                                                    @if(isset($evaluadores) && count($evaluadores) > 0)
-                                                        @foreach($evaluadores as $evaluador)
-                                                            <option value="{{ $evaluador->id }}" {{ old('asignado_a') == $evaluador->id ? 'selected' : '' }}>
-                                                                {{ $evaluador->nombre_completo ?? $evaluador->nombre_usuario }} ({{ $evaluador->rol->nombre ?? 'Evaluador' }})
-                                                            </option>
-                                                        @endforeach
-                                                    @endif
-                                                </select>
                                             </div>
                                         </div>
                                     </div>
@@ -645,17 +574,23 @@
                                             <input type="hidden" name="documento_id" id="modal_hidden_doc_id">
                                             <datalist id="modalListDocumentos">
                                                 @foreach($documentos as $doc)
-                                                    <option value="{{ $doc->codigo }} — {{ $doc->nombre }}" 
+                                                    @php $bloqueado = $doc->estaBloqueadoPorTramite(); @endphp
+                                                    <option value="{{ $doc->codigo }} — {{ $doc->nombre }}{{ $bloqueado ? ' [EN TRÁMITE / BLOQUEADO]' : '' }}" 
                                                             data-id="{{ $doc->id }}"
                                                             data-nombre="{{ $doc->nombre }}"
                                                             data-proceso-id="{{ $doc->proceso_id }}"
                                                             data-area-id="{{ $doc->area_id }}"
-                                                            data-tipo-doc-id="{{ $doc->tipo_doc_id }}"></option>
+                                                            data-tipo-doc-id="{{ $doc->tipo_doc_id }}"
+                                                            data-bloqueado="{{ $bloqueado ? '1' : '0' }}"
+                                                            data-tramite-num="{{ $doc->tramitePendiente?->numero ?? '' }}"></option>
                                                 @endforeach
                                             </datalist>
                                         </div>
                                         <div id="modal_doc_info_badge" class="mt-1 small text-success d-none">
                                             <i class="fas fa-check-circle me-1"></i> Documento vinculado: <strong id="modal_doc_info_text"></strong>
+                                        </div>
+                                        <div id="modal_doc_bloqueado_badge" class="mt-2 alert alert-warning p-2 small mb-0 d-none" style="font-size: 12px; background-color: #fef9e7; border-color: #fef08a; color: #854d0e;">
+                                            <i class="fas fa-lock me-1"></i> Este documento ya cuenta con la solicitud en trámite N° <strong id="modal_doc_bloqueado_num"></strong> y se encuentra bloqueado para nuevas solicitudes.
                                         </div>
                                     </div>
 
@@ -703,7 +638,7 @@
                                          class="p-4 rounded-4 text-center d-flex flex-column align-items-center justify-content-center position-relative" 
                                          style="background-color: #f8fafc; border: 1px solid #e2e8f0; min-height: 180px; cursor: pointer; transition: all 0.25s ease;">
                                         
-                                        <input type="file" name="adjunto" id="fileBorradorModal" class="d-none" accept=".pdf,.docx,.doc,.xlsx,.xls,.png,.jpg">
+                                        <input type="file" name="adjunto" id="fileBorradorModal" class="d-none" accept=".pdf,.docx">
 
                                         <!-- Estado Vacío -->
                                         <div id="borradorIdleContent" class="d-flex flex-column align-items-center justify-content-center">
@@ -818,7 +753,25 @@
             inputBuscarDoc.addEventListener('input', function () {
                 const val = this.value.trim();
                 const matchedOption = listDocs.querySelector(`option[value="${val}"]`);
+                const bloqueadoBadge = document.getElementById('modal_doc_bloqueado_badge');
+                const bloqueadoNum = document.getElementById('modal_doc_bloqueado_num');
+
                 if (matchedOption) {
+                    const isBloqueado = matchedOption.getAttribute('data-bloqueado') === '1';
+                    const tramiteNum = matchedOption.getAttribute('data-tramite-num');
+
+                    if (isBloqueado) {
+                        if (hiddenDocId) hiddenDocId.value = '';
+                        if (docBadge) docBadge.classList.add('d-none');
+                        if (bloqueadoBadge && bloqueadoNum) {
+                            bloqueadoNum.textContent = tramiteNum || 'en curso';
+                            bloqueadoBadge.classList.remove('d-none');
+                        }
+                        return;
+                    }
+
+                    if (bloqueadoBadge) bloqueadoBadge.classList.add('d-none');
+
                     const docId = matchedOption.getAttribute('data-id');
                     const procId = matchedOption.getAttribute('data-proceso-id');
                     const areaId = matchedOption.getAttribute('data-area-id');
@@ -838,6 +791,7 @@
                 } else {
                     if (hiddenDocId) hiddenDocId.value = '';
                     if (docBadge) docBadge.classList.add('d-none');
+                    if (bloqueadoBadge) bloqueadoBadge.classList.add('d-none');
                 }
             });
         }

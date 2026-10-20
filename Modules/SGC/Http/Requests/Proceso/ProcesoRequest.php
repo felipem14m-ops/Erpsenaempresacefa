@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Class ProcesoRequest
- * 
+ *
  * ProcesoRequest
  * Esto sirve para validar los datos de entrada al crear o actualizar un proceso en el mapa de procesos del SGC.
  */
@@ -30,10 +30,10 @@ class ProcesoRequest extends FormRequest
         $procesoId = $this->route('proceso')?->id ?? $this->route('proceso');
 
         return [
-            'codigo'      => 'required|string|max:20|unique:procesos,codigo,' . ($procesoId ?? 'NULL') . ',id',
-            'nombre'      => 'required|string|max:100',
+            'codigo' => 'required|string|max:20|unique:procesos,codigo,'.($procesoId ?? 'NULL').',id',
+            'nombre' => 'required|string|max:100',
             'descripcion' => 'nullable|string|max:255',
-            'activo'      => 'nullable|boolean',
+            'activo' => 'nullable|boolean',
         ];
     }
 
@@ -45,10 +45,10 @@ class ProcesoRequest extends FormRequest
     {
         return [
             'codigo.required' => 'El código del proceso es obligatorio.',
-            'codigo.unique'   => 'El código ingresado ya se encuentra registrado para otro proceso.',
-            'codigo.max'      => 'El código no puede superar los 20 caracteres.',
+            'codigo.unique' => 'El código ingresado ya se encuentra registrado para otro proceso.',
+            'codigo.max' => 'El código no puede superar los 20 caracteres.',
             'nombre.required' => 'El nombre del proceso es obligatorio.',
-            'nombre.max'      => 'El nombre del proceso no puede superar los 100 caracteres.',
+            'nombre.max' => 'El nombre del proceso no puede superar los 100 caracteres.',
             'descripcion.max' => 'La descripción no puede superar los 255 caracteres.',
         ];
     }

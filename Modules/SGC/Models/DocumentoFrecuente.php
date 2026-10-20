@@ -2,19 +2,20 @@
 
 namespace Modules\SGC\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 
 class DocumentoFrecuente extends Model
 {
     protected $table = 'documentos_frecuentes';
+
     public $timestamps = false;
 
     protected $fillable = [
         'usuario_id',
         'documento_id',
         'total_accesos',
-        'ultimo_acceso'
+        'ultimo_acceso',
     ];
 
     protected $casts = [
@@ -36,7 +37,9 @@ class DocumentoFrecuente extends Model
      */
     public static function registrarAcceso($usuarioId, $documentoId)
     {
-        if (!$usuarioId || !$documentoId) return;
+        if (! $usuarioId || ! $documentoId) {
+            return;
+        }
 
         $registro = self::where('usuario_id', $usuarioId)
             ->where('documento_id', $documentoId)

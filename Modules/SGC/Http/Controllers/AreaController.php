@@ -70,11 +70,12 @@ class AreaController extends Controller
     {
         DB::transaction(function () use ($area) {
             $antes = $area->toArray();
-            $area->update(['activo' => !$area->activo]);
+            $area->update(['activo' => ! $area->activo]);
             $this->registrar('cambiar_estado_area', 'areas', $area->id, $antes, $area->fresh()->toArray());
         });
 
         $estado = $area->fresh()->activo ? 'activada' : 'desactivada';
+
         return redirect()->back()->with('success', "El área '{$area->nombre}' ha sido {$estado}.");
     }
 
@@ -96,6 +97,6 @@ class AreaController extends Controller
             $this->registrar('eliminar_area', 'areas', $area->id, $antes, null);
         });
 
-        return redirect()->back()->with('success', "Área eliminada correctamente.");
+        return redirect()->back()->with('success', 'Área eliminada correctamente.');
     }
 }

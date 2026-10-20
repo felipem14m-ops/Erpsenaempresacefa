@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::create('bitacora', function (Blueprint $table) {
+        Schema::create('bitacora', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedInteger('usuario_id')->nullable();
             $table->string('accion', 40);

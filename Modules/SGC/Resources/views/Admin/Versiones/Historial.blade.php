@@ -39,12 +39,15 @@
         </div>
     </div>
 
+    <!-- ======= FLASH ALERTS ======= -->
+    @include('sgc::partials.flash-alerts')
+
     @if($documento)
         @php
-            $verVigente = $documento->versionActual->numero_version ?? '3.0';
+            $verVigente = $documento->versionActual->numero_version ?? ($documento->versionVigente->numero_version ?? '1.0');
             $fechaEntrada = $documento->fecha_publicacion 
                 ? $documento->fecha_publicacion->format('d-M-Y') 
-                : ($documento->creado_en ? $documento->creado_en->format('d-M-Y') : '15-Ene-2024');
+                : ($documento->creado_en ? $documento->creado_en->format('d-M-Y') : date('d-M-Y'));
             
             // Reemplazo de meses en español
             $mesesEn = ['Jan'=>'Ene', 'Feb'=>'Feb', 'Mar'=>'Mar', 'Apr'=>'Abr', 'May'=>'May', 'Jun'=>'Jun', 'Jul'=>'Jul', 'Aug'=>'Ago', 'Sep'=>'Sep', 'Oct'=>'Oct', 'Nov'=>'Nov', 'Dec'=>'Dic'];
@@ -53,7 +56,7 @@
             }
 
             $responsableNombre = $documento->responsable->nombre_completo 
-                ?? ($documento->responsable->nombre_usuario ?? 'Sandra Perdomo');
+                ?? ($documento->responsable->nombre_usuario ?? 'Responsable Institucional');
         @endphp
 
         <!-- ======= CARD SUPERIOR: METADATOS DEL DOCUMENTO ======= -->
@@ -70,9 +73,7 @@
                 </div>
 
                 <div>
-                    <span class="badge px-3 py-1.5 fw-bold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 13px; border-radius: 20px;">
-                        Vigente (V{{ $verVigente }})
-                    </span>
+                    <x-sgc::badge-estado :estado="$documento->estado" :version="$verVigente" class="px-3 py-1.5 fw-bold" style="font-size: 13px;" />
                 </div>
             </div>
 

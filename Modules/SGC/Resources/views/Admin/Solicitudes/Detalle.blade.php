@@ -14,25 +14,9 @@
                 </h2>
 
                 <!-- Status Badge -->
-                @if($solicitud->estado === 'aprobada')
-                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background-color: #f0fdf4; color: #16a34a; font-size: 12.5px; border: 1px solid #dcfce7;">
-                        <i class="fas fa-circle-check me-1"></i> Aprobada
-                    </span>
-                @elseif($solicitud->estado === 'radicada')
-                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background-color: #f1f5f9; color: #475569; font-size: 12.5px; border: 1px solid #cbd5e1;">
-                        <i class="fas fa-clock me-1"></i> Radicada
-                    </span>
-                @elseif($solicitud->estado === 'en_revision')
-                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background-color: #fefce8; color: #ca8a04; font-size: 12.5px; border: 1px solid #fef08a;">
-                        <i class="fas fa-spinner fa-spin me-1"></i> En revisión
-                    </span>
-                @elseif(in_array($solicitud->estado, ['rechazada', 'devuelta', 'cancelada']))
-                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background-color: #fef2f2; color: #ef4444; font-size: 12.5px; border: 1px solid #fee2e2;">
-                        <i class="fas fa-circle-xmark me-1"></i> Con Observaciones
-                    </span>
-                @else
-                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold bg-light text-secondary border">
-                        {{ ucfirst($solicitud->estado) }}
+                @if($solicitud->estado)
+                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold {{ $solicitud->estado->badgeClass() }}" style="font-size: 12.5px;">
+                        <i class="{{ $solicitud->estado->icono() }} me-1"></i> {{ $solicitud->estado->etiqueta() }}
                     </span>
                 @endif
             </div>
@@ -50,31 +34,7 @@
     </div>
 
     <!-- ======= FLASH ALERTS ======= -->
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show rounded-4 border shadow-2xs p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7;">
-                <i class="fas fa-circle-check fs-5"></i>
-            </div>
-            <div class="flex-grow-1">
-                <strong class="d-block text-dark" style="font-size: 13.5px;">Operación Exitosa</strong>
-                <span class="text-secondary small">{{ session('success') }}</span>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    @if(session('warning'))
-        <div class="alert alert-warning alert-dismissible fade show rounded-4 border shadow-2xs p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #fffbeb; color: #d97706; border: 1px solid #fef3c7;">
-                <i class="fas fa-circle-exclamation fs-5"></i>
-            </div>
-            <div class="flex-grow-1">
-                <strong class="d-block text-dark" style="font-size: 13.5px;">Notificación</strong>
-                <span class="text-secondary small">{{ session('warning') }}</span>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
+    @include('sgc::partials.flash-alerts')
 
     <!-- ======= MAIN 2-COLUMN DETAIL GRID ======= -->
     <div class="row g-4 align-items-start">
@@ -99,8 +59,8 @@
 
                     <div class="col-12 col-sm-4">
                         <small class="text-muted fw-semibold d-block mb-1" style="font-size: 11.5px;">Tipo de Solicitud</small>
-                        <span class="fw-bold text-dark text-capitalize d-block" style="font-size: 14.5px;">
-                            {{ $solicitud->tipo }}
+                        <span class="fw-bold text-dark d-block" style="font-size: 14.5px;">
+                            {{ $solicitud->tipo?->etiqueta() ?? $solicitud->tipo }}
                         </span>
                     </div>
 

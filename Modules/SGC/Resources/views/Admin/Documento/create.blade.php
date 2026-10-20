@@ -12,52 +12,7 @@
     </div>
 
     <!-- ======= FLASH ALERTS ======= -->
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #eaf8ea; color: #39A900;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
-                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                </svg>
-            </div>
-            <div class="flex-grow-1">
-                <strong class="d-block text-dark" style="font-size: 13.5px;">Operación exitosa</strong>
-                <span class="text-secondary small">{{ session('success') }}</span>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #ffebee; color: #ef4444;">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-exclamation-triangle-fill" viewBox="0 0 16 16">
-                    <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
-                </svg>
-            </div>
-            <div class="flex-grow-1">
-                <strong class="d-block text-dark" style="font-size: 13.5px;">Error al registrar</strong>
-                <span class="text-secondary small">{{ session('error') }}</span>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="alert alert-warning alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white" role="alert">
-            <div class="d-flex align-items-center gap-2 mb-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#f59e0b" class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
-                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4m.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/>
-                </svg>
-                <strong class="text-dark" style="font-size: 13.5px;">Por favor corrija los siguientes campos:</strong>
-            </div>
-            <ul class="mb-0 text-secondary small ps-3">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
+    @include('sgc::partials.flash-alerts')
 
     <!-- ======= MAIN FORM WRAPPER ======= -->
     <form action="{{ route('sgc.documentos.store') }}" method="POST" enctype="multipart/form-data" id="formRegistrarDocumento">
@@ -87,16 +42,29 @@
                         <!-- Fila 1: Código de Documento + Versión Vigente -->
                         <div class="row g-3 mb-3">
                             <div class="col-12 col-md-6">
-                                <label class="form-label small fw-semibold text-secondary mb-1" style="font-size: 13px;">
-                                    Código de Documento <span class="text-danger">*</span>
+                                <label class="form-label small fw-semibold text-secondary mb-1 d-flex align-items-center justify-content-between" style="font-size: 13px;">
+                                    <span>Código de Documento <span class="text-danger">*</span></span>
+                                    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle fw-semibold" style="font-size: 10.5px;">Autogenerado</span>
                                 </label>
-                                <input type="text" 
-                                       name="codigo" 
-                                       class="form-control rounded-3 py-2 px-3 bg-white border text-uppercase font-monospace" 
-                                       style="font-size: 13.5px; border-color: #e2e8f0;"
-                                       placeholder="PR-CA-001" 
-                                       value="{{ old('codigo') }}" 
-                                       required>
+                                <div class="input-group">
+                                    <input type="text" 
+                                           name="codigo" 
+                                           id="inputCodigoDoc"
+                                           class="form-control rounded-start-3 py-2 px-3 bg-light border text-uppercase font-monospace fw-bold text-dark" 
+                                           style="font-size: 13.5px; border-color: #e2e8f0;"
+                                           placeholder="Seleccione área solicitante..." 
+                                           value="{{ old('codigo') }}" 
+                                           readonly 
+                                           required>
+                                    <button class="btn btn-outline-secondary rounded-end-3" type="button" id="btnUnlockCodigo" title="Editar código manualmente">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" class="bi bi-pencil" viewBox="0 0 16 16">
+                                            <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <small class="text-muted d-block mt-1" style="font-size: 11px;" id="codigoHelp">
+                                    Generado automáticamente según siglas del área solicitante y consecutivo correlativo único.
+                                </small>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label small fw-semibold text-secondary mb-1" style="font-size: 13px;">
@@ -241,7 +209,7 @@
                              style="border: 2px dashed #86efac; background-color: #f8fafc; min-height: 220px; cursor: pointer; transition: all 0.25s ease;">
                             
                             <!-- Input File Real Oculto -->
-                            <input type="file" name="archivo" id="fileDocumento" class="d-none" accept=".pdf,.docx,.doc" required>
+                            <input type="file" name="archivo" id="fileDocumento" class="d-none" accept=".xlsx,.docx,.pdf" required>
 
                             <!-- Estado 1: Inicial / Vacío -->
                             <div id="dropzoneContentIdle" class="d-flex flex-column align-items-center justify-content-center">
@@ -253,7 +221,7 @@
                                 </div>
                                 <div class="fw-bold text-dark mb-1" style="font-size: 15px;">Arrastre el documento aquí</div>
                                 <div class="text-muted small mb-2" style="font-size: 13px;">o haga clic para seleccionar</div>
-                                <span class="text-muted" style="font-size: 11.5px;">Formatos soportados: PDF o DOCX (Máx. 15MB)</span>
+                                <span class="text-muted" style="font-size: 11.5px;">Formatos soportados: XLSX, DOCX o PDF (Máx. 25MB)</span>
                             </div>
 
                             <!-- Estado 2: Archivo Seleccionado Preview -->
@@ -328,6 +296,67 @@
                     const match = selectArea.querySelector(`option[value="${currentSelectedArea}"]`);
                     if (match) match.selected = true;
                 }
+                
+                // Actualizar código según el área
+                if (selectArea.value) {
+                    cargarCodigoSegunArea(selectArea.value);
+                }
+            });
+        }
+
+        // 1.1 Autogeneración dinámica de Código según siglas del Área Solicitante
+        const inputCodigo = document.getElementById('inputCodigoDoc');
+        const btnUnlock = document.getElementById('btnUnlockCodigo');
+        const codigoHelp = document.getElementById('codigoHelp');
+
+        function cargarCodigoSegunArea(areaId) {
+            if (!areaId || !inputCodigo) return;
+
+            inputCodigo.placeholder = 'Generando código...';
+
+            fetch(`{{ route('sgc.documentos.siguiente-codigo') }}?area_id=${areaId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.codigo) {
+                        inputCodigo.value = data.codigo;
+                        if (codigoHelp) {
+                            codigoHelp.innerHTML = `<span class="text-success fw-semibold">✓ Código autogenerado: <strong>${data.codigo}</strong> (Siglas de área + correlativo único).</span>`;
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error('Error al generar código automático:', err);
+                });
+        }
+
+        if (selectArea) {
+            selectArea.addEventListener('change', function () {
+                cargarCodigoSegunArea(this.value);
+            });
+
+            if (selectArea.value && !inputCodigo.value) {
+                cargarCodigoSegunArea(selectArea.value);
+            }
+        }
+
+        if (btnUnlock && inputCodigo) {
+            btnUnlock.addEventListener('click', function () {
+                if (inputCodigo.hasAttribute('readonly')) {
+                    inputCodigo.removeAttribute('readonly');
+                    inputCodigo.classList.remove('bg-light');
+                    inputCodigo.classList.add('bg-white');
+                    inputCodigo.focus();
+                    if (codigoHelp) {
+                        codigoHelp.innerHTML = `<span class="text-warning fw-semibold">Modo manual activo. Ingrese un código único con las siglas del área.</span>`;
+                    }
+                } else {
+                    inputCodigo.setAttribute('readonly', 'readonly');
+                    inputCodigo.classList.remove('bg-white');
+                    inputCodigo.classList.add('bg-light');
+                    if (selectArea && selectArea.value) {
+                        cargarCodigoSegunArea(selectArea.value);
+                    }
+                }
             });
         }
 
@@ -368,21 +397,41 @@
                 }, false);
             });
 
+            const allowedExtensions = ['xlsx', 'docx', 'pdf'];
+
+            function isValidExtension(file) {
+                if (!file || !file.name) return false;
+                const ext = file.name.split('.').pop().toLowerCase();
+                return allowedExtensions.includes(ext);
+            }
+
             // Soltar archivo
             dropzone.addEventListener('drop', function (e) {
                 const dt = e.dataTransfer;
                 const files = dt.files;
 
                 if (files.length > 0) {
+                    const file = files[0];
+                    if (!isValidExtension(file)) {
+                        alert('Formato de archivo no permitido. Solo se pueden registrar documentos en formato XLSX, DOCX o PDF.');
+                        fileInput.value = '';
+                        return;
+                    }
                     fileInput.files = files;
-                    updateFilePreview(files[0]);
+                    updateFilePreview(file);
                 }
             });
 
             // Cambio en input file tradicional
             fileInput.addEventListener('change', function () {
                 if (this.files && this.files.length > 0) {
-                    updateFilePreview(this.files[0]);
+                    const file = this.files[0];
+                    if (!isValidExtension(file)) {
+                        alert('Formato de archivo no permitido. Solo se pueden registrar documentos en formato XLSX, DOCX o PDF.');
+                        this.value = '';
+                        return;
+                    }
+                    updateFilePreview(file);
                 }
             });
 

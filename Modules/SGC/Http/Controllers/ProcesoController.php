@@ -60,11 +60,12 @@ class ProcesoController extends Controller
     {
         DB::transaction(function () use ($proceso) {
             $antes = $proceso->toArray();
-            $proceso->update(['activo' => !$proceso->activo]);
+            $proceso->update(['activo' => ! $proceso->activo]);
             $this->registrar('cambiar_estado_proceso', 'procesos', $proceso->id, $antes, $proceso->fresh()->toArray());
         });
 
         $estado = $proceso->fresh()->activo ? 'activado' : 'desactivado';
+
         return redirect()->back()->with('success', "El proceso '{$proceso->nombre}' ha sido {$estado}.");
     }
 
@@ -86,6 +87,6 @@ class ProcesoController extends Controller
             $this->registrar('eliminar_proceso', 'procesos', $proceso->id, $antes, null);
         });
 
-        return redirect()->back()->with('success', "Proceso eliminado correctamente.");
+        return redirect()->back()->with('success', 'Proceso eliminado correctamente.');
     }
 }

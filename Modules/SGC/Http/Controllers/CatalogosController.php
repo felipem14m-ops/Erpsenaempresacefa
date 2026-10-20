@@ -3,8 +3,8 @@
 namespace Modules\SGC\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Modules\SGC\Models\Proceso;
 use Modules\SGC\Models\Area;
+use Modules\SGC\Models\Proceso;
 use Modules\SGC\Models\TipoDocumento;
 
 /**

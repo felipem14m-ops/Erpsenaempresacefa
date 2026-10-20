@@ -1,14 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SGC\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Modules\SGC\Enums\EstadoDocumento;
+use Modules\SGC\Exceptions\TransicionNoPermitida;
 
 class Documento extends Model
 {
     protected $table = 'documentos';
+
     const CREATED_AT = 'creado_en';
+
     const UPDATED_AT = 'actualizado_en';
 
     protected $fillable = [
@@ -26,17 +33,21 @@ class Documento extends Model
         'fecha_obsolescencia',
         'creado_por',
         'creado_en',
-        'actualizado_en'
+        'actualizado_en',
     ];
 
-    protected $casts = [
-        'fecha_elaboracion' => 'date',
-        'fecha_proxima_revision' => 'date',
-        'fecha_publicacion' => 'datetime',
-        'fecha_obsolescencia' => 'datetime',
-        'creado_en' => 'datetime',
-        'actualizado_en' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'fecha_elaboracion' => 'date',
+            'fecha_proxima_revision' => 'date',
+            'fecha_publicacion' => 'datetime',
+            'fecha_obsolescencia' => 'datetime',
+            'creado_en' => 'datetime',
+            'actualizado_en' => 'datetime',
+            'estado' => EstadoDocumento::class,
+        ];
+    }
 
     public function proceso()
     {
@@ -80,7 +91,7 @@ class Documento extends Model
     {
         return $this->hasOne(VersionDoc::class, 'documento_id')
             ->ofMany(['id' => 'max'], function ($query) {
-                $query->where('estado', 'vigente');
+                $query->where('estado', EstadoDocumento::VIGENTE->value);
             });
     }
 
@@ -89,23 +100,20 @@ class Documento extends Model
      */
     public function getVersionVigente(): ?VersionDoc
     {
-        return $this->versiones()->where('estado', 'vigente')->orderBy('id', 'desc')->first();
+        return $this->versiones()
+            ->where('estado', EstadoDocumento::VIGENTE->value)
+            ->orderBy('id', 'desc')
+            ->first();
     }
 
-    /**
-     * Scope para filtrar únicamente documentos en estado vigente.
-     */
     public function scopeVigente($query)
     {
-        return $query->where('estado', 'vigente');
+        return $query->where('estado', EstadoDocumento::VIGENTE->value);
     }
 
-    /**
-     * Scope para filtrar únicamente documentos en estado obsoleto.
-     */
     public function scopeObsoleto($query)
     {
-        return $query->where('estado', 'obsoleto');
+        return $query->where('estado', EstadoDocumento::OBSOLETO->value);
     }
 
     public function historialEstados()
@@ -121,5 +129,129 @@ class Documento extends Model
     public function frecuentes()
     {
         return $this->hasMany(DocumentoFrecuente::class, 'documento_id');
+    }
+
+    public function alertasRevision()
+    {
+        return $this->hasMany(AlertaRevision::class, 'documento_id');
+    }
+
+    public function solicitudes()
+    {
+        return $this->hasMany(Solicitud::class, 'documento_id');
+    }
+
+    /**
+     * Relación con la solicitud activa en trámite (radicada o en revisión) que bloquea el documento.
+     */
+    public function tramitePendiente()
+    {
+        return $this->hasOne(Solicitud::class, 'documento_id')
+            ->whereIn('estado', ['radicada', 'en_revision'])
+            ->latest('id');
+    }
+
+    /**
+     * Determina si el documento se encuentra bloqueado temporalmente por tener una solicitud en trámite.
+     */
+    public function estaBloqueadoPorTramite(): bool
+    {
+        return $this->tramitePendiente()->exists();
+    }
+
+    /**
+     * Accesor para la etiqueta legible del estado del documento.
+     */
+    protected function estadoLabel(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): string => $this->estado instanceof EstadoDocumento
+                ? $this->estado->etiqueta()
+                : EstadoDocumento::etiquetaDefault()
+        );
+    }
+
+    /**
+     * Accesor para la clase CSS del badge de estado.
+     */
+    protected function estadoBadgeClass(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): string => $this->estado instanceof EstadoDocumento
+                ? $this->estado->badgeClass()
+                : EstadoDocumento::badgeClassDefault()
+        );
+    }
+
+    /**
+     * Accesor para el icono del badge de estado.
+     */
+    protected function estadoIcono(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): string => $this->estado instanceof EstadoDocumento
+                ? $this->estado->icono()
+                : EstadoDocumento::iconoDefault()
+        );
+    }
+
+    public function esVigente(): bool
+    {
+        return $this->estado === EstadoDocumento::VIGENTE;
+    }
+
+    public function esObsoleto(): bool
+    {
+        return $this->estado === EstadoDocumento::OBSOLETO;
+    }
+
+    public function esBorrador(): bool
+    {
+        return $this->estado === EstadoDocumento::BORRADOR;
+    }
+
+    public function esEnRevision(): bool
+    {
+        return $this->estado === EstadoDocumento::EN_REVISION;
+    }
+
+    /**
+     * Método de intención para marcar el documento como obsoleto.
+     */
+    public function marcarObsoleto(User $actor, ?string $motivo = null): void
+    {
+        $actual = $this->estado instanceof EstadoDocumento
+            ? $this->estado
+            : EstadoDocumento::tryFromLenient((string) $this->estado);
+
+        if (! $actual || ! $actual->puedeTransicionarA(EstadoDocumento::OBSOLETO)) {
+            throw TransicionNoPermitida::deEstado($actual?->value ?? 'desconocido', EstadoDocumento::OBSOLETO->value);
+        }
+
+        $estadoAnterior = $actual->value;
+        $this->estado = EstadoDocumento::OBSOLETO;
+        $this->fecha_obsolescencia = now();
+        $this->save();
+
+        // Actualizar versiones vigentes a obsoletas
+        $this->versiones()
+            ->where('estado', EstadoDocumento::VIGENTE->value)
+            ->update([
+                'estado' => EstadoDocumento::OBSOLETO->value,
+                'fecha_obsolescencia' => now(),
+            ]);
+
+        // Desactivar del listado maestro
+        $this->listadoMaestro()?->update(['activo' => 0]);
+
+        // Registrar historial
+        HistorialEstado::create([
+            'documento_id' => $this->id,
+            'estado_anterior' => $estadoAnterior,
+            'estado_nuevo' => EstadoDocumento::OBSOLETO->value,
+            'observaciones' => $motivo ?: 'Documento retirado y marcado formalmente como obsoleto.',
+            'cambiado_por' => $actor->id,
+            'cambiado_en' => now(),
+        ]);
     }
 }

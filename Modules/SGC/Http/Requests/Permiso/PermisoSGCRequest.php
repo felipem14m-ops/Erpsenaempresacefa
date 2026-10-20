@@ -6,7 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Class PermisoSGCRequest
- * 
+ *
  * PermisoSGCRequest
  * Esto sirve para validar los datos de creación o edición de permisos del sistema SGC.
  */
@@ -28,9 +28,9 @@ class PermisoSGCRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'accion'      => 'required|string|max:60',
+            'accion' => 'required|string|max:60',
             'descripcion' => 'nullable|string|max:255',
-            'modulo'      => 'required|string|in:SGC',
+            'modulo' => 'required|string|in:SGC',
         ];
     }
 
@@ -51,9 +51,9 @@ class PermisoSGCRequest extends FormRequest
     {
         return [
             'accion.required' => 'El nombre de la acción del permiso es obligatorio.',
-            'accion.max'      => 'El nombre de la acción no puede superar los 60 caracteres.',
+            'accion.max' => 'El nombre de la acción no puede superar los 60 caracteres.',
             'descripcion.max' => 'La descripción no puede superar los 255 caracteres.',
-            'modulo.in'       => 'El permiso debe pertenecer exclusivamente al módulo SGC.',
+            'modulo.in' => 'El permiso debe pertenecer exclusivamente al módulo SGC.',
         ];
     }
 }

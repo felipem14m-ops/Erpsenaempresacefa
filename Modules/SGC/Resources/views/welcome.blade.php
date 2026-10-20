@@ -1157,7 +1157,7 @@
                                             $verNum = $doc->versionActual->numero_version ?? '1.0';
                                             $procNombre = $doc->proceso->nombre ?? 'General';
                                             $docFecha = $doc->fecha_publicacion ? $doc->fecha_publicacion->format('Y-m-d') : ($doc->fecha_elaboracion ? $doc->fecha_elaboracion->format('Y-m-d') : date('Y-m-d'));
-                                            $estadoUpper = strtoupper($doc->estado);
+                                            $estadoUpper = strtoupper($doc->estado instanceof \BackedEnum ? $doc->estado->value : (string) $doc->estado);
                                         @endphp
                                         <tr class="doc-row-item" data-code="{{ $doc->codigo }}" data-name="{{ $doc->nombre }}" data-process="{{ $procNombre }}" data-state="Vigente">
                                             <td><span class="doc-code-highlight">{{ $doc->codigo }}</span></td>
@@ -1169,7 +1169,7 @@
                                             <td class="text-end">
                                                 <div class="d-inline-flex gap-2">
                                                     <button class="btn-action-icon" onclick="openDocFullModal({{ $doc->id }})" title="Ver detalle de versiones y vista previa"><i class="far fa-eye"></i></button>
-                                                    <a href="{{ route('sgc.public.documento.pdf', $doc->id) }}" class="btn-action-icon d-inline-flex align-items-center justify-content-center text-decoration-none" title="Descargar PDF oficial ({{ $doc->codigo }}_{{ $doc->nombre }}_v{{ $verNum }}.pdf)"><i class="fas fa-file-pdf text-success"></i></a>
+                                                    <a href="{{ route('sgc.public.documento.pdf', $doc->id) }}" target="_blank" class="btn-action-icon d-inline-flex align-items-center justify-content-center text-decoration-none" title="Descargar PDF oficial ({{ $doc->codigo }}_{{ $doc->nombre }}_v{{ $verNum }}.pdf)"><i class="fas fa-file-pdf text-success"></i></a>
                                                 </div>
                                             </td>
                                         </tr>
@@ -1274,22 +1274,22 @@
         </section>
 
         <!-- ======= SECCIÓN 5: CALL TO ACTION BANNER (IMAGE 3 BOTTOM) ======= -->
-        <section class="cta-darkgreen-banner reveal-scale-up">
+        <section class="reveal-scale-up text-center" style="background-color: #f8faf8; border-top: 1px solid #eef2f6; padding: 95px 24px; position: relative;">
             <div class="section-sgc-container">
-                <h2 class="display-5 fw-bold font-heading text-white mb-3" style="font-size: clamp(2rem, 3.5vw, 2.7rem);">
+                <h2 class="display-5 fw-bold font-heading text-dark mb-3" style="font-size: clamp(2rem, 3.5vw, 2.7rem);">
                     ¿Listo para gestionar la calidad?
                 </h2>
-                <p class="fs-5 mx-auto mb-4 pb-2" style="max-width: 650px; color: #dcfce7; font-weight: 400;">
+                <p class="fs-5 mx-auto mb-4 pb-2 text-muted" style="max-width: 650px; font-weight: 400;">
                     Accede al sistema y consulta los documentos de tu proceso de manera ágil y centralizada.
                 </p>
                 <div>
                     @auth
-                        <a href="{{ route('sgc.dashboard') }}" class="btn-cta-yellow">
+                        <a href="{{ route('sgc.dashboard') }}" class="btn-sena-cta-primary">
                             <i class="fas fa-gauge-high me-1"></i>
                             <span>Ir a mi Dashboard</span>
                         </a>
                     @else
-                        <a href="{{ route('login', ['redirect' => '/sgc']) }}" class="btn-cta-yellow">
+                        <a href="{{ route('login', ['redirect' => '/sgc']) }}" class="btn-sena-cta-primary">
                             <i class="fas fa-user-lock me-1"></i>
                             <span>Iniciar Sesión ahora</span>
                         </a>
@@ -1300,31 +1300,31 @@
 
     </main>
 
-    <!-- ======= FOOTER INSTITUCIONAL DARK ======= -->
-    <footer class="footer-sgc-dark reveal-from-bottom">
+    <!-- ======= FOOTER INSTITUCIONAL LIGHT ======= -->
+    <footer class="bg-white border-top reveal-from-bottom" style="padding-top: 60px; padding-bottom: 30px;">
         <div class="section-sgc-container">
             <div class="row align-items-start justify-content-between g-4">
                 <!-- Left Column -->
                 <div class="col-lg-6">
-                    <h5 class="font-heading">SGC SENA</h5>
-                    <p class="mb-1 text-white-50" style="font-size: 0.9rem;">Servicio Nacional de Aprendizaje - SENA</p>
-                    <p class="mb-1 text-white-50" style="font-size: 0.9rem;">Centro de Formación Agroindustrial La Angostura</p>
-                    <p class="mb-0 text-white-50" style="font-size: 0.9rem;">Regional Huila, Colombia.</p>
+                    <h5 class="font-heading text-dark" style="font-weight: 800; font-size: 1.4rem; margin-bottom: 14px;">SGC SENA</h5>
+                    <p class="mb-1 text-muted" style="font-size: 0.9rem;">Servicio Nacional de Aprendizaje - SENA</p>
+                    <p class="mb-1 text-muted" style="font-size: 0.9rem;">Centro de Formación Agroindustrial La Angostura</p>
+                    <p class="mb-0 text-muted" style="font-size: 0.9rem;">Regional Huila, Colombia.</p>
                 </div>
 
                 <!-- Right Column: Autores -->
                 <div class="col-lg-6 text-lg-end">
-                    <div class="footer-author-tag">DESARROLLADO POR:</div>
-                    <p class="mb-0 text-white-50" style="font-size: 0.88rem; max-width: 480px; margin-left: auto;">
+                    <div class="mb-1" style="font-weight: 800; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--sena-green) !important;">DESARROLLADO POR:</div>
+                    <p class="mb-0 text-muted" style="font-size: 0.88rem; max-width: 480px; margin-left: auto;">
                         Andrés Felipe Montes Avirama y Cristian Alejandro Suaza Ruiz — Tecnólogo en ADSO, Ficha 3288036
                     </p>
                 </div>
             </div>
 
-            <hr class="footer-divider">
+            <hr class="text-muted opacity-25 my-4">
 
             <!-- Subfooter bottom bar -->
-            <div class="d-flex flex-wrap justify-content-between align-items-center text-white-50" style="font-size: 0.8rem;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center text-muted" style="font-size: 0.8rem;">
                 <span>&copy; {{ date('Y') }} Servicio Nacional de Aprendizaje - SENA. Todos los derechos reservados.</span>
                 <span>Ficha ADSO 3288036 &nbsp;&bull;&nbsp; Huila, Colombia</span>
             </div>

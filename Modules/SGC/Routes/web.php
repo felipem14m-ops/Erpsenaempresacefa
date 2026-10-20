@@ -1,19 +1,19 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\SGC\Http\Controllers\SGCController;
-use Modules\SGC\Http\Controllers\UsuarioController;
-use Modules\SGC\Http\Controllers\DocumentoController;
-use Modules\SGC\Http\Controllers\RolesPermisosController;
-use Modules\SGC\Http\Controllers\CatalogosController;
-use Modules\SGC\Http\Controllers\ProcesoController;
 use Modules\SGC\Http\Controllers\AreaController;
-use Modules\SGC\Http\Controllers\TipoDocumentoController;
-use Modules\SGC\Http\Controllers\SolicitudController;
-use Modules\SGC\Http\Controllers\VersionesController;
-use Modules\SGC\Http\Controllers\TrazabilidadController;
-use Modules\SGC\Http\Controllers\ReportesController;
+use Modules\SGC\Http\Controllers\CatalogosController;
+use Modules\SGC\Http\Controllers\DocumentoController;
 use Modules\SGC\Http\Controllers\NotificacionController;
+use Modules\SGC\Http\Controllers\ProcesoController;
+use Modules\SGC\Http\Controllers\ReportesController;
+use Modules\SGC\Http\Controllers\RolesPermisosController;
+use Modules\SGC\Http\Controllers\SGCController;
+use Modules\SGC\Http\Controllers\SolicitudController;
+use Modules\SGC\Http\Controllers\TipoDocumentoController;
+use Modules\SGC\Http\Controllers\TrazabilidadController;
+use Modules\SGC\Http\Controllers\UsuarioController;
+use Modules\SGC\Http\Controllers\VersionesController;
 
 /*
 |--------------------------------------------------------------------------
@@ -49,6 +49,7 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
         // Consulta y descarga de documentos
         Route::middleware(['acceso.modulo:SGC,consultar_documento'])->group(function () {
             Route::get('/documentos', [DocumentoController::class, 'index'])->name('documentos.index');
+            Route::get('/documentos-vigentes', [DocumentoController::class, 'documentosVigentes'])->name('documentosVigentes.index');
             Route::get('/documentos/{id}', [DocumentoController::class, 'show'])->name('documentos.show')->where('id', '[0-9]+');
             Route::get('/documentos/{id}/download', [DocumentoController::class, 'download'])->name('documentos.download');
         });
@@ -56,18 +57,16 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
         // Creación y registro de documentos
         Route::middleware(['acceso.modulo:SGC,crear_documento'])->group(function () {
             Route::get('/documentos/create', [DocumentoController::class, 'create'])->name('documentos.create');
+            Route::get('/documentos/siguiente-codigo', [DocumentoController::class, 'siguienteCodigo'])->name('documentos.siguiente-codigo');
             Route::post('/documentos', [DocumentoController::class, 'store'])->name('documentos.store');
         });
 
-        // Edición de metadatos del documento
         Route::middleware(['acceso.modulo:SGC,editar_documento'])->group(function () {
             Route::put('/documentos/{id}', [DocumentoController::class, 'update'])->name('documentos.update');
+            Route::post('/documentos/{id}/marcar-obsoleto', [DocumentoController::class, 'marcarObsoleto'])->name('documentos.marcar-obsoleto')->where('id', '[0-9]+');
+            Route::delete('/documentos/{id}', [DocumentoController::class, 'destroy'])->name('documentos.destroy')->where('id', '[0-9]+');
         });
 
-        // Eliminación / Archivado de documentos
-        Route::middleware(['acceso.modulo:SGC,eliminar_documento'])->group(function () {
-            Route::delete('/documentos/{id}', [DocumentoController::class, 'destroy'])->name('documentos.destroy');
-        });
     });
 
     // 4. Gestión de Usuarios del SGC
@@ -117,6 +116,7 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
     Route::middleware(['auth'])->group(function () {
         // Radicación de solicitudes (Líder de Área)
         Route::middleware(['acceso.modulo:SGC,crear_solicitud'])->group(function () {
+            Route::get('/solicitudes/create', [SolicitudController::class, 'create'])->name('solicitudes.create');
             Route::post('/solicitudes', [SolicitudController::class, 'store'])->name('solicitudes.store');
             Route::get('/lider-area/solicitudes', [SolicitudController::class, 'indexLiderArea'])->name('lider_area.solicitudes.index');
             Route::get('/lider-area/solicitudes/{id}', [SolicitudController::class, 'showLiderArea'])->name('lider_area.solicitudes.show')->where('id', '[0-9]+');
@@ -126,6 +126,7 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
         Route::middleware(['acceso.modulo:SGC,aprobar_solicitud'])->group(function () {
             Route::get('/solicitudes', [SolicitudController::class, 'index'])->name('solicitudes.index');
             Route::get('/solicitudes/{id}/evaluar', [SolicitudController::class, 'evaluar'])->name('solicitudes.evaluar');
+            Route::post('/solicitudes/{id}/enviar-a-revision', [SolicitudController::class, 'enviarARevision'])->name('solicitudes.enviar-revision')->where('id', '[0-9]+');
         });
 
         // Aprobación y Rechazo (Resolución)
@@ -180,6 +181,8 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
     // 11. Notificaciones del SGC
     Route::middleware(['auth', 'acceso.modulo:SGC'])->group(function () {
         Route::get('/notificaciones', [NotificacionController::class, 'index'])->name('notificaciones.index');
+        Route::get('/notificaciones/resumen', [NotificacionController::class, 'resumen'])->name('notificaciones.resumen');
+        Route::get('/notificaciones/todas', [NotificacionController::class, 'todas'])->name('notificaciones.todas');
         Route::post('/notificaciones/{id}/leer', [NotificacionController::class, 'marcarLeida'])->name('notificaciones.leer');
         Route::post('/notificaciones/leer-todas', [NotificacionController::class, 'marcarTodasLeidas'])->name('notificaciones.leer-todas');
     });

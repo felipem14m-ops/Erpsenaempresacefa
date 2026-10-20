@@ -6,10 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Permiso;
 use App\Models\Rol;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Modules\SGC\Http\Requests\Permiso\PermisoSGCRequest;
 use Modules\SGC\Http\Requests\Permiso\AsignarPermisoSGCRequest;
+use Modules\SGC\Http\Requests\Permiso\PermisoSGCRequest;
 use Modules\SGC\Models\Bitacora;
 
 /**
@@ -158,7 +157,7 @@ class RolesPermisosController extends Controller
                 'assigned' => true,
                 'message' => "Permiso '{$permiso->accion}' asignado a '{$rol->nombre}'.",
                 'rol' => $rol->nombre,
-                'permiso' => $permiso->accion
+                'permiso' => $permiso->accion,
             ]);
         }
 
@@ -197,7 +196,7 @@ class RolesPermisosController extends Controller
                 'assigned' => false,
                 'message' => "Permiso '{$permiso->accion}' revocado de '{$rol->nombre}'.",
                 'rol' => $rol->nombre,
-                'permiso' => $permiso->accion
+                'permiso' => $permiso->accion,
             ]);
         }
 
@@ -211,7 +210,7 @@ class RolesPermisosController extends Controller
     public function usuariosPorRol()
     {
         $usuarios = User::with('rol')
-            ->whereHas('rol.permisos', fn($q) => $q->where('modulo', self::MODULO))
+            ->whereHas('rol.permisos', fn ($q) => $q->where('modulo', self::MODULO))
             ->orderBy('nombre_completo')
             ->paginate(15);
 

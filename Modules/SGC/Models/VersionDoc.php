@@ -1,13 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SGC\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Modules\SGC\Enums\EstadoDocumento;
 
 class VersionDoc extends Model
 {
     protected $table = 'versiones_doc';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -23,14 +28,54 @@ class VersionDoc extends Model
         'fecha_publicacion',
         'fecha_obsolescencia',
         'creado_por',
-        'creado_en'
+        'creado_en',
     ];
 
-    protected $casts = [
-        'fecha_publicacion' => 'datetime',
-        'fecha_obsolescencia' => 'datetime',
-        'creado_en' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'fecha_publicacion' => 'datetime',
+            'fecha_obsolescencia' => 'datetime',
+            'creado_en' => 'datetime',
+            'estado' => EstadoDocumento::class,
+        ];
+    }
+
+    /**
+     * Accesor para la etiqueta legible del estado de la versión.
+     */
+    protected function estadoLabel(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): string => $this->estado instanceof EstadoDocumento
+                ? $this->estado->etiqueta()
+                : EstadoDocumento::etiquetaDefault()
+        );
+    }
+
+    /**
+     * Accesor para la clase CSS del badge de estado.
+     */
+    protected function estadoBadgeClass(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): string => $this->estado instanceof EstadoDocumento
+                ? $this->estado->badgeClass()
+                : EstadoDocumento::badgeClassDefault()
+        );
+    }
+
+    /**
+     * Accesor para el icono del badge de estado.
+     */
+    protected function estadoIcono(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): string => $this->estado instanceof EstadoDocumento
+                ? $this->estado->icono()
+                : EstadoDocumento::iconoDefault()
+        );
+    }
 
     public function documento()
     {
@@ -47,27 +92,18 @@ class VersionDoc extends Model
         return $this->belongsTo(User::class, 'creado_por');
     }
 
-    /**
-     * Scope para filtrar únicamente versiones en estado vigente.
-     */
     public function scopeVigente($query)
     {
-        return $query->where('estado', 'vigente');
+        return $query->where('estado', EstadoDocumento::VIGENTE->value);
     }
 
-    /**
-     * Scope para filtrar únicamente versiones en estado obsoleto.
-     */
     public function scopeObsoleto($query)
     {
-        return $query->where('estado', 'obsoleto');
+        return $query->where('estado', EstadoDocumento::OBSOLETO->value);
     }
 
-    /**
-     * Scope para filtrar versiones en borrador.
-     */
     public function scopeBorrador($query)
     {
-        return $query->where('estado', 'borrador');
+        return $query->where('estado', EstadoDocumento::BORRADOR->value);
     }
 }

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Area extends Model
 {
     protected $table = 'areas';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -14,7 +15,7 @@ class Area extends Model
         'nombre',
         'proceso_id',
         'activo',
-        'creado_en'
+        'creado_en',
     ];
 
     public function proceso()

@@ -15,6 +15,9 @@
         </p>
     </div>
 
+    <!-- ======= FLASH ALERTS ======= -->
+    @include('sgc::partials.flash-alerts')
+
     <!-- ======= TOP KPI CARDS (ROW OF 4) ======= -->
     <div class="row g-3 mb-4">
         

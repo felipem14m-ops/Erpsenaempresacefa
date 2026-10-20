@@ -38,6 +38,9 @@
         </div>
     </div>
 
+    <!-- ======= FLASH ALERTS ======= -->
+    @include('sgc::partials.flash-alerts')
+
     <!-- ======= 4 METRIC KPI CARDS (Dashboard / Versiones Style) ======= -->
     <div class="row g-3 mb-4">
         <!-- Stat 1: Total Permisos SGC -->

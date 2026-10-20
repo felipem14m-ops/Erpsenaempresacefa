@@ -2,12 +2,13 @@
 
 namespace Modules\SGC\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 
 class Bitacora extends Model
 {
     protected $table = 'bitacora';
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -22,7 +23,7 @@ class Bitacora extends Model
         'ip_address',
         'user_agent',
         'resultado',
-        'registrado_en'
+        'registrado_en',
     ];
 
     protected $casts = [
@@ -44,6 +45,7 @@ class Bitacora extends Model
         if ($this->usuario) {
             return $this->usuario->full_name;
         }
+
         return 'Sistema SGC';
     }
 
@@ -58,6 +60,7 @@ class Bitacora extends Model
         if ($this->usuario) {
             return $this->usuario->primary_role ?? 'Usuario';
         }
+
         return 'Sistema';
     }
 
@@ -66,18 +69,18 @@ class Bitacora extends Model
      */
     public function getFechaFormateadaAttribute(): string
     {
-        if (!$this->registrado_en) {
+        if (! $this->registrado_en) {
             return '';
         }
 
         $meses = [
             1 => 'Ene', 2 => 'Feb', 3 => 'Mar', 4 => 'Abr',
             5 => 'May', 6 => 'Jun', 7 => 'Jul', 8 => 'Ago',
-            9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dic'
+            9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dic',
         ];
 
         $dia = $this->registrado_en->format('d');
-        $mes = $meses[(int)$this->registrado_en->format('m')] ?? $this->registrado_en->format('M');
+        $mes = $meses[(int) $this->registrado_en->format('m')] ?? $this->registrado_en->format('M');
         $hora = $this->registrado_en->format('h:i A');
 
         return "{$dia}-{$mes}, {$hora}";
@@ -130,17 +133,17 @@ class Bitacora extends Model
     public function getBadgeClassAttribute(): string
     {
         return match ($this->accion_normalizada) {
-            'Aprobación'     => 'badge-action-aprobacion',
-            'Consulta'       => 'badge-action-consulta',
-            'Modificación'   => 'badge-action-modificacion',
-            'Rechazo'        => 'badge-action-rechazo',
+            'Aprobación' => 'badge-action-aprobacion',
+            'Consulta' => 'badge-action-consulta',
+            'Modificación' => 'badge-action-modificacion',
+            'Rechazo' => 'badge-action-rechazo',
             'Acceso Fallido' => 'badge-action-rechazo',
-            'Creación'       => 'badge-action-creacion',
-            'Inicio Sesión'  => 'badge-action-creacion',
-            'Cierre Sesión'  => 'badge-action-consulta',
-            'Descarga'       => 'badge-action-descarga',
-            'Eliminación'    => 'badge-action-eliminacion',
-            default          => 'badge-action-default',
+            'Creación' => 'badge-action-creacion',
+            'Inicio Sesión' => 'badge-action-creacion',
+            'Cierre Sesión' => 'badge-action-consulta',
+            'Descarga' => 'badge-action-descarga',
+            'Eliminación' => 'badge-action-eliminacion',
+            default => 'badge-action-default',
         };
     }
 
@@ -165,9 +168,9 @@ class Bitacora extends Model
                 'registrado_en' => now(),
             ]);
         } catch (\Exception $e) {
-            \Log::error("Error registrando en bitácora SGC: " . $e->getMessage());
+            \Log::error('Error registrando en bitácora SGC: '.$e->getMessage());
+
             return null;
         }
     }
 }
-

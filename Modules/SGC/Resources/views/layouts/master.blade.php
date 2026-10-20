@@ -412,70 +412,25 @@
         <!-- ======= MAIN CONTENT WRAPPER ======= -->
         <div class="content-wrapper p-4 p-lg-5" style="background-color: #f8fafc; min-height: calc(100vh - 60px);">
 
-            <!-- Global Flash Alerts -->
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show border-0 rounded-4 shadow-sm mb-4 d-flex align-items-center" role="alert" style="background-color: #ecfdf5; border-left: 5px solid #10b981 !important;">
-                    <div class="rounded-circle p-2 bg-success text-white me-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
-                        <i class="fas fa-check"></i>
+
+
+            {{-- HU-08 E4: Banner de sesión expirada (error 419 CSRF) --}}
+            {{-- Laravel redirige a la página anterior con el mensaje 'session_expired' cuando el CSRF token es inválido --}}
+            @if(session('session_expired') || (isset($exception) && method_exists($exception, 'getStatusCode') && $exception->getStatusCode() === 419))
+                <div class="alert alert-warning alert-dismissible fade show border-0 rounded-4 shadow-sm mb-4 d-flex align-items-center" role="alert"
+                     style="background-color: #fffbeb; border-left: 5px solid #f59e0b !important;">
+                    <div class="rounded-circle p-2 me-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                         style="width: 36px; height: 36px; background-color: #fef3c7; color: #d97706;">
+                        <i class="fas fa-clock-rotate-left"></i>
                     </div>
                     <div class="flex-grow-1">
-                        <strong class="d-block text-success" style="font-size: 13.5px;">Operación Exitosa</strong>
-                        <span class="text-dark small">{{ session('success') }}</span>
+                        <strong class="d-block text-dark" style="font-size: 13.5px;">Sesi&oacute;n expirada</strong>
+                        <span class="text-dark small">
+                            Su sesi&oacute;n expir&oacute; por inactividad. Por favor,
+                            <a href="{{ route('login') }}" class="fw-bold text-warning">inicie sesi&oacute;n nuevamente</a>
+                            para continuar trabajando en el SGC.
+                        </span>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show border-0 rounded-4 shadow-sm mb-4 d-flex align-items-center" role="alert" style="background-color: #fef2f2; border-left: 5px solid #ef4444 !important;">
-                    <div class="rounded-circle p-2 bg-danger text-white me-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
-                        <i class="fas fa-shield-xmark"></i>
-                    </div>
-                    <div class="flex-grow-1">
-                        <strong class="d-block text-danger" style="font-size: 13.5px;">Acceso Bloqueado / Error</strong>
-                        <span class="text-dark small">{{ session('error') }}</span>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            @if(session('warning'))
-                <div class="alert alert-warning alert-dismissible fade show border-0 rounded-4 shadow-sm mb-4 d-flex align-items-center" role="alert" style="background-color: #fffbeb; border-left: 5px solid #f59e0b !important;">
-                    <div class="rounded-circle p-2 bg-warning text-dark me-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
-                        <i class="fas fa-triangle-exclamation"></i>
-                    </div>
-                    <div class="flex-grow-1">
-                        <strong class="d-block text-dark" style="font-size: 13.5px;">Advertencia de Seguridad</strong>
-                        <span class="text-dark small">{{ session('warning') }}</span>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            @if(session('info'))
-                <div class="alert alert-info alert-dismissible fade show border-0 rounded-4 shadow-sm mb-4 d-flex align-items-center" role="alert" style="background-color: #f0f9ff; border-left: 5px solid #0284c7 !important;">
-                    <div class="rounded-circle p-2 bg-info text-white me-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;">
-                        <i class="fas fa-circle-info"></i>
-                    </div>
-                    <div class="flex-grow-1">
-                        <strong class="d-block text-info" style="font-size: 13.5px;">Información</strong>
-                        <span class="text-dark small">{{ session('info') }}</span>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            @if(isset($errors) && $errors->any())
-                <div class="alert alert-danger alert-dismissible fade show border-0 rounded-4 shadow-sm mb-4" role="alert" style="background-color: #fef2f2; border-left: 5px solid #ef4444 !important;">
-                    <div class="d-flex align-items-center gap-2 mb-2 text-danger fw-bold">
-                        <i class="fas fa-triangle-exclamation"></i>
-                        <span>Corrige los siguientes inconvenientes:</span>
-                    </div>
-                    <ul class="mb-0 small text-dark ps-3">
-                        @foreach($errors->all() as $err)
-                            <li>{{ $err }}</li>
-                        @endforeach
-                    </ul>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             @endif
@@ -527,6 +482,42 @@
                     $('body').removeClass('sidebar-open');
                 }
             });
+        });
+    </script>
+
+    <script>
+        /**
+         * HU-08 E4: Interceptor global para respuestas 419 (CSRF Token Expirado) en peticiones AJAX/fetch.
+         * Muestra un SweetAlert2 claro al usuario con instrucciones para re-autenticarse.
+         *
+         * HU-08 E6: Interceptor global para respuestas 403 (Acceso denegado por rol).
+         * Informa al usuario que no tiene permisos para la acción intentada.
+         */
+        $(document).ajaxError(function (event, jqXHR) {
+            if (jqXHR.status === 419) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Sesión expirada',
+                    html: 'Su sesión expiró por inactividad.<br>Por favor <strong>inicie sesión nuevamente</strong> para continuar.',
+                    confirmButtonText: 'Iniciar sesión',
+                    confirmButtonColor: '#39A900',
+                    showCancelButton: true,
+                    cancelButtonText: 'Cancelar',
+                    cancelButtonColor: '#e2e8f0',
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        window.location.href = '{{ route("login") }}';
+                    }
+                });
+            } else if (jqXHR.status === 403) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Acceso denegado',
+                    html: 'No tiene los permisos necesarios para realizar esta acción.<br>Contacte al Administrador del SGC si cree que esto es un error.',
+                    confirmButtonText: 'Entendido',
+                    confirmButtonColor: '#39A900',
+                });
+            }
         });
     </script>
 

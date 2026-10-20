@@ -1,41 +1,45 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SGC\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Notificacion;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
-/**
- * NotificacionController
- * Esto sirve para gestionar el sistema de notificaciones internas en tiempo real del módulo SGC.
- * Proporciona el feed de alertas recientes (radicación de solicitudes, revisiones, aprobaciones, rechazos),
- * el contador de notificaciones no leídas y las acciones para marcarlas como leídas.
- */
 class NotificacionController extends Controller
 {
     private const MODULO = 'SGC';
+
     /**
-     * index
-     * Esto sirve para consultar las 10 notificaciones más recientes dirigidas al usuario en sesión activa,
-     * calculando el contador total de elementos no leídos y formateando la respuesta en formato JSON para el dropdown del navbar.
+     * Resumen en formato JSON para la campanita del navbar:
+     * Contador de no leídas + últimas 10 notificaciones del usuario en el módulo SGC.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
+    {
+        return $this->resumen($request);
+    }
+
+    public function resumen(Request $request): JsonResponse
     {
         $userId = auth()->id();
-        if (!$userId) {
+        if (! $userId) {
             return response()->json([
                 'unread_count' => 0,
-                'notificaciones' => []
+                'notificaciones' => [],
             ]);
         }
 
-        $unreadCount = Notificacion::where('usuario_id', $userId)
-            ->where('leida', false)
+        $unreadCount = Notificacion::delModulo(self::MODULO)
+            ->deUsuario($userId)
+            ->noLeidas()
             ->count();
 
-        $notificaciones = Notificacion::where('usuario_id', $userId)
+        $notificaciones = Notificacion::delModulo(self::MODULO)
+            ->deUsuario($userId)
             ->orderBy('id', 'desc')
             ->take(10)
             ->get()
@@ -46,7 +50,7 @@ class NotificacionController extends Controller
                     'titulo' => $notif->titulo,
                     'mensaje' => $notif->mensaje,
                     'tiempo' => $notif->tiempo_relativo,
-                    'leida' => (bool)$notif->leida,
+                    'leida' => (bool) $notif->leida,
                     'icon_class' => $notif->icon_class,
                     'icon_color' => $notif->icon_color,
                     'url' => $notif->url_destino,
@@ -54,50 +58,57 @@ class NotificacionController extends Controller
             });
 
         return response()->json([
+            'success' => true,
             'unread_count' => $unreadCount,
+            'total_no_leidas' => $unreadCount,
             'notificaciones' => $notificaciones,
         ]);
     }
 
     /**
-     * marcarLeida
-     * Esto sirve para marcar una notificación individual como leída por su identificador único (ID),
-     * validando que pertenezca al usuario autenticado y estampando la fecha y hora exacta de lectura.
+     * Marca una notificación individual como leída.
      */
-    public function marcarLeida($id): JsonResponse
+    public function marcarLeida(Request $request, $id): JsonResponse
+    {
+        $notif = Notificacion::findOrFail($id);
+
+        Gate::authorize('update', $notif);
+
+        $notif->marcarLeida();
+
+        return response()->json(['success' => true]);
+    }
+
+    /**
+     * Marca todas las notificaciones pendientes del usuario como leídas en el módulo SGC.
+     */
+    public function marcarTodasLeidas(Request $request): JsonResponse
     {
         $userId = auth()->id();
-        $notif = Notificacion::where('id', $id)
-            ->where('usuario_id', $userId)
-            ->first();
-
-        if ($notif) {
-            $notif->update([
-                'leida' => true,
-                'leida_en' => now()
-            ]);
+        if ($userId) {
+            Notificacion::delModulo(self::MODULO)
+                ->deUsuario($userId)
+                ->noLeidas()
+                ->update([
+                    'leida' => true,
+                    'leida_en' => now(),
+                ]);
         }
 
         return response()->json(['success' => true]);
     }
 
     /**
-     * marcarTodasLeidas
-     * Esto sirve para actualizar masivamente el estado de todas las notificaciones pendientes del usuario autenticado a 'leídas',
-     * reduciendo a cero el contador de alertas pendientes en la interfaz.
+     * Vista completa de todas las notificaciones del usuario paginadas.
      */
-    public function marcarTodasLeidas(): JsonResponse
+    public function todas(Request $request)
     {
         $userId = auth()->id();
-        if ($userId) {
-            Notificacion::where('usuario_id', $userId)
-                ->where('leida', false)
-                ->update([
-                    'leida' => true,
-                    'leida_en' => now()
-                ]);
-        }
+        $notificaciones = Notificacion::delModulo(self::MODULO)
+            ->deUsuario($userId)
+            ->orderBy('id', 'desc')
+            ->paginate(20);
 
-        return response()->json(['success' => true]);
+        return view('sgc::public.notificaciones', compact('notificaciones'));
     }
 }

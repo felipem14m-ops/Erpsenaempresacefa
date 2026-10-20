@@ -7,13 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 class TipoDocumento extends Model
 {
     protected $table = 'tipos_documento';
+
     public $timestamps = false;
 
     protected $fillable = [
         'codigo',
         'nombre',
         'descripcion',
-        'activo'
+        'activo',
     ];
 
     public function documentos()

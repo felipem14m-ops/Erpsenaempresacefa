@@ -1,21 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SGC\Events;
 
 use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Modules\SGC\Models\Solicitud;
 
-class SolicitudRadicada
+final class SolicitudRadicada implements ShouldDispatchAfterCommit
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    /**
-     * Create a new event instance.
-     *
-     * @param Solicitud $solicitud
-     */
     public function __construct(
         public readonly Solicitud $solicitud
     ) {}

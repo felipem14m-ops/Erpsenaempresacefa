@@ -3,15 +3,14 @@
 namespace Modules\SGC\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Modules\SGC\Models\Area;
+use Modules\SGC\Models\Bitacora;
 use Modules\SGC\Models\Documento;
 use Modules\SGC\Models\Proceso;
-use Modules\SGC\Models\Area;
-use Modules\SGC\Models\TipoDocumento;
 use Modules\SGC\Models\Solicitud;
-use Modules\SGC\Models\Bitacora;
 use Modules\SGC\Models\VersionDoc;
-use Carbon\Carbon;
 
 /**
  * ReportesController
@@ -48,8 +47,8 @@ class ReportesController extends Controller
 
         // 3. Mes en español
         $mesesEn = [
-            1=>'Enero', 2=>'Febrero', 3=>'Marzo', 4=>'Abril', 5=>'Mayo', 6=>'Junio',
-            7=>'Julio', 8=>'Agosto', 9=>'Septiembre', 10=>'Octubre', 11=>'Noviembre', 12=>'Diciembre'
+            1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril', 5 => 'Mayo', 6 => 'Junio',
+            7 => 'Julio', 8 => 'Agosto', 9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
         ];
         $mesNombre = $mesesEn[now()->month] ?? 'Enero';
 
@@ -107,7 +106,7 @@ class ReportesController extends Controller
     protected function generarExcelReporte($tipo, $procesoId, $fechaInicio, $fechaFin)
     {
         $tipoClean = str_replace('_', ' ', $tipo);
-        $filename = 'SGC_Reporte_' . ucfirst($tipo) . '_' . date('Ymd_His') . '.csv';
+        $filename = 'SGC_Reporte_'.ucfirst($tipo).'_'.date('Ymd_His').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -142,7 +141,7 @@ class ReportesController extends Controller
                         $d->proceso?->nombre ?? 'General',
                         $d->area?->nombre ?? 'N/A',
                         $d->tipoDoc?->nombre ?? 'Guía',
-                        'v' . ($d->versionActual->numero_version ?? '1.0'),
+                        'v'.($d->versionActual->numero_version ?? '1.0'),
                         strtoupper($d->estado),
                         $d->responsable?->nombre_completo ?? 'Responsable Calidad',
                         $d->fecha_publicacion ? $d->fecha_publicacion->format('d/m/Y') : ($d->fecha_elaboracion ? $d->fecha_elaboracion->format('d/m/Y') : date('d/m/Y')),
@@ -152,12 +151,12 @@ class ReportesController extends Controller
                 fputcsv($file, ['Radicado', 'Título / Objeto', 'Tipo Solicitud', 'Proceso', 'Solicitante', 'Fecha Radicación', 'Estado']);
                 $query = Solicitud::with(['solicitante', 'proceso', 'tipoDoc'])->orderBy('id', 'desc');
                 if ($fechaInicio && $fechaFin) {
-                    $query->whereBetween('creado_en', [$fechaInicio . ' 00:00:00', $fechaFin . ' 23:59:59']);
+                    $query->whereBetween('creado_en', [$fechaInicio.' 00:00:00', $fechaFin.' 23:59:59']);
                 }
                 $solicitudes = $query->get();
                 foreach ($solicitudes as $s) {
                     fputcsv($file, [
-                        'SOL-' . str_pad($s->id, 4, '0', STR_PAD_LEFT),
+                        'SOL-'.str_pad($s->id, 4, '0', STR_PAD_LEFT),
                         $s->titulo ?? $s->descripcion_cambio,
                         ucfirst($s->tipo_solicitud ?? 'Creación'),
                         $s->proceso?->nombre ?? 'General',
@@ -184,7 +183,7 @@ class ReportesController extends Controller
                 $versiones = VersionDoc::with(['documento', 'creador'])->orderBy('id', 'desc')->take(100)->get();
                 foreach ($versiones as $v) {
                     fputcsv($file, [
-                        'v' . $v->numero_version,
+                        'v'.$v->numero_version,
                         $v->documento?->nombre ?? 'N/A',
                         $v->documento?->codigo ?? 'N/A',
                         $v->justificacion_cambio ?? 'Actualización',
@@ -201,7 +200,7 @@ class ReportesController extends Controller
                         $d->codigo,
                         $d->nombre,
                         $d->proceso?->nombre ?? 'General',
-                        'v' . ($d->versionActual->numero_version ?? '1.0'),
+                        'v'.($d->versionActual->numero_version ?? '1.0'),
                         'Próximo a Revisión (30 días)',
                         $d->responsable?->nombre_completo ?? 'Responsable Calidad',
                         $d->fecha_proxima_revision ? $d->fecha_proxima_revision->format('d/m/Y') : date('d/m/Y', strtotime('+30 days')),
@@ -223,7 +222,7 @@ class ReportesController extends Controller
     protected function generarPdfReporte($tipo, $procesoId, $fechaInicio, $fechaFin)
     {
         $proceso = ($procesoId && $procesoId !== 'todos') ? Proceso::find($procesoId) : null;
-        
+
         $data = [
             'tipo' => $tipo,
             'proceso' => $proceso,
@@ -244,7 +243,7 @@ class ReportesController extends Controller
         } elseif ($tipo === 'solicitudes') {
             $query = Solicitud::with(['solicitante', 'proceso', 'tipoDoc'])->orderBy('id', 'desc');
             if ($fechaInicio && $fechaFin) {
-                $query->whereBetween('creado_en', [$fechaInicio . ' 00:00:00', $fechaFin . ' 23:59:59']);
+                $query->whereBetween('creado_en', [$fechaInicio.' 00:00:00', $fechaFin.' 23:59:59']);
             }
             $data['items'] = $query->get();
             $data['titulo'] = 'Reporte de Solicitudes de Creación y Cambio';
@@ -271,4 +270,3 @@ class ReportesController extends Controller
         return view('sgc::Admin.Reportes.pdf_view', $data);
     }
 }
-

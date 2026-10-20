@@ -18,6 +18,9 @@
     </div>
 </div>
 
+<!-- ======= FLASH ALERTS ======= -->
+@include('sgc::partials.flash-alerts')
+
 <!-- Search and Filter Bar -->
 <div class="card border rounded-4 bg-white shadow-sm p-3 mb-4">
     <form method="GET" action="{{ route('sgc.usuarios.index') }}" class="row g-3 align-items-center">

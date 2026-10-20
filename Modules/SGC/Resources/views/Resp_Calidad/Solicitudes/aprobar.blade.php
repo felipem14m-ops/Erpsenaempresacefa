@@ -16,33 +16,36 @@
     </div>
 
     <!-- ======= FLASH MESSAGES ======= -->
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #eaf8ea; color: #39A900;">
-                <i class="fas fa-circle-check fs-5"></i>
+    @include('sgc::partials.flash-alerts')
+
+    {{-- ======= HU-07 E7: BANNER DE SOLICITUD YA DICTAMINADA (transición no permitida) ======= --}}
+    @if($solicitud->estaResuelta())
+        <div class="alert alert-warning alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white d-flex align-items-start gap-3" role="alert">
+            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background-color: #fef9e7; color: #d97706;">
+                <i class="fas fa-lock fs-5"></i>
             </div>
             <div class="flex-grow-1">
-                <strong class="d-block text-dark" style="font-size: 13.5px;">Operación Exitosa</strong>
-                <span class="text-secondary small">{{ session('success') }}</span>
+                <strong class="d-block text-dark" style="font-size: 13.5px; font-family: 'Outfit', sans-serif;">
+                    Solicitud ya dictaminada &mdash; No se pueden saltar estados
+                </strong>
+                <span class="text-secondary small d-block mt-1">
+                    Esta solicitud fue resuelta el
+                    <strong>{{ $solicitud->fecha_resolucion ? $solicitud->fecha_resolucion->translatedFormat('d-M-Y') : $solicitud->actualizado_en?->translatedFormat('d-M-Y') }}</strong>
+                    con estado
+                    @if($solicitud->estado)
+                        <span class="badge rounded-pill px-2.5 py-1 {{ $solicitud->estado->badgeClass() }} fw-semibold" style="font-size: 11.5px;">
+                            <i class="{{ $solicitud->estado->icono() }} me-1"></i> {{ $solicitud->estado->etiqueta() }}
+                        </span>
+                    @endif.
+                    Las transiciones permitidas son: <em>Radicada &rarr; En Revisi&oacute;n &rarr; Aprobada / Rechazada</em>.
+                    El formulario de dictamen est&aacute; deshabilitado para esta solicitud.
+                </span>
             </div>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
 
-    @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #fef2f2; color: #ef4444;">
-                <i class="fas fa-triangle-exclamation fs-5"></i>
-            </div>
-            <div class="flex-grow-1">
-                <strong class="d-block text-dark" style="font-size: 13.5px;">Atención</strong>
-                <span class="text-secondary small">{{ session('error') }}</span>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    <!-- ======= MAIN 2-COLUMN EVALUATION GRID ======= -->
+    {{-- ======= MAIN 2-COLUMN EVALUATION GRID ======= --}}
     <div class="row g-4 align-items-start">
         
         <!-- ======= LEFT COLUMN: DETALLES Y DICTAMEN ======= -->
@@ -60,8 +63,8 @@
                         <small class="text-muted fw-bold d-block mb-1" style="font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase;">
                             Tipo de Solicitud
                         </small>
-                        <span class="fw-bold text-dark text-capitalize d-block" style="font-size: 14.5px;">
-                            {{ $solicitud->tipo }}
+                        <span class="fw-bold text-dark d-block" style="font-size: 14.5px;">
+                            {{ $solicitud->tipo?->etiqueta() ?? ($solicitud->tipo?->value ?? '') }}
                         </span>
                     </div>
 
@@ -108,21 +111,9 @@
                             Estado Actual
                         </small>
                         <div>
-                            @if($solicitud->estado === 'radicada')
-                                <span class="badge rounded-pill px-2.5 py-1 fw-semibold" style="background-color: #fef3c7; color: #d97706; font-size: 12px;">
-                                    Radicada
-                                </span>
-                            @elseif($solicitud->estado === 'en_revision')
-                                <span class="badge rounded-pill px-2.5 py-1 fw-semibold" style="background-color: #e0f2fe; color: #0284c7; font-size: 12px;">
-                                    En revisión
-                                </span>
-                            @elseif($solicitud->estado === 'aprobada')
-                                <span class="badge rounded-pill px-2.5 py-1 fw-semibold" style="background-color: #eaf8ea; color: #007832; font-size: 12px;">
-                                    Aprobada
-                                </span>
-                            @else
-                                <span class="badge rounded-pill px-2.5 py-1 fw-semibold" style="background-color: #fee2e2; color: #dc2626; font-size: 12px;">
-                                    Rechazada
+                            @if($solicitud->estado)
+                                <span class="badge rounded-pill px-2.5 py-1 {{ $solicitud->estado->badgeClass() }} fw-semibold" style="font-size: 12px;">
+                                    <i class="{{ $solicitud->estado->icono() }} me-1"></i> {{ $solicitud->estado->etiqueta() }}
                                 </span>
                             @endif
                         </div>
@@ -154,6 +145,16 @@
 
                         <!-- Action Buttons -->
                         <div class="d-flex justify-content-end align-items-center gap-3 pt-2">
+                            <!-- Enviar a Revisión Button (si está radicada) -->
+                            @if($solicitud->esRadicada())
+                                <button type="submit" 
+                                        formaction="{{ route('sgc.solicitudes.enviar-revision', $solicitud->id) }}" 
+                                        class="btn rounded-3 px-3 py-2 fw-bold" 
+                                        style="border: 1.5px solid #d97706; color: #d97706; background: #ffffff; font-size: 13.5px;">
+                                    <i class="fas fa-clock-rotate-left me-1"></i> Enviar a Revisión
+                                </button>
+                            @endif
+
                             <!-- Reject Button -->
                             <button type="submit" 
                                     formaction="{{ route('sgc.solicitudes.rechazar', $solicitud->id) }}" 
@@ -177,10 +178,10 @@
                 @else
                     <!-- Si ya fue dictaminada o el usuario no está asignado: Panel de Solo Lectura -->
                     @if(!empty($solicitud->observaciones_resp))
-                        <div class="rounded-3 p-3 mt-3" style="background-color: {{ $solicitud->estado === 'aprobada' ? '#f0faf0' : '#fff1f2' }}; border: 1px solid {{ $solicitud->estado === 'aprobada' ? '#c8e6c9' : 'rgba(239, 68, 68, 0.35)' }};">
+                        <div class="rounded-3 p-3 mt-3" style="background-color: {{ $solicitud->esAprobada() ? '#f0faf0' : '#fff1f2' }}; border: 1px solid {{ $solicitud->esAprobada() ? '#c8e6c9' : 'rgba(239, 68, 68, 0.35)' }};">
                             <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
-                                <strong style="color: {{ $solicitud->estado === 'aprobada' ? '#007832' : '#b91c1c' }}; font-size: 13.5px;">
-                                    {{ $solicitud->estado === 'aprobada' ? 'Respuesta de Aprobación' : 'Dictamen / Observaciones de Rechazo' }}
+                                <strong style="color: {{ $solicitud->esAprobada() ? '#007832' : '#b91c1c' }}; font-size: 13.5px;">
+                                    {{ $solicitud->esAprobada() ? 'Respuesta de Aprobación' : 'Dictamen / Observaciones de Rechazo' }}
                                 </strong>
                                 <small class="text-muted" style="font-size: 11.5px;">
                                     Resuelto el: {{ $solicitud->fecha_resolucion ? $solicitud->fecha_resolucion->translatedFormat('d-M-Y') : ($solicitud->actualizado_en ? $solicitud->actualizado_en->translatedFormat('d-M-Y') : now()->translatedFormat('d-M-Y')) }}

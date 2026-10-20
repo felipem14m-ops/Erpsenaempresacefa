@@ -14,25 +14,9 @@
                 </h2>
 
                 <!-- Status Badge -->
-                @if($solicitud->estado === 'aprobada')
-                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background-color: #eaf8ea; color: #007832; font-size: 12.5px; border: 1px solid rgba(57, 169, 0, 0.25);">
-                        Aprobada
-                    </span>
-                @elseif($solicitud->estado === 'radicada')
-                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background-color: #f1f5f9; color: #475569; font-size: 12.5px; border: 1px solid #cbd5e1;">
-                        Radicada
-                    </span>
-                @elseif($solicitud->estado === 'en_revision')
-                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background-color: #fef9e7; color: #a16207; font-size: 12.5px; border: 1px solid rgba(234, 179, 8, 0.35);">
-                        En revisión
-                    </span>
-                @elseif(in_array($solicitud->estado, ['rechazada', 'devuelta', 'cancelada']))
-                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background-color: #fff1f2; color: #b91c1c; font-size: 12.5px; border: 1px solid rgba(239, 68, 68, 0.35);">
-                        Con Observaciones
-                    </span>
-                @else
-                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold bg-light text-secondary border">
-                        {{ ucfirst($solicitud->estado) }}
+                @if($solicitud->estado)
+                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold {{ $solicitud->estado->badgeClass() }}" style="font-size: 12.5px;">
+                        <i class="{{ $solicitud->estado->icono() }} me-1"></i> {{ $solicitud->estado->etiquetaLider() }}
                     </span>
                 @endif
             </div>
@@ -48,6 +32,9 @@
             </a>
         </div>
     </div>
+
+    <!-- ======= FLASH ALERTS ======= -->
+    @include('sgc::partials.flash-alerts')
 
     <!-- ======= MAIN 2-COLUMN DETAIL GRID ======= -->
     <div class="row g-4 align-items-start">
@@ -65,16 +52,22 @@
                     <!-- Row 1 -->
                     <div class="col-12 col-sm-4">
                         <small class="text-muted fw-semibold d-block mb-1" style="font-size: 11.5px; text-transform: capitalize;">Número</small>
-                        <span class="fw-bold text-dark font-monospace d-block" style="font-size: 14.5px;">
+                        <span class="fw-bold text-dark d-block" style="font-size: 14.5px; font-family: 'Outfit', 'Inter', -apple-system, sans-serif; letter-spacing: -0.15px;">
                             {{ $solicitud->numero }}
                         </span>
                     </div>
 
                     <div class="col-12 col-sm-4">
-                        <small class="text-muted fw-semibold d-block mb-1" style="font-size: 11.5px;">Tipo de Solicitud</small>
-                        <span class="fw-bold text-dark text-capitalize d-block" style="font-size: 14.5px;">
-                            {{ $solicitud->tipo }}
-                        </span>
+                        <small class="text-muted fw-semibold d-block mb-1" style="font-size: 11.5px;">Tipo de Trámite</small>
+                        @if($solicitud->tipo)
+                            <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="{{ $solicitud->tipo->badgeStyle() }}; font-size: 12px;">
+                                <i class="{{ $solicitud->tipo->icono() }} me-1.5"></i> {{ $solicitud->tipo->etiqueta() }}
+                            </span>
+                        @else
+                            <span class="fw-bold text-dark d-block" style="font-size: 14.5px;">
+                                {{ $solicitud->tipo?->etiqueta() ?? $solicitud->tipo }}
+                            </span>
+                        @endif
                     </div>
 
                     <div class="col-12 col-sm-4">
@@ -128,7 +121,7 @@
                 </div>
 
                 <!-- Respuesta del Responsable de Calidad Box -->
-                @if($solicitud->estado === 'aprobada' || $solicitud->observaciones_resp)
+                @if($solicitud->esAprobada() || $solicitud->observaciones_resp)
                     <div class="rounded-3 p-3" style="background-color: #f0faf0; border: 1px solid #c8e6c9;">
                         <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
                             <strong style="color: #007832; font-size: 13.5px;">Respuesta del Responsable de Calidad</strong>
@@ -140,7 +133,7 @@
                             {{ $solicitud->observaciones_resp ?: 'Se revisó la propuesta del borrador y se valida la coherencia frente al marco regulatorio del ICA. Procedimiento de cambio aplicado de forma satisfactoria en el listado maestro vigente.' }}
                         </p>
                     </div>
-                @elseif(in_array($solicitud->estado, ['rechazada', 'devuelta']))
+                @elseif($solicitud->esRechazada())
                     <div class="rounded-3 p-3" style="background-color: #fff1f2; border: 1px solid rgba(239, 68, 68, 0.35);">
                         <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
                             <strong style="color: #b91c1c; font-size: 13.5px;">Dictamen / Observaciones de Calidad</strong>

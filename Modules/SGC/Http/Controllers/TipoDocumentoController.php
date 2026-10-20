@@ -67,11 +67,12 @@ class TipoDocumentoController extends Controller
     {
         DB::transaction(function () use ($tipoDocumento) {
             $antes = $tipoDocumento->toArray();
-            $tipoDocumento->update(['activo' => !$tipoDocumento->activo]);
+            $tipoDocumento->update(['activo' => ! $tipoDocumento->activo]);
             $this->registrar('cambiar_estado_tipo_documento', 'tipos_documento', $tipoDocumento->id, $antes, $tipoDocumento->fresh()->toArray());
         });
 
         $estado = $tipoDocumento->fresh()->activo ? 'activado' : 'desactivado';
+
         return redirect()->back()->with('success', "El tipo documental '{$tipoDocumento->nombre}' ha sido {$estado}.");
     }
 
@@ -93,6 +94,6 @@ class TipoDocumentoController extends Controller
             $this->registrar('eliminar_tipo_documento', 'tipos_documento', $tipoDocumento->id, $antes, null);
         });
 
-        return redirect()->back()->with('success', "Tipo documental eliminado correctamente.");
+        return redirect()->back()->with('success', 'Tipo documental eliminado correctamente.');
     }
 }

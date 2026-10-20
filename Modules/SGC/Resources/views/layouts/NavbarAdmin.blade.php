@@ -76,7 +76,10 @@
                         $solicitudesText = 'Ver Solicitudes a Evaluar';
                     }
                 @endphp
-                <div class="text-center py-2 bg-light border-top">
+                <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-top">
+                    <a href="{{ route('sgc.notificaciones.todas') }}" class="text-decoration-none text-muted small" style="font-size: 11px;">
+                        Ver todas
+                    </a>
                     <a href="{{ $solicitudesRoute }}" class="text-decoration-none fw-bold" style="font-size: 11.5px; color: #39A900;">
                         {{ $solicitudesText }} <i class="fas fa-chevron-right ms-1" style="font-size: 9px;"></i>
                     </a>
@@ -106,8 +109,12 @@
     document.addEventListener('DOMContentLoaded', function () {
         cargarNotificaciones();
 
-        // Polling cada 30 segundos
-        setInterval(cargarNotificaciones, 30000);
+        // Polling cada 30 segundos (se pausa si la pestaña está oculta)
+        setInterval(function () {
+            if (!document.hidden) {
+                cargarNotificaciones();
+            }
+        }, 30000);
 
         const notifBtn = document.getElementById('navbarNotificacionesDropdown');
         if (notifBtn) {
@@ -119,12 +126,12 @@
         const badge = document.getElementById('notif-badge-count');
         const listContainer = document.getElementById('notif-dropdown-list');
 
-        fetch('{{ route("sgc.notificaciones.index") }}')
+        fetch('{{ route("sgc.notificaciones.resumen") }}')
             .then(res => res.json())
             .then(data => {
                 const unread = data.unread_count || 0;
                 if (unread > 0) {
-                    badge.innerText = unread > 99 ? '99+' : unread;
+                    badge.innerText = unread > 9 ? '9+' : unread;
                     badge.classList.remove('d-none');
                 } else {
                     badge.classList.add('d-none');

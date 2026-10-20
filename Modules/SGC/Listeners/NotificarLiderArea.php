@@ -2,10 +2,10 @@
 
 namespace Modules\SGC\Listeners;
 
-use Modules\SGC\Events\SolicitudRespondida;
-use Modules\SGC\Traits\RegistraBitacora;
 use App\Models\Notificacion;
 use Illuminate\Support\Facades\Log;
+use Modules\SGC\Events\SolicitudRespondida;
+use Modules\SGC\Traits\RegistraBitacora;
 
 class NotificarLiderArea
 {
@@ -13,9 +13,6 @@ class NotificarLiderArea
 
     /**
      * Handle the event.
-     *
-     * @param  \Modules\SGC\Events\SolicitudRespondida  $event
-     * @return void
      */
     public function handle(SolicitudRespondida $event): void
     {
@@ -23,8 +20,9 @@ class NotificarLiderArea
             $solicitud = $event->solicitud;
             $resolutor = $event->resolutor;
 
-            if (!$solicitud) {
-                Log::warning("Listener NotificarLiderArea invocado sin instancia de Solicitud.");
+            if (! $solicitud) {
+                Log::warning('Listener NotificarLiderArea invocado sin instancia de Solicitud.');
+
                 return;
             }
 
@@ -58,7 +56,7 @@ class NotificarLiderArea
             } elseif ($solicitud->estado === 'rechazada') {
                 $tipo = 'solicitud_rechazada';
                 $titulo = "Solicitud Rechazada ({$solicitud->numero})";
-                $observaciones = !empty($solicitud->observaciones_resp)
+                $observaciones = ! empty($solicitud->observaciones_resp)
                     ? $solicitud->observaciones_resp
                     : 'Favor consultar las observaciones técnicas en el detalle de la solicitud.';
                 $mensaje = "Su solicitud {$solicitud->numero} ({$solicitud->tipo}) ha sido RECHAZADA. Observaciones del evaluador: {$observaciones}";
@@ -71,12 +69,12 @@ class NotificarLiderArea
             // 1. Crear notificación en BD para el Líder de Área que radicó la solicitud
             Notificacion::create([
                 'usuario_id' => $solicitud->solicitado_por,
-                'tipo'       => $tipo,
-                'titulo'     => $titulo,
-                'mensaje'    => $mensaje,
-                'entidad'    => 'solicitudes',
+                'tipo' => $tipo,
+                'titulo' => $titulo,
+                'mensaje' => $mensaje,
+                'entidad' => 'solicitudes',
                 'entidad_id' => $solicitud->id,
-                'leida'      => false,
+                'leida' => false,
             ]);
 
             // 2. Registrar en la bitácora de auditoría
@@ -88,8 +86,8 @@ class NotificarLiderArea
                 datosAnteriores: null,
                 datosNuevos: [
                     'solicitado_por' => $solicitud->solicitado_por,
-                    'estado'         => $solicitud->estado,
-                    'resolutor_id'   => $resolutor?->id,
+                    'estado' => $solicitud->estado,
+                    'resolutor_id' => $resolutor?->id,
                 ],
                 resultado: 'exitoso',
                 descripcion: "Notificación de resolución ('{$solicitud->estado}') enviada exitosamente al Líder de Área solicitante (ID: {$solicitud->solicitado_por}) por {$nombreResolutor} para la solicitud N° {$solicitud->numero}.",
@@ -98,10 +96,9 @@ class NotificarLiderArea
             );
 
         } catch (\Throwable $e) {
-            Log::error("Error en listener NotificarLiderArea para solicitud ID " . ($event->solicitud->id ?? 'desconocido') . ": " . $e->getMessage(), [
-                'exception' => $e
+            Log::error('Error en listener NotificarLiderArea para solicitud ID '.($event->solicitud->id ?? 'desconocido').': '.$e->getMessage(), [
+                'exception' => $e,
             ]);
         }
     }
 }
-

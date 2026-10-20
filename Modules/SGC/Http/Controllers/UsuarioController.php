@@ -3,13 +3,18 @@
 namespace Modules\SGC\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Rol;
+use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Modules\SGC\Http\Requests\Usuario\StoreUsuarioRequest;
 use Modules\SGC\Http\Requests\Usuario\UpdateUsuarioRequest;
 use Modules\SGC\Models\Bitacora;
+use Modules\SGC\Models\Documento;
+use Modules\SGC\Models\HistorialEstado;
+use Modules\SGC\Models\Solicitud;
+use Modules\SGC\Models\VersionDoc;
 
 /**
  * UsuarioController
@@ -31,7 +36,7 @@ class UsuarioController extends Controller
 
         $query = User::with('rol')->orderBy('id', 'desc');
 
-        if (!empty($search)) {
+        if (! empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('nombre_completo', 'LIKE', "%{$search}%")
                     ->orWhere('nombre_usuario', 'LIKE', "%{$search}%")
@@ -39,7 +44,7 @@ class UsuarioController extends Controller
             });
         }
 
-        if (!empty($rolId) && $rolId !== 'all') {
+        if (! empty($rolId) && $rolId !== 'all') {
             $query->where('rol_id', $rolId);
         }
 
@@ -121,7 +126,7 @@ class UsuarioController extends Controller
     public function toggleStatus($id)
     {
         $user = User::findOrFail($id);
-        $user->activo = !$user->activo;
+        $user->activo = ! $user->activo;
         $user->save();
 
         $estado = $user->activo ? 'activado' : 'desactivado';
@@ -151,17 +156,17 @@ class UsuarioController extends Controller
         $name = $user->full_name;
 
         // 1. Evitar que el usuario elimine su propia cuenta en sesión
-        if ((int)$user->id === (int)auth()->id()) {
+        if ((int) $user->id === (int) auth()->id()) {
             return redirect()->back()->with('error', 'No puede eliminar su propia cuenta de usuario en sesión activa.');
         }
 
         // 2. Verificar si el usuario cuenta con registros históricos asociados
         $tieneHistorial = $user->bitacoras()->exists()
             || $user->notificaciones()->exists()
-            || \Modules\SGC\Models\Solicitud::where('solicitado_por', $id)->orWhere('asignado_a', $id)->exists()
-            || \Modules\SGC\Models\Documento::where('creado_por', $id)->orWhere('responsable_id', $id)->exists()
-            || \Modules\SGC\Models\VersionDoc::where('creado_por', $id)->orWhere('publicado_por', $id)->exists()
-            || \Modules\SGC\Models\HistorialEstado::where('cambiado_por', $id)->exists();
+            || Solicitud::where('solicitado_por', $id)->orWhere('resuelta_por', $id)->exists()
+            || Documento::where('creado_por', $id)->orWhere('responsable_id', $id)->exists()
+            || VersionDoc::where('creado_por', $id)->orWhere('publicado_por', $id)->exists()
+            || HistorialEstado::where('cambiado_por', $id)->exists();
 
         if ($tieneHistorial) {
             // Desactivar usuario en lugar de eliminación física para proteger la integridad referencial
@@ -200,8 +205,9 @@ class UsuarioController extends Controller
             );
 
             return redirect()->back()->with('success', "Usuario '{$name}' eliminado correctamente.");
-        } catch (\Illuminate\Database\QueryException $e) {
+        } catch (QueryException $e) {
             $user->update(['activo' => false]);
+
             return redirect()->back()->with(
                 'warning',
                 "No fue posible eliminar físicamente al usuario '{$name}' por dependencias de integridad. Ha sido desactivado."
@@ -209,4 +215,3 @@ class UsuarioController extends Controller
         }
     }
 }
-

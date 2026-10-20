@@ -3,23 +3,23 @@
 namespace Modules\SGC\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Modules\SGC\Models\VersionDoc;
-use Modules\SGC\Models\Documento;
-use Modules\SGC\Models\Proceso;
-use Modules\SGC\Models\Area;
-use Modules\SGC\Models\TipoDocumento;
-use Modules\SGC\Models\ListadoMaestro;
-use Modules\SGC\Models\Bitacora;
-use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Modules\SGC\Models\Area;
+use Modules\SGC\Models\Bitacora;
+use Modules\SGC\Models\Documento;
+use Modules\SGC\Models\ListadoMaestro;
+use Modules\SGC\Models\Proceso;
+use Modules\SGC\Models\TipoDocumento;
+use Modules\SGC\Models\VersionDoc;
+use Modules\SGC\Services\DocumentoPdfGeneratorService;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Class VersionesController
- * 
+ *
  * VersionesController
  * Esto sirve para administrar el ciclo de vida, trazabilidad histórica, publicación,
  * cambio de estados y descarga de versiones documentales dentro del SGC.
@@ -52,58 +52,59 @@ class VersionesController extends Controller
             'documento.tipoDoc',
             'documento.responsable',
             'publicador',
-            'creador'
+            'creador',
         ])
-        ->orderBy('creado_en', 'desc')
-        ->orderBy('id', 'desc');
+            ->orderBy('creado_en', 'desc')
+            ->orderBy('id', 'desc');
 
         // Filtro por búsqueda textual
-        if (!empty($search)) {
+        if (! empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('numero_version', 'LIKE', "%{$search}%")
-                  ->orWhere('descripcion_cambio', 'LIKE', "%{$search}%")
-                  ->orWhere('archivo_nombre', 'LIKE', "%{$search}%")
-                  ->orWhereHas('documento', function ($d) use ($search) {
-                      $d->where('codigo', 'LIKE', "%{$search}%")
-                        ->orWhere('nombre', 'LIKE', "%{$search}%");
-                  })
-                  ->orWhereHas('publicador', function ($u) use ($search) {
-                      $u->where('nombre_completo', 'LIKE', "%{$search}%")
-                        ->orWhere('nombre_usuario', 'LIKE', "%{$search}%");
-                  });
+                    ->orWhere('descripcion_cambio', 'LIKE', "%{$search}%")
+                    ->orWhere('archivo_nombre', 'LIKE', "%{$search}%")
+                    ->orWhereHas('documento', function ($d) use ($search) {
+                        $d->where('codigo', 'LIKE', "%{$search}%")
+                            ->orWhere('nombre', 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('publicador', function ($u) use ($search) {
+                        $u->where('nombre_completo', 'LIKE', "%{$search}%")
+                            ->orWhere('nombre_usuario', 'LIKE', "%{$search}%");
+                    });
             });
         }
 
         // Filtro por Estado
-        if (!empty($estado) && $estado !== 'all') {
+        if (! empty($estado) && $estado !== 'all') {
             $query->where('estado', $estado);
         }
 
         // Filtros por taxonomía documental
-        if (!empty($procesoId) && $procesoId !== 'all') {
+        if (! empty($procesoId) && $procesoId !== 'all') {
             $query->whereHas('documento', function ($d) use ($procesoId) {
                 $d->where('proceso_id', $procesoId);
             });
         }
 
-        if (!empty($areaId) && $areaId !== 'all') {
+        if (! empty($areaId) && $areaId !== 'all') {
             $query->whereHas('documento', function ($d) use ($areaId) {
                 $d->where('area_id', $areaId);
             });
         }
 
-        if (!empty($tipoDocId) && $tipoDocId !== 'all') {
+        if (! empty($tipoDocId) && $tipoDocId !== 'all') {
             $query->whereHas('documento', function ($d) use ($tipoDocId) {
                 $d->where('tipo_doc_id', $tipoDocId);
             });
         }
 
         // Filtro por Fecha
-        if (!empty($fecha)) {
+        if (! empty($fecha)) {
             try {
                 $parsedDate = Carbon::parse($fecha)->format('Y-m-d');
                 $query->whereDate('creado_en', $parsedDate);
-            } catch (\Exception $e) {}
+            } catch (\Exception $e) {
+            }
         }
 
         $versiones = $query->paginate(10)->withQueryString();
@@ -145,7 +146,7 @@ class VersionesController extends Controller
             'documento.tipoDoc',
             'documento.responsable',
             'publicador',
-            'creador'
+            'creador',
         ])->findOrFail($id);
 
         return response()->json([
@@ -174,8 +175,8 @@ class VersionesController extends Controller
                     'tipo' => $version->documento->tipoDoc->nombre ?? 'Documento',
                     'responsable' => $version->documento->responsable->nombre_completo ?? ($version->documento->responsable->nombre_usuario ?? 'Sin Asignar'),
                     'estado_doc' => $version->documento->estado ?? 'vigente',
-                ]
-            ]
+                ],
+            ],
         ]);
     }
 
@@ -201,11 +202,11 @@ class VersionesController extends Controller
                 'versiones' => function ($q) {
                     $q->with(['creador', 'publicador'])->orderBy('creado_en', 'desc')->orderBy('id', 'desc');
                 },
-                'historialEstados.usuario'
+                'historialEstados.usuario',
             ])->find($documentoId);
         }
 
-        if (!$documento) {
+        if (! $documento) {
             $documento = Documento::with([
                 'proceso',
                 'area',
@@ -215,7 +216,7 @@ class VersionesController extends Controller
                 'versiones' => function ($q) {
                     $q->with(['creador', 'publicador'])->orderBy('creado_en', 'desc')->orderBy('id', 'desc');
                 },
-                'historialEstados.usuario'
+                'historialEstados.usuario',
             ])->first();
         }
 
@@ -229,9 +230,9 @@ class VersionesController extends Controller
 
             foreach ($versiones as $index => $v) {
                 $fechaObj = $v->fecha_publicacion ?: ($v->creado_en ?: now());
-                $mesesEs = ['Jan'=>'Ene', 'Feb'=>'Feb', 'Mar'=>'Mar', 'Apr'=>'Abr', 'May'=>'May', 'Jun'=>'Jun', 'Jul'=>'Jul', 'Aug'=>'Ago', 'Sep'=>'Sep', 'Oct'=>'Oct', 'Nov'=>'Nov', 'Dec'=>'Dic'];
+                $mesesEs = ['Jan' => 'Ene', 'Feb' => 'Feb', 'Mar' => 'Mar', 'Apr' => 'Abr', 'May' => 'May', 'Jun' => 'Jun', 'Jul' => 'Jul', 'Aug' => 'Ago', 'Sep' => 'Sep', 'Oct' => 'Oct', 'Nov' => 'Nov', 'Dec' => 'Dic'];
                 $mes = $mesesEs[$fechaObj->format('M')] ?? $fechaObj->format('M');
-                $fechaFormateada = $fechaObj->format('d') . '-' . $mes . '-' . $fechaObj->format('Y, h:i A');
+                $fechaFormateada = $fechaObj->format('d').'-'.$mes.'-'.$fechaObj->format('Y, h:i A');
 
                 $autorNombre = $v->publicador->nombre_completo ?? ($v->creador->nombre_completo ?? ($v->creador->nombre_usuario ?? 'Sandra Perdomo'));
                 $autorRol = ($v->publicador_id || $v->estado === 'vigente') ? 'Resp. Calidad' : 'Líder';
@@ -262,7 +263,7 @@ class VersionesController extends Controller
 
                 $timelineEvents->push([
                     'id' => $v->id,
-                    'version_label' => 'Versión ' . $v->numero_version . ($v->estado === 'borrador' ? '-Draft' : ''),
+                    'version_label' => 'Versión '.$v->numero_version.($v->estado === 'borrador' ? '-Draft' : ''),
                     'tipo_badge' => $tipoBadge,
                     'tipo_badge_slug' => strtolower(str_replace(' ', '_', $tipoBadge)),
                     'dot_color' => $dotColor,
@@ -354,7 +355,7 @@ class VersionesController extends Controller
             }
 
             // Aplicar filtro por tipo de cambio si está definido
-            if (!empty($tipoCambio) && $tipoCambio !== 'all') {
+            if (! empty($tipoCambio) && $tipoCambio !== 'all') {
                 $timelineEvents = $timelineEvents->filter(function ($item) use ($tipoCambio) {
                     return str_contains(strtolower($item['tipo_badge']), strtolower($tipoCambio));
                 });
@@ -383,7 +384,7 @@ class VersionesController extends Controller
             'tipoDoc',
             'versiones' => function ($q) {
                 $q->with(['creador', 'publicador'])->orderBy('creado_en', 'desc')->orderBy('id', 'desc');
-            }
+            },
         ])->findOrFail($documentoId);
 
         $versionesList = $documento->versiones->map(function ($v) {
@@ -414,7 +415,7 @@ class VersionesController extends Controller
                 'tipo' => $documento->tipoDoc->nombre ?? 'Documento',
                 'total_versiones' => $versionesList->count(),
             ],
-            'versiones' => $versionesList
+            'versiones' => $versionesList,
         ]);
     }
 
@@ -449,7 +450,7 @@ class VersionesController extends Controller
 
         DB::transaction(function () use ($request, $documento, $userId, $userName) {
             $filePath = 'sgc/documentos/default.pdf';
-            $fileName = "documento_{$documento->codigo}_v" . str_replace('.', '_', $request->numero_version) . ".pdf";
+            $fileName = "documento_{$documento->codigo}_v".str_replace('.', '_', $request->numero_version).'.pdf';
             $extension = 'pdf';
             $sizeKb = 150;
 
@@ -459,7 +460,7 @@ class VersionesController extends Controller
                 $fileName = $file->getClientOriginalName();
                 $sizeKb = round($file->getSize() / 1024);
                 $cleanCode = strtolower(preg_replace('/[^a-zA-Z0-9_-]/', '_', $documento->codigo));
-                $storageName = $cleanCode . '_v' . str_replace('.', '_', $request->numero_version) . '_' . time() . '.' . $extension;
+                $storageName = $cleanCode.'_v'.str_replace('.', '_', $request->numero_version).'_'.time().'.'.$extension;
                 $filePath = $file->storeAs('sgc/documentos', $storageName, 'public');
             }
 
@@ -471,7 +472,7 @@ class VersionesController extends Controller
                     ->where('estado', 'vigente')
                     ->update([
                         'estado' => 'obsoleto',
-                        'fecha_obsolescencia' => now()
+                        'fecha_obsolescencia' => now(),
                     ]);
             }
 
@@ -520,7 +521,7 @@ class VersionesController extends Controller
                     'documento_id' => $documento->id,
                     'codigo' => $documento->codigo,
                     'version' => $version->numero_version,
-                    'estado' => $nuevoEstado
+                    'estado' => $nuevoEstado,
                 ],
                 'exitoso',
                 'Versiones Documentales'
@@ -556,7 +557,7 @@ class VersionesController extends Controller
                     ->where('estado', 'vigente')
                     ->update([
                         'estado' => 'obsoleto',
-                        'fecha_obsolescencia' => now()
+                        'fecha_obsolescencia' => now(),
                     ]);
 
                 $version->update([
@@ -577,10 +578,39 @@ class VersionesController extends Controller
                         'activo' => true,
                     ]
                 );
+            } elseif ($nuevoEstado === 'obsoleto') {
+                $version->update([
+                    'estado' => 'obsoleto',
+                    'fecha_obsolescencia' => now(),
+                ]);
+
+                // Verificar si queda alguna otra versión vigente para este documento
+                $otraVigente = VersionDoc::where('documento_id', $documento->id)
+                    ->where('id', '!=', $version->id)
+                    ->where('estado', 'vigente')
+                    ->latest('id')
+                    ->first();
+
+                if ($otraVigente) {
+                    ListadoMaestro::updateOrCreate(
+                        ['documento_id' => $documento->id],
+                        [
+                            'version_id' => $otraVigente->id,
+                            'proceso_id' => $documento->proceso_id,
+                            'publicado_por' => $userId,
+                            'fecha_pub' => now(),
+                            'activo' => true,
+                        ]
+                    );
+                    $documento->update(['estado' => 'vigente']);
+                } else {
+                    ListadoMaestro::where('documento_id', $documento->id)->update(['activo' => false]);
+                    $documento->update(['estado' => 'obsoleto', 'fecha_obsolescencia' => now()]);
+                }
             } else {
                 $version->update([
                     'estado' => $nuevoEstado,
-                    'fecha_obsolescencia' => ($nuevoEstado === 'obsoleto') ? now() : null,
+                    'fecha_obsolescencia' => null,
                 ]);
             }
 
@@ -600,7 +630,7 @@ class VersionesController extends Controller
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => "Estado de la versión {$version->numero_version} actualizado a {$nuevoEstado}."
+                'message' => "Estado de la versión {$version->numero_version} actualizado a {$nuevoEstado}.",
             ]);
         }
 
@@ -612,22 +642,12 @@ class VersionesController extends Controller
      * download
      * Esto sirve para descargar el archivo físico asociado a una versión documental específica.
      */
-    public function download($id)
+    public function download($id, DocumentoPdfGeneratorService $pdfService, Request $request)
     {
         $version = VersionDoc::with('documento')->findOrFail($id);
+        $forzarDescarga = $request->boolean('download', false);
 
-        if ($version->archivo_ruta && Storage::disk('public')->exists($version->archivo_ruta)) {
-            return Storage::disk('public')->download($version->archivo_ruta, $version->archivo_nombre);
-        }
-
-        // Simulación segura si el archivo físico de prueba no existe
-        $content = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n3 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R/Resources<<>>>>endobj\nxref\n0 4\n0000000000 65535 f\n0000000009 00000 n\n0000000052 00000 n\n0000000108 00000 n\ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n185\n%%EOF";
-        $fileName = strtolower($version->documento->codigo ?? 'doc') . '_v' . str_replace('.', '_', $version->numero_version) . '.pdf';
-
-        return response($content, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
-        ]);
+        return $pdfService->descargarOVisualizar($version->documento, $version, $forzarDescarga);
     }
 
     /**
@@ -648,52 +668,53 @@ class VersionesController extends Controller
             'documento.area',
             'documento.tipoDoc',
             'publicador',
-            'creador'
+            'creador',
         ])
-        ->orderBy('creado_en', 'desc');
+            ->orderBy('creado_en', 'desc');
 
-        if (!empty($search)) {
+        if (! empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('numero_version', 'LIKE', "%{$search}%")
-                  ->orWhere('descripcion_cambio', 'LIKE', "%{$search}%")
-                  ->orWhereHas('documento', function ($d) use ($search) {
-                      $d->where('codigo', 'LIKE', "%{$search}%")
-                        ->orWhere('nombre', 'LIKE', "%{$search}%");
-                  });
+                    ->orWhere('descripcion_cambio', 'LIKE', "%{$search}%")
+                    ->orWhereHas('documento', function ($d) use ($search) {
+                        $d->where('codigo', 'LIKE', "%{$search}%")
+                            ->orWhere('nombre', 'LIKE', "%{$search}%");
+                    });
             });
         }
 
-        if (!empty($estado) && $estado !== 'all') {
+        if (! empty($estado) && $estado !== 'all') {
             $query->where('estado', $estado);
         }
 
-        if (!empty($procesoId) && $procesoId !== 'all') {
+        if (! empty($procesoId) && $procesoId !== 'all') {
             $query->whereHas('documento', function ($d) use ($procesoId) {
                 $d->where('proceso_id', $procesoId);
             });
         }
 
-        if (!empty($areaId) && $areaId !== 'all') {
+        if (! empty($areaId) && $areaId !== 'all') {
             $query->whereHas('documento', function ($d) use ($areaId) {
                 $d->where('area_id', $areaId);
             });
         }
 
-        if (!empty($tipoDocId) && $tipoDocId !== 'all') {
+        if (! empty($tipoDocId) && $tipoDocId !== 'all') {
             $query->whereHas('documento', function ($d) use ($tipoDocId) {
                 $d->where('tipo_doc_id', $tipoDocId);
             });
         }
 
-        if (!empty($fecha)) {
+        if (! empty($fecha)) {
             try {
                 $parsedDate = Carbon::parse($fecha)->format('Y-m-d');
                 $query->whereDate('creado_en', $parsedDate);
-            } catch (\Exception $e) {}
+            } catch (\Exception $e) {
+            }
         }
 
         $versiones = $query->get();
-        $fileName = 'Reporte_Versiones_SGC_' . date('Y-m-d_His') . '.csv';
+        $fileName = 'Reporte_Versiones_SGC_'.date('Y-m-d_His').'.csv';
 
         $response = new StreamedResponse(function () use ($versiones) {
             $handle = fopen('php://output', 'w');
@@ -716,7 +737,7 @@ class VersionesController extends Controller
                 'Fecha Publicación',
                 'Fecha Obsolescencia',
                 'Creado Por',
-                'Publicado Por'
+                'Publicado Por',
             ], ';');
 
             foreach ($versiones as $v) {
@@ -744,7 +765,7 @@ class VersionesController extends Controller
         });
 
         $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
-        $response->headers->set('Content-Disposition', 'attachment; filename="' . $fileName . '"');
+        $response->headers->set('Content-Disposition', 'attachment; filename="'.$fileName.'"');
 
         return $response;
     }

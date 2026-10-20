@@ -7,7 +7,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h2 class="fw-bold text-dark mb-1" style="font-size: 26px; font-family: 'Outfit', sans-serif;">
-            Bienvenido, {{ Auth::user()->full_name ?? 'Administrador' }}
+            Bienvenido, {{ Auth::user()->nombre_completo ?? (Auth::user()->nombre_usuario ?? 'Administrador') }}
         </h2>
         <p class="text-secondary small mb-0" style="font-size: 13.5px;">
             Panel principal de control y supervisión integral del Sistema de Gestión de Calidad (SGC).
@@ -21,6 +21,9 @@
         </a>
     </div>
 </div>
+
+<!-- ======= FLASH ALERTS ======= -->
+@include('sgc::partials.flash-alerts')
 
 <!-- 4 Metrics Stat Cards Grid -->
 <div class="row g-3 mb-4">
@@ -88,7 +91,7 @@
                     </div>
                     <div>
                         <div class="text-uppercase text-secondary fw-bold" style="font-size: 11px; letter-spacing: 0.5px;">Roles & Permisos</div>
-                        <div class="fs-3 fw-bold text-dark lh-1 my-1" style="font-family: 'Outfit', sans-serif;">{{ \App\Models\Rol::count() ?: 3 }}</div>
+                        <div class="fs-3 fw-bold text-dark lh-1 my-1" style="font-family: 'Outfit', sans-serif;">{{ $metricRoles ?? 3 }}</div>
                         <small class="text-muted" style="font-size: 11.5px;">Matriz de seguridad SGC</small>
                     </div>
                 </div>
@@ -128,18 +131,14 @@
                                         {{ $sol->numero }}
                                     </a>
                                 </td>
-                                <td class="text-secondary small text-capitalize">{{ $sol->tipo }}</td>
+                                <td class="text-secondary small">{{ $sol->tipo?->etiqueta() ?? $sol->tipo }}</td>
                                 <td class="text-dark fw-medium">{{ $sol->solicitante->nombre_completo ?? ($sol->solicitante->nombre_usuario ?? 'Líder de Área') }}</td>
                                 <td class="text-muted small">{{ $sol->area->nombre ?? ($sol->documento->area->nombre ?? 'General') }}</td>
                                 <td class="pe-3 text-end">
-                                    @if($sol->estado === 'radicada')
-                                        <span class="badge rounded-pill px-2.5 py-1 text-secondary bg-light border fw-semibold" style="font-size: 11px;">Radicada</span>
-                                    @elseif($sol->estado === 'en_revision')
-                                        <span class="badge rounded-pill px-2.5 py-1 text-warning-emphasis bg-warning-subtle fw-semibold" style="font-size: 11px;">En revisión</span>
-                                    @elseif($sol->estado === 'aprobada')
-                                        <span class="badge rounded-pill px-2.5 py-1 text-success bg-success-subtle fw-semibold" style="font-size: 11px;">Aprobada</span>
-                                    @else
-                                        <span class="badge rounded-pill px-2.5 py-1 text-danger bg-danger-subtle fw-semibold" style="font-size: 11px;">Con Observaciones</span>
+                                    @if($sol->estado)
+                                        <span class="badge rounded-pill px-2.5 py-1 {{ $sol->estado->badgeClass() }} fw-semibold" style="font-size: 11px;">
+                                            <i class="{{ $sol->estado->icono() }} me-1"></i> {{ $sol->estado->etiqueta() }}
+                                        </span>
                                     @endif
                                 </td>
                             </tr>

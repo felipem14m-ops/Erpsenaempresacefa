@@ -1,22 +1,39 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\SGC\Providers;
 
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
+use Modules\SGC\Events\FalloPublicacion;
+use Modules\SGC\Events\SolicitudEnRevision;
+use Modules\SGC\Events\SolicitudRadicada;
+use Modules\SGC\Events\SolicitudRespondida;
+use Modules\SGC\Listeners\NotificarFalloPublicacion;
+use Modules\SGC\Listeners\NotificarRevisoresDeSolicitudRadicada;
+use Modules\SGC\Listeners\NotificarSolicitanteDeResolucion;
+use Modules\SGC\Listeners\NotificarSolicitanteEnRevision;
 
 class EventServiceProvider extends ServiceProvider
 {
     /**
-     * The event handler mappings for the application.
+     * Mapeo de eventos a listeners para el módulo SGC.
+     * Cada listener cumple el Principio de Responsabilidad Única (SRP).
      *
      * @var array<string, array<int, string>>
      */
     protected $listen = [
-        \Modules\SGC\Events\SolicitudRadicada::class => [
-            \Modules\SGC\Listeners\NotificarResponsableCalidad::class,
+        SolicitudRadicada::class => [
+            NotificarRevisoresDeSolicitudRadicada::class,
         ],
-        \Modules\SGC\Events\SolicitudRespondida::class => [
-            \Modules\SGC\Listeners\NotificarLiderArea::class,
+        SolicitudEnRevision::class => [
+            NotificarSolicitanteEnRevision::class,
+        ],
+        SolicitudRespondida::class => [
+            NotificarSolicitanteDeResolucion::class,
+        ],
+        FalloPublicacion::class => [
+            NotificarFalloPublicacion::class,
         ],
     ];
 
@@ -25,10 +42,5 @@ class EventServiceProvider extends ServiceProvider
      *
      * @var bool
      */
-    protected static $shouldDiscoverEvents = true;
-
-    /**
-     * Configure the proper event listeners for email verification.
-     */
-    protected function configureEmailVerification(): void {}
+    protected static $shouldDiscoverEvents = false;
 }
