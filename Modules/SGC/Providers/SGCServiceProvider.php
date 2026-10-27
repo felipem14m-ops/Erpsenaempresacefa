@@ -12,12 +12,17 @@ use Illuminate\Support\Facades\View;
 use Modules\SGC\Console\AlertarRevisionesCommand;
 use Modules\SGC\Contracts\Notificador;
 use Modules\SGC\Contracts\ResolvedorRevisores;
+use Modules\SGC\Exportadores\ExportadorCsv;
+use Modules\SGC\Exportadores\ExportadorPdf;
 use Modules\SGC\Http\ViewComposers\NotificacionesComposer;
 use Modules\SGC\Models\Solicitud;
 use Modules\SGC\Policies\NotificacionPolicy;
 use Modules\SGC\Policies\SolicitudPolicy;
+use Modules\SGC\Reportes\RegistroDeReportes;
+use Modules\SGC\Services\FirmaDelSistema;
 use Modules\SGC\Services\NotificadorBD;
 use Modules\SGC\Services\ResolvedorRevisoresPorPermiso;
+use Modules\SGC\Services\ServicioReportes;
 use Modules\SGC\View\Components\BadgeEstado;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
@@ -39,8 +44,16 @@ class SGCServiceProvider extends ModuleServiceProvider
     {
         parent::register();
 
+        // Bindings existentes
         $this->app->bind(Notificador::class, NotificadorBD::class);
         $this->app->bind(ResolvedorRevisores::class, ResolvedorRevisoresPorPermiso::class);
+
+        // Bindings del módulo de Reportes (HU-12)
+        $this->app->singleton(FirmaDelSistema::class);
+        $this->app->singleton(RegistroDeReportes::class);
+        $this->app->singleton(ExportadorPdf::class);
+        $this->app->singleton(ExportadorCsv::class);
+        $this->app->singleton(ServicioReportes::class);
     }
 
     /**

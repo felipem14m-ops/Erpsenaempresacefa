@@ -1,6 +1,6 @@
 @extends('sgc::layouts.master')
 
-@section('title', 'SGC • Catálogos Maestros')
+@section('title', 'SGC • Estructura Documental')
 
 @section('content')
 <div class="container-fluid px-0">
@@ -8,7 +8,7 @@
     <!-- ======= HEADER TITLE & ACTION BUTTONS ======= -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h2 class="fw-bold text-dark mb-1" style="font-size: 26px;">Catálogos Maestros del SGC</h2>
+            <h2 class="fw-bold text-dark mb-1" style="font-size: 26px;">Estructura Documental</h2>
             <p class="text-muted small mb-0">Parametrización y control de Procesos, Áreas del Centro Agroindustrial y Tipos Documentales (Formatos/Tipologías) independientes.</p>
         </div>
 
@@ -46,7 +46,7 @@
     <!-- ======= TOP SUMMARY STATS ======= -->
     <div class="mb-4">
         <div class="text-uppercase text-secondary fw-bold mb-3" style="font-size: 11.5px; letter-spacing: 0.6px;">
-            Estructura y Catálogos del Sistema de Calidad
+            Estructura Documental del Sistema de Calidad
         </div>
         <div class="row g-3">
             <!-- Stat 1: Procesos -->
@@ -115,7 +115,7 @@
 
     <!-- ======= TABS NAVIGATION BAR ======= -->
     <div class="card border rounded-4 bg-white shadow-sm p-2 mb-4">
-        <ul class="nav nav-pills gap-2" id="catalogosTabs" role="tablist">
+        <ul class="nav nav-pills gap-2" id="estructuraTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active rounded-3 px-3 py-2 fw-semibold d-flex align-items-center gap-2" id="tab-procesos-tab" data-bs-toggle="pill" data-bs-target="#tab-procesos" type="button" role="tab" style="font-size: 13.5px;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-diagram-3" viewBox="0 0 16 16">
@@ -149,7 +149,7 @@
     </div>
 
     <!-- ======= TABS CONTENT ======= -->
-    <div class="tab-content" id="catalogosTabsContent">
+    <div class="tab-content" id="estructuraTabsContent">
 
         <!-- ========================================================= -->
         <!-- PESTAÑA 1: PROCESOS                                       -->
@@ -408,7 +408,7 @@
                             </svg>
                         </div>
                         <div>
-                            <strong class="text-dark d-block" style="font-size: 13.5px;">Catálogo Global e Independiente de Tipologías Documentales</strong>
+                            <strong class="text-dark d-block" style="font-size: 13.5px;">Estructura Global e Independiente de Tipologías Documentales</strong>
                             <span class="text-secondary small">
                                 Los tipos documentales definen el formato o naturaleza del archivo (Formato, Instructivo, Manual, Procedimiento, Guía). Son transversales y no dependen de un área o proceso específico.
                             </span>
@@ -890,7 +890,7 @@
             }
         }
 
-        document.querySelectorAll('#catalogosTabs button').forEach(button => {
+        document.querySelectorAll('#estructuraTabs button').forEach(button => {
             button.addEventListener('shown.bs.tab', function (e) {
                 const targetId = e.target.getAttribute('data-bs-target');
                 window.location.hash = targetId;

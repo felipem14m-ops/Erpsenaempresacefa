@@ -78,7 +78,7 @@ class TipoDocumentoController extends Controller
 
     /**
      * destroy
-     * Esto sirve para eliminar un tipo documental del catálogo maestro.
+     * Esto sirve para eliminar un tipo documental de la estructura documental.
      * Valida previamente que no existan documentos vigentes o históricos asociados a dicha tipología;
      * tras superar la validación, elimina el registro y audita la acción en la bitácora.
      */

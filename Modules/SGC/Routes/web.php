@@ -2,10 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\SGC\Http\Controllers\AreaController;
-use Modules\SGC\Http\Controllers\CatalogosController;
+use Modules\SGC\Http\Controllers\EstructuraDocumentalController;
 use Modules\SGC\Http\Controllers\DocumentoController;
 use Modules\SGC\Http\Controllers\NotificacionController;
 use Modules\SGC\Http\Controllers\ProcesoController;
+use Modules\SGC\Http\Controllers\ReporteController;
 use Modules\SGC\Http\Controllers\ReportesController;
 use Modules\SGC\Http\Controllers\RolesPermisosController;
 use Modules\SGC\Http\Controllers\SGCController;
@@ -78,7 +79,7 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
         Route::post('/usuarios/{user}/toggle-status', [UsuarioController::class, 'toggleStatus'])->name('usuarios.toggle-status');
     });
 
-    // 5. Gestión de Roles y Permisos (Matriz y Catálogo)
+    // 5. Gestión de Roles y Permisos (Matriz de Permisos)
     Route::prefix('roles-permisos')->name('roles-permisos.')->middleware(['auth', 'acceso.modulo:SGC,gestionar_roles_permisos'])->group(function () {
         Route::get('/', [RolesPermisosController::class, 'index'])->name('index');
         Route::post('/permisos', [RolesPermisosController::class, 'storePermiso'])->name('permisos.store');
@@ -89,9 +90,9 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
         Route::get('/usuarios', [RolesPermisosController::class, 'usuariosPorRol'])->name('usuarios');
     });
 
-    // 6. Catálogos Maestros (Procesos, Áreas, Tipos de Documento)
-    Route::middleware(['auth', 'acceso.modulo:SGC,gestionar_catalogos'])->group(function () {
-        Route::get('/catalogos', [CatalogosController::class, 'index'])->name('catalogos.index');
+    // 6. Estructura Documental (Procesos, Áreas, Tipos de Documento)
+    Route::middleware(['auth', 'acceso.modulo:SGC,gestionar_estructura_documental'])->group(function () {
+        Route::get('/estructura-documental', [EstructuraDocumentalController::class, 'index'])->name('estructura-documental.index');
 
         // Procesos
         Route::post('/procesos', [ProcesoController::class, 'store'])->name('procesos.store');
@@ -171,9 +172,15 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
         Route::get('/trazabilidad/{id}', [TrazabilidadController::class, 'show'])->name('trazabilidad.show');
     });
 
-    // 10. Reportes e Indicadores de Calidad
+    // 10. Reportes e Indicadores de Calidad (HU-12)
     Route::middleware(['auth', 'acceso.modulo:SGC,ver_reportes'])->group(function () {
-        Route::get('/reportes', [ReportesController::class, 'index'])->name('reportes.index');
+        // Nueva arquitectura (ReporteController) — rutas principales
+        Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
+        Route::post('/reportes/vista-previa', [ReporteController::class, 'vistaPrevia'])->name('reportes.vista-previa');
+        Route::post('/reportes/exportar', [ReporteController::class, 'exportar'])->name('reportes.exportar');
+        Route::get('/reportes/historial', [ReporteController::class, 'historial'])->name('reportes.historial');
+
+        // Rutas legadas del ReportesController (compatibilidad con links existentes)
         Route::get('/reportes/export/excel', [ReportesController::class, 'exportExcel'])->name('reportes.export.excel');
         Route::match(['get', 'post'], '/reportes/generar', [ReportesController::class, 'generar'])->name('reportes.generar');
     });

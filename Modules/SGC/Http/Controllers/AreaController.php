@@ -10,7 +10,7 @@ use Modules\SGC\Traits\RegistraBitacora;
 
 /**
  * AreaController
- * Esto sirve para administrar el catálogo de áreas y dependencias institucionales del Sistema de Gestión de Calidad (SGC).
+ * Esto sirve para administrar la estructura de áreas y dependencias institucionales del Sistema de Gestión de Calidad (SGC).
  * Permite registrar nuevas áreas vinculadas a macroprocesos, actualizar sus metadatos, alternar su estado operativo y gestionar su eliminación segura.
  */
 class AreaController extends Controller
@@ -42,7 +42,7 @@ class AreaController extends Controller
 
     /**
      * update
-     * Esto sirve para actualizar la información de un área existente en el catálogo.
+     * Esto sirve para actualizar la información de un área existente en la estructura documental.
      * Valida la estructura mediante AreaRequest, actualiza los campos correspondientes dentro de una transacción
      * y genera un registro de auditoría en la bitácora con los valores anteriores y nuevos para preservar la trazabilidad.
      */
@@ -81,7 +81,7 @@ class AreaController extends Controller
 
     /**
      * destroy
-     * Esto sirve para eliminar un área del catálogo institucional.
+     * Esto sirve para eliminar un área de la estructura documental institucional.
      * Realiza una validación previa de integridad referencial asegurando que no tenga documentos asociados;
      * de cumplir con la condición, ejecuta el borrado físico y registra el evento de eliminación en la bitácora.
      */

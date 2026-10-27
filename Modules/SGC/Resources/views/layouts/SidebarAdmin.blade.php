@@ -107,15 +107,15 @@
                         </li>
                     @endif
 
-                    <!-- 3.1. Catálogos Maestros (Procesos, Áreas, Tipos) -->
-                    @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'gestionar_catalogos')))
+                    <!-- 3.1. Estructura Documental (Procesos, Áreas, Tipos) -->
+                    @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'gestionar_estructura_documental')))
                         @php
-                            $isCatalogosAdminActive = request()->routeIs('sgc.catalogos.*') || request()->routeIs('sgc.procesos.*') || request()->routeIs('sgc.areas.*') || request()->routeIs('sgc.tipos-documento.*');
+                            $isEstructuraAdminActive = request()->routeIs('sgc.estructura-documental.*') || request()->routeIs('sgc.procesos.*') || request()->routeIs('sgc.areas.*') || request()->routeIs('sgc.tipos-documento.*');
                         @endphp
                         <li class="nav-item">
-                            <a href="{{ route('sgc.catalogos.index') }}" class="nav-link d-flex align-items-center gap-3 {{ $isCatalogosAdminActive ? 'active' : '' }}" title="Catálogos SGC">
+                            <a href="{{ route('sgc.estructura-documental.index') }}" class="nav-link d-flex align-items-center gap-3 {{ $isEstructuraAdminActive ? 'active' : '' }}" title="Estructura Documental">
                                 <i class="nav-icon fas fa-folder-tree"></i>
-                                <p class="mb-0 text-truncate">Catálogos SGC</p>
+                                <p class="mb-0 text-truncate">Estructura Documental</p>
                             </a>
                         </li>
                     @endif
