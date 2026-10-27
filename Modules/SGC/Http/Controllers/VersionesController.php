@@ -109,7 +109,7 @@ class VersionesController extends Controller
 
         $versiones = $query->paginate(10)->withQueryString();
 
-        // 3. Catálogos para los selectores de filtro y modales
+        // 3. Estructura documental para los selectores de filtro y modales
         $procesos = Proceso::where('activo', 1)->orderBy('nombre')->get();
         $areas = Area::where('activo', 1)->orderBy('nombre')->get();
         $tiposDoc = TipoDocumento::where('activo', 1)->orderBy('nombre')->get();
@@ -652,7 +652,7 @@ class VersionesController extends Controller
 
     /**
      * exportExcel
-     * Esto sirve para exportar el catálogo filtrado de versiones a formato CSV / Excel.
+     * Esto sirve para exportar el listado filtrado de versiones a formato CSV / Excel.
      */
     public function exportExcel(Request $request)
     {

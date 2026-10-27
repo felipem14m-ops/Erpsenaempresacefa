@@ -37,7 +37,7 @@ final class SolicitudPolicy
     {
         if ($user->rol_id === 1 || $user->hasSuperAdmin()) {
             if (in_array($ability, ['resolver', 'evaluar'])) {
-                return null;
+                return nul;
             }
 
             return true;

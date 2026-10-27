@@ -7,7 +7,6 @@ use Modules\SGC\Http\Controllers\DocumentoController;
 use Modules\SGC\Http\Controllers\NotificacionController;
 use Modules\SGC\Http\Controllers\ProcesoController;
 use Modules\SGC\Http\Controllers\ReporteController;
-use Modules\SGC\Http\Controllers\ReportesController;
 use Modules\SGC\Http\Controllers\RolesPermisosController;
 use Modules\SGC\Http\Controllers\SGCController;
 use Modules\SGC\Http\Controllers\SolicitudController;
@@ -29,6 +28,7 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
 
     // 1. Vista Pública del SGC y Consulta de Documentos Vigentes
     Route::get('/', [SGCController::class, 'index'])->name('index');
+    Route::get('/public/listado-maestro/pdf', [SGCController::class, 'listadoMaestroPdfPublico'])->name('public.listado-maestro.pdf');
     Route::get('/public/documentos/{id}/detalle', [SGCController::class, 'documentoDetallePublico'])->name('public.documento.detalle');
     Route::get('/public/documentos/{id}/preview', [SGCController::class, 'documentoPreviewPublico'])->name('public.documento.preview');
     Route::get('/public/documentos/{id}/pdf', [SGCController::class, 'documentoPdfPublico'])->name('public.documento.pdf');
@@ -123,15 +123,11 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
             Route::get('/lider-area/solicitudes/{id}', [SolicitudController::class, 'showLiderArea'])->name('lider_area.solicitudes.show')->where('id', '[0-9]+');
         });
 
-        // Evaluación de solicitudes (Responsable de Calidad)
+        // Evaluación y Aprobación de solicitudes (Responsable de Calidad)
         Route::middleware(['acceso.modulo:SGC,aprobar_solicitud'])->group(function () {
             Route::get('/solicitudes', [SolicitudController::class, 'index'])->name('solicitudes.index');
             Route::get('/solicitudes/{id}/evaluar', [SolicitudController::class, 'evaluar'])->name('solicitudes.evaluar');
             Route::post('/solicitudes/{id}/enviar-a-revision', [SolicitudController::class, 'enviarARevision'])->name('solicitudes.enviar-revision')->where('id', '[0-9]+');
-        });
-
-        // Aprobación y Rechazo (Resolución)
-        Route::middleware(['acceso.modulo:SGC,aprobar_solicitud'])->group(function () {
             Route::post('/solicitudes/{id}/aprobar', [SolicitudController::class, 'aprobar'])->name('solicitudes.aprobar');
         });
 
@@ -180,9 +176,9 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
         Route::post('/reportes/exportar', [ReporteController::class, 'exportar'])->name('reportes.exportar');
         Route::get('/reportes/historial', [ReporteController::class, 'historial'])->name('reportes.historial');
 
-        // Rutas legadas del ReportesController (compatibilidad con links existentes)
-        Route::get('/reportes/export/excel', [ReportesController::class, 'exportExcel'])->name('reportes.export.excel');
-        Route::match(['get', 'post'], '/reportes/generar', [ReportesController::class, 'generar'])->name('reportes.generar');
+        // Rutas legadas de compatibilidad
+        Route::get('/reportes/export/excel', [ReporteController::class, 'exportExcel'])->name('reportes.export.excel');
+        Route::match(['get', 'post'], '/reportes/generar', [ReporteController::class, 'generar'])->name('reportes.generar');
     });
 
     // 11. Notificaciones del SGC

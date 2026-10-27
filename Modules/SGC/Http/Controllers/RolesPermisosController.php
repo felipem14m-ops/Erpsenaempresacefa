@@ -13,7 +13,7 @@ use Modules\SGC\Models\Bitacora;
 
 /**
  * RolesPermisosController
- * Esto sirve para administrar la matriz de seguridad basada en roles (RBAC) y el catálogo de permisos granulares del módulo SGC.
+ * Esto sirve para administrar la matriz de seguridad basada en roles (RBAC) y los permisos granulares del módulo SGC.
  * Permite listar los roles institucionales, crear y editar permisos específicos de SGC, asignar y revocar permisos dinámicamente
  * (con soporte AJAX en tiempo real) y auditar qué usuarios cuentan con acceso efectivo al módulo.
  */
@@ -51,7 +51,7 @@ class RolesPermisosController extends Controller
 
     /**
      * storePermiso
-     * Esto sirve para registrar una nueva acción/permiso en el catálogo de seguridad exclusivo del módulo SGC,
+     * Esto sirve para registrar una nueva acción/permiso de seguridad exclusivo del módulo SGC,
      * validando los datos con PermisoSGCRequest y registrando el evento en la bitácora de trazabilidad.
      */
     public function storePermiso(PermisoSGCRequest $request)
@@ -99,7 +99,7 @@ class RolesPermisosController extends Controller
 
     /**
      * destroyPermiso
-     * Esto sirve para eliminar un permiso del catálogo del SGC,
+     * Esto sirve para eliminar un permiso de seguridad del SGC,
      * purgando previamente las asignaciones previas en la tabla intermedia rol_permisos y auditando la acción en la bitácora.
      */
     public function destroyPermiso(int $permisoId)

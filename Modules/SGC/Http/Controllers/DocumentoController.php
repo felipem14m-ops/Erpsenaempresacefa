@@ -81,7 +81,7 @@ class DocumentoController extends Controller
 
         $documentos = $query->paginate(10)->withQueryString();
 
-        // Carga de catálogos para filtros y formularios
+        // Carga de estructura documental para filtros y formularios
         $procesos = Proceso::where('activo', 1)->orderBy('nombre')->get();
         $areas = Area::where('activo', 1)->orderBy('nombre')->get();
         $tiposDoc = TipoDocumento::where('activo', 1)->orderBy('nombre')->get();
@@ -170,7 +170,7 @@ class DocumentoController extends Controller
 
         $documentos = $query->paginate(10)->withQueryString();
 
-        // Carga de catálogos para filtros
+        // Carga de estructura documental para filtros
         $procesos = Proceso::where('activo', 1)->orderBy('nombre')->get();
         $areas = Area::where('activo', 1)->orderBy('nombre')->get();
         $tiposDoc = TipoDocumento::where('activo', 1)->orderBy('nombre')->get();

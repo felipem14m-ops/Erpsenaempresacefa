@@ -101,7 +101,7 @@
                                 </label>
                                 <select name="area_id" id="selectArea" class="form-select rounded-3 py-2 px-3 bg-white border" style="font-size: 13.5px; border-color: #e2e8f0;" required>
                                     <option value="">Seleccione un área...</option>
-                                    @foreach($areas as $area)
+                                     @foreach($areas as $area)
                                         <option value="{{ $area->id }}" data-proceso-id="{{ $area->proceso_id }}" {{ old('area_id') == $area->id ? 'selected' : '' }}>
                                             {{ $area->nombre }} ({{ $area->codigo }})
                                         </option>
@@ -117,7 +117,7 @@
                                     Tipo Documental <span class="text-danger">*</span>
                                 </label>
                                 <select name="tipo_doc_id" class="form-select rounded-3 py-2 px-3 bg-white border" style="font-size: 13.5px; border-color: #e2e8f0;" required>
-                                    <option value="">Seleccione un tipo...</option>
+                                    <option value="">Seleccione un </option>
                                     @foreach($tiposDoc as $tipo)
                                         <option value="{{ $tipo->id }}" {{ old('tipo_doc_id') == $tipo->id ? 'selected' : '' }}>
                                             {{ $tipo->nombre }} ({{ $tipo->codigo }})

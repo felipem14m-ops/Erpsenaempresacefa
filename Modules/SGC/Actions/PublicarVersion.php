@@ -99,5 +99,26 @@ class PublicarVersion
 
             return $nuevaVersionBloqueada;
         });
+
+        // Pre-calentar caché de PDF si el archivo es Word (.docx / .doc)
+        try {
+            if (!empty($nuevaVersion->archivo_ruta)) {
+                foreach (['local', 'public'] as $disk) {
+                    if (\Illuminate\Support\Facades\Storage::disk($disk)->exists($nuevaVersion->archivo_ruta)) {
+                        $ext = strtolower(pathinfo($nuevaVersion->archivo_ruta, PATHINFO_EXTENSION));
+                        if (in_array($ext, ['docx', 'doc'])) {
+                            app(\Modules\SGC\Services\WordToPdfConverterService::class)->convertWordToPdf(
+                                \Illuminate\Support\Facades\Storage::disk($disk)->path($nuevaVersion->archivo_ruta)
+                            );
+                        }
+                        break;
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            // No bloquear la publicación si la pre-conversión tarda o falla
+        }
+
+        return $versionPublicada;
     }
 }

@@ -1,1 +1,0 @@
-@include('sgc::layouts.NavbarAdmin')

@@ -422,23 +422,23 @@
         }
 
         .table-custom-docs thead th {
-            background-color: #fafbfc;
-            color: #475569;
+            background-color: #f8fafc;
+            color: #1e293b;
             font-weight: 800;
-            font-size: 0.78rem;
+            font-size: 0.80rem;
             letter-spacing: 0.05em;
             text-transform: uppercase;
             padding: 16px 20px;
-            border-bottom: 1.5px solid #e2e8f0;
+            border-bottom: 2px solid #e2e8f0;
             white-space: nowrap;
         }
 
         .table-custom-docs tbody td {
-            padding: 18px 20px;
+            padding: 16px 20px;
             border-bottom: 1px solid #f1f5f9;
             vertical-align: middle;
             font-size: 0.92rem;
-            color: #475569;
+            color: #334155;
             transition: background-color 0.2s ease;
         }
 
@@ -448,6 +448,107 @@
 
         .table-custom-docs tbody tr:hover td {
             background-color: #f0fdf4 !important;
+        }
+
+        /* Badge Código con Tag + Tipo Documento (Image 4) */
+        .badge-doc-code {
+            display: inline-block;
+            background-color: #f0fdf4;
+            border: 1px solid #86efac;
+            color: #059669;
+            font-weight: 700;
+            font-size: 0.84rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.02em;
+            line-height: 1.3;
+        }
+
+        .doc-tipo-label {
+            color: #64748b;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Badge Versión Pill Verde (Image 2) */
+        .badge-version-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f0fdf4;
+            border: 1px solid #86efac;
+            color: #059669;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 3px 12px;
+            border-radius: 9999px;
+            letter-spacing: 0.02em;
+            line-height: 1.3;
+            min-width: 50px;
+        }
+
+        /* Badge Estado Vigente con Icono Check Relleno (Image 3) */
+        .badge-status-vigente {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #d1fae5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-weight: 600;
+            font-size: 0.82rem;
+            padding: 4px 13px;
+            border-radius: 9999px;
+            line-height: 1.3;
+        }
+
+        .badge-status-icon {
+            flex-shrink: 0;
+            color: #059669;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Botón de Descarga Listado Maestro en PDF */
+        .btn-sena-export-master-pdf {
+            background-color: #ffffff;
+            color: #166534;
+            border: 1.5px solid #86efac;
+            padding: 7px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 8px rgba(34, 197, 94, 0.12);
+        }
+
+        .btn-sena-export-master-pdf i {
+            color: #16a34a;
+            font-size: 1rem;
+        }
+
+        .btn-sena-export-master-pdf:hover {
+            background-color: #f0fdf4;
+            border-color: #22c55e;
+            color: #14532d;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(34, 197, 94, 0.22);
+        }
+
+        .badge-total-active-docs {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            font-size: 0.82rem;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
         }
 
         .btn-action-icon {
@@ -964,6 +1065,8 @@
                                         $vNum = $d->versionActual->numero_version ?? '1.0';
                                         $pNom = $d->proceso->nombre ?? 'General';
                                         $liderNom = $d->responsable->nombre_completo ?? ($d->area->nombre ?? 'Calidad');
+                                        $rawVerHero = trim((string)$vNum);
+                                        $dispVerHero = 'V.' . ltrim($rawVerHero, 'vV.');
                                     @endphp
                                     <div class="hero-floating-card anim-hero-card-{{ ($idx % 4) + 1 }}" onclick="openDocFullModal({{ $d->id }})" title="Ver detalle de {{ $d->nombre }}">
                                         <div class="d-flex align-items-center justify-content-between mb-2">
@@ -971,11 +1074,16 @@
                                                 <i class="far fa-file-lines text-success fs-5 flex-shrink-0"></i>
                                                 <span class="fw-bold text-dark font-heading text-truncate" style="font-size: 0.95rem;">{{ $d->nombre }}</span>
                                             </div>
-                                            <span class="status-chip status-chip-vigente flex-shrink-0">VIGENTE</span>
+                                            <span class="badge-status-vigente flex-shrink-0">
+                                                <svg class="badge-status-icon" width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                                                </svg>
+                                                <span>Vigente</span>
+                                            </span>
                                         </div>
                                         <div class="border-top pt-2 d-flex align-items-center justify-content-between text-muted" style="font-size: 11px;">
-                                            <span>Código: <strong>{{ $d->codigo }}</strong></span>
-                                            <span>Versión: <strong>v{{ $vNum }}</strong></span>
+                                            <span>Código: <strong class="badge-doc-code py-0 px-1.5" style="font-size: 10.5px;">{{ $d->codigo }}</strong></span>
+                                            <span>Versión: <span class="badge-version-pill py-0 px-2" style="font-size: 10.5px;">{{ $dispVerHero }}</span></span>
                                             <span class="text-truncate" style="max-width: 120px;">Líder: {{ $liderNom }}</span>
                                         </div>
                                     </div>
@@ -1110,6 +1218,24 @@
                 <!-- Table Card Container -->
                 <div class="table-docs-container reveal-scale-up">
                     
+                    <!-- Header Bar: Conteo y Botón de Descarga Listado Maestro PDF -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge-total-active-docs">
+                                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" class="text-success me-1.5" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                                </svg>
+                                <strong>{{ isset($documentosVigentes) ? $documentosVigentes->count() : 0 }}</strong> &nbsp;Documentos Vigentes Oficiales
+                            </span>
+                        </div>
+                        <div>
+                            <a href="{{ route('sgc.public.listado-maestro.pdf') }}" id="btnExportListadoMaestroPdf" target="_blank" class="btn-sena-export-master-pdf" title="Descargar Listado Maestro oficial en PDF con estructura protegida">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>Descargar Listado Maestro (PDF)</span>
+                            </a>
+                        </div>
+                    </div>
+
                     <!-- Search & Filter Controls Bar -->
                     <div class="row g-3 mb-4 align-items-center">
                         <div class="col-lg-6 col-md-12">
@@ -1141,35 +1267,66 @@
                         <table class="table-custom-docs" id="mainDocsTable">
                             <thead>
                                 <tr>
-                                    <th>Código</th>
-                                    <th>Nombre del Documento</th>
-                                    <th>Proceso</th>
-                                    <th>Versión</th>
-                                    <th>Estado</th>
-                                    <th>Fecha Emisión</th>
-                                    <th class="text-end">Acciones</th>
+                                    <th>CÓDIGO</th>
+                                    <th>NOMBRE DEL DOCUMENTO</th>
+                                    <th>PROCESO</th>
+                                    <th>VERSIÓN</th>
+                                    <th>ESTADO</th>
+                                    <th>FECHA EMISIÓN</th>
+                                    <th class="text-end">ACCIONES</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @if(isset($documentosVigentes) && $documentosVigentes->count() > 0)
                                     @foreach($documentosVigentes as $doc)
                                         @php
-                                            $verNum = $doc->versionActual->numero_version ?? '1.0';
+                                            $rawVer = trim((string) ($doc->versionActual->numero_version ?? '1.0'));
+                                            $cleanVer = ltrim($rawVer, 'vV.');
+                                            $dispVersion = 'V.' . $cleanVer;
                                             $procNombre = $doc->proceso->nombre ?? 'General';
                                             $docFecha = $doc->fecha_publicacion ? $doc->fecha_publicacion->format('Y-m-d') : ($doc->fecha_elaboracion ? $doc->fecha_elaboracion->format('Y-m-d') : date('Y-m-d'));
-                                            $estadoUpper = strtoupper($doc->estado instanceof \BackedEnum ? $doc->estado->value : (string) $doc->estado);
+                                            $tipoDocNombre = $doc->tipoDoc->nombre ?? 'Documento';
+                                            $vAct = $doc->versionVigente ?? $doc->versionActual;
+                                            $extRaw = strtolower($vAct?->archivo_formato ?? pathinfo($vAct?->archivo_ruta ?? '', PATHINFO_EXTENSION) ?: 'pdf');
                                         @endphp
                                         <tr class="doc-row-item" data-code="{{ $doc->codigo }}" data-name="{{ $doc->nombre }}" data-process="{{ $procNombre }}" data-state="Vigente">
-                                            <td><span class="doc-code-highlight">{{ $doc->codigo }}</span></td>
+                                            <!-- CÓDIGO (Image 4): Tag verde con código + Tipo documental al lado -->
+                                            <td>
+                                                <div class="d-inline-flex align-items-center gap-2">
+                                                    <span class="badge-doc-code">{{ $doc->codigo }}</span>
+                                                    <span class="doc-tipo-label">{{ $tipoDocNombre }}</span>
+                                                </div>
+                                            </td>
+
+                                            <!-- NOMBRE DEL DOCUMENTO -->
                                             <td><strong class="text-dark">{{ $doc->nombre }}</strong></td>
-                                            <td>{{ $procNombre }}</td>
-                                            <td><span class="badge bg-light text-dark border font-monospace fw-bold px-2 py-0.5">v{{ $verNum }}</span></td>
-                                            <td><span class="status-chip status-chip-vigente">VIGENTE</span></td>
-                                            <td>{{ $docFecha }}</td>
+
+                                            <!-- PROCESO -->
+                                            <td><span class="text-secondary fw-semibold">{{ $procNombre }}</span></td>
+
+                                            <!-- VERSIÓN (Image 2): Pastilla verde con formato V.X.X -->
+                                            <td><span class="badge-version-pill">{{ $dispVersion }}</span></td>
+
+                                            <!-- ESTADO (Image 3): Pastilla verde menta con círculo relleno check y texto Vigente -->
+                                            <td>
+                                                <span class="badge-status-vigente">
+                                                    <svg class="badge-status-icon" width="14" height="14" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                                                    </svg>
+                                                    <span>Vigente</span>
+                                                </span>
+                                            </td>
+
+                                            <!-- FECHA EMISIÓN -->
+                                            <td><span class="text-muted fs-7">{{ $docFecha }}</span></td>
+
+                                            <!-- ACCIONES: Descarga del documento oficial en PDF -->
                                             <td class="text-end">
                                                 <div class="d-inline-flex gap-2">
-                                                    <button class="btn-action-icon" onclick="openDocFullModal({{ $doc->id }})" title="Ver detalle de versiones y vista previa"><i class="far fa-eye"></i></button>
-                                                    <a href="{{ route('sgc.public.documento.pdf', $doc->id) }}" target="_blank" class="btn-action-icon d-inline-flex align-items-center justify-content-center text-decoration-none" title="Descargar PDF oficial ({{ $doc->codigo }}_{{ $doc->nombre }}_v{{ $verNum }}.pdf)"><i class="fas fa-file-pdf text-success"></i></a>
+                                                    <button class="btn-action-icon" onclick="openDocFullModal({{ $doc->id }})" title="Ver detalle de versiones y metadatos"><i class="far fa-eye"></i></button>
+                                                    <a href="{{ route('sgc.public.documento.pdf', $doc->id) }}?download=1" class="btn-action-icon d-inline-flex align-items-center justify-content-center text-decoration-none" title="Descargar documento oficial en PDF ({{ $doc->codigo }}_{{ $doc->nombre }}_{{ $dispVersion }}.pdf)">
+                                                        <i class="fas fa-file-pdf text-danger"></i>
+                                                    </a>
                                                 </div>
                                             </td>
                                         </tr>
@@ -1443,15 +1600,15 @@
                                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-2.5 mb-2.5 border-bottom" style="border-color: #f1f5f9 !important;">
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <span class="badge px-2.5 py-1.5 fw-bold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12.5px; border-radius: 6px;" id="modalTimelineBadgeCodigo">
-                                            GU-TI-002
+                                            -
                                         </span>
                                         <h6 class="fw-bold text-dark mb-0 font-heading" style="font-size: 16px;" id="modalTimelineDocNombre">
-                                            ADSO
+                                            Cargando documento...
                                         </h6>
                                     </div>
                                     <div>
                                         <span class="badge px-3 py-1.5 fw-bold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12.5px; border-radius: 20px;" id="modalTimelineVigenteBadge">
-                                            Vigente (V1.0)
+                                            -
                                         </span>
                                     </div>
                                 </div>
@@ -1460,19 +1617,19 @@
                                 <div class="row g-2 text-start">
                                     <div class="col-6 col-sm-3">
                                         <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">PROCESO</small>
-                                        <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="modalTimelineProceso">Tecnología</strong>
+                                        <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="modalTimelineProceso">-</strong>
                                     </div>
                                     <div class="col-6 col-sm-3">
                                         <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">TIPO DE DOCUMENTO</small>
-                                        <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="modalTimelineTipo">Guía</strong>
+                                        <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="modalTimelineTipo">-</strong>
                                     </div>
                                     <div class="col-6 col-sm-3">
                                         <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">RESPONSABLE DE REVISIÓN</small>
-                                        <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="modalTimelineResponsable">Juan Felipe</strong>
+                                        <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="modalTimelineResponsable">-</strong>
                                     </div>
                                     <div class="col-6 col-sm-3">
                                         <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">FECHA ENTRADA VIGENCIA</small>
-                                        <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="modalTimelineFecha">16-Sep-2026</strong>
+                                        <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="modalTimelineFecha">-</strong>
                                     </div>
                                 </div>
                             </div>
@@ -1510,7 +1667,11 @@
                 </div>
 
                 <!-- Modal Footer -->
-                <div class="modal-footer bg-light border-top px-4 py-3 d-flex justify-content-end align-items-center" style="border-color: #eef2f6 !important;">
+                <div class="modal-footer bg-light border-top px-4 py-3 d-flex justify-content-between align-items-center" style="border-color: #eef2f6 !important;">
+                    <a href="#" id="modalBtnDownloadOfficialPdf" class="btn btn-success px-4 rounded-3 fw-semibold d-inline-flex align-items-center gap-2" style="font-size: 13px; background-color: #39A900; border-color: #39A900;">
+                        <i class="fas fa-file-pdf"></i>
+                        <span>Descargar PDF Oficial</span>
+                    </a>
                     <button type="button" class="btn btn-outline-secondary px-4 rounded-3 fw-semibold" style="font-size: 13px;" data-bs-dismiss="modal">Cerrar</button>
                 </div>
             </div>
@@ -1611,6 +1772,14 @@
                 countLabel.textContent = `Mostrando ${showingStart}-${showingEnd} de ${totalMatches} documentos`;
             }
 
+            const exportBtn = document.getElementById('btnExportListadoMaestroPdf');
+            if (exportBtn) {
+                const basePdfUrl = "{{ route('sgc.public.listado-maestro.pdf') }}";
+                exportBtn.href = (processVal && processVal !== 'TODOS') 
+                    ? `${basePdfUrl}?proceso=${encodeURIComponent(processVal)}` 
+                    : basePdfUrl;
+            }
+
             renderWelcomePagination(totalPages, currentWelcomePage);
         }
 
@@ -1676,6 +1845,24 @@
                 </div>
             `;
 
+            // Limpiar datos previos con estado de carga
+            document.getElementById('modalPreviewDocHeaderTitle').textContent = 'Cargando documento...';
+            document.getElementById('modalPreviewDocHeaderSubtitle').textContent = 'Consultando metadatos e historial oficial';
+            document.getElementById('modalMetaCodigo').textContent = '...';
+            document.getElementById('modalMetaNombre').textContent = 'Cargando...';
+            document.getElementById('modalMetaProceso').textContent = '...';
+            document.getElementById('modalMetaArea').textContent = '...';
+            document.getElementById('modalMetaTipo').textContent = '...';
+            document.getElementById('modalMetaResponsable').textContent = '...';
+            document.getElementById('modalMetaDescripcion').textContent = 'Cargando información...';
+
+            document.getElementById('modalTimelineBadgeCodigo').textContent = '...';
+            document.getElementById('modalTimelineDocNombre').textContent = 'Cargando...';
+            document.getElementById('modalTimelineProceso').textContent = '...';
+            document.getElementById('modalTimelineTipo').textContent = '...';
+            document.getElementById('modalTimelineResponsable').textContent = '...';
+            document.getElementById('modalTimelineFecha').textContent = '...';
+
             const modalEl = document.getElementById('modalDocPreview');
             const modal = new bootstrap.Modal(modalEl);
             modal.show();
@@ -1699,7 +1886,17 @@
 
                 // 2. Tab 1: Metadatos
                 document.getElementById('modalMetaCodigo').textContent = doc.codigo;
-                document.getElementById('modalMetaEstado').textContent = doc.estado;
+                const modalEstadoEl = document.getElementById('modalMetaEstado');
+                if (modalEstadoEl) {
+                    modalEstadoEl.innerHTML = `
+                        <span class="badge-status-vigente">
+                            <svg class="badge-status-icon" width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                            </svg>
+                            <span>Vigente</span>
+                        </span>
+                    `;
+                }
                 document.getElementById('modalMetaNombre').textContent = doc.nombre;
                 document.getElementById('modalMetaProceso').textContent = doc.proceso;
                 document.getElementById('modalMetaArea').textContent = doc.area;
@@ -1710,7 +1907,19 @@
                 // 3. Tab 2: Mini-resumen superior
                 document.getElementById('modalTimelineBadgeCodigo').textContent = doc.codigo;
                 document.getElementById('modalTimelineDocNombre').textContent = doc.nombre;
-                document.getElementById('modalTimelineVigenteBadge').textContent = `Vigente (${doc.version_actual})`;
+                const cleanModalVer = (doc.version_actual || '1.0').toString().replace(/^[vV.]+/g, '');
+                const modalVigBadgeEl = document.getElementById('modalTimelineVigenteBadge');
+                if (modalVigBadgeEl) {
+                    modalVigBadgeEl.innerHTML = `
+                        <span class="badge-status-vigente me-1.5">
+                            <svg class="badge-status-icon" width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                            </svg>
+                            <span>Vigente</span>
+                        </span>
+                        <span class="badge-version-pill">V.${cleanModalVer}</span>
+                    `;
+                }
                 document.getElementById('modalTimelineProceso').textContent = doc.proceso;
                 document.getElementById('modalTimelineTipo').textContent = doc.tipo_doc;
                 document.getElementById('modalTimelineResponsable').textContent = doc.responsable;
@@ -1722,7 +1931,14 @@
                     countBadge.textContent = `${currentDocVersions.length} ${currentDocVersions.length === 1 ? 'Versión' : 'Versiones'}`;
                 }
 
-                // 5. Renderizar lista de versiones en el Timeline
+                // 5. Botón de Descarga del PDF Oficial en el Footer del Modal
+                const dlBtn = document.getElementById('modalBtnDownloadOfficialPdf');
+                if (dlBtn) {
+                    dlBtn.href = doc.download_url;
+                    dlBtn.setAttribute('title', `Descargar documento oficial en PDF: ${doc.std_filename}`);
+                }
+
+                // 6. Renderizar lista de versiones en el Timeline
                 renderTimelineList(currentDocVersions, 'all');
 
             } catch (err) {
@@ -1767,17 +1983,31 @@
             filtered.forEach((v, idx) => {
                 const isLast = idx === filtered.length - 1;
                 const formato = v.archivo_formato || 'PDF';
+                const cleanVerItem = (v.numero_version || '1.0').toString().replace(/^[vV.]+/g, '');
+                const isVigente = (v.estado || '').toUpperCase() === 'VIGENTE';
+                const statusBadge = isVigente 
+                    ? `<span class="badge-status-vigente">
+                         <svg class="badge-status-icon" width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                           <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                         </svg>
+                         <span>Vigente</span>
+                       </span>`
+                    : `<span class="badge px-2.5 py-1 fw-semibold" style="background-color: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; font-size: 11px; border-radius: 9999px;">
+                         Obsoleto
+                       </span>`;
                 
                 html += `
                     <div class="timeline-v-item ${isLast ? 'timeline-v-item-last' : ''}">
                         <!-- Punto Conector de la Línea -->
                         <div class="timeline-v-dot"></div>
 
-                        <!-- Encabezado del Evento: Versión + Badge + Fecha -->
+                        <!-- Encabezado del Evento: Versión + Estado + Badge + Fecha -->
                         <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
-                            <div class="d-flex align-items-center gap-2">
-                                <strong class="text-dark fw-bold font-heading" style="font-size: 15px;">
-                                    Versión ${v.numero_version}
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge-version-pill">V.${cleanVerItem}</span>
+                                ${statusBadge}
+                                <strong class="text-dark fw-bold font-heading" style="font-size: 14.5px;">
+                                    Versión ${cleanVerItem}
                                 </strong>
                                 <span class="badge px-2.5 py-0.5 fw-semibold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11.5px; border-radius: 6px;">
                                     ${v.tipo_badge || 'Creación inicial'}
@@ -1798,11 +2028,11 @@
                             ${v.descripcion_cambio || 'Prueba de Creacion y publicacion'}
                         </p>
 
-                        <!-- Botón de Descarga adjunto estilo Verde Suave del Sistema -->
+                        <!-- Botón de Descarga adjunto en PDF oficial -->
                         <div>
-                            <a href="${v.download_url}" download="${v.archivo_nombre}" class="btn-timeline-download" title="Descargar adjunto oficial ${v.archivo_nombre}">
-                                <i class="fas fa-file-arrow-down text-success"></i>
-                                <span>Descargar adjunto (${formato})</span>
+                            <a href="${v.download_url}" download="${v.archivo_nombre}" class="btn-timeline-download" title="Descargar documento oficial en PDF: ${v.archivo_nombre}">
+                                <i class="fas fa-file-pdf text-danger"></i>
+                                <span>Descargar PDF Oficial</span>
                             </a>
                         </div>
                     </div>

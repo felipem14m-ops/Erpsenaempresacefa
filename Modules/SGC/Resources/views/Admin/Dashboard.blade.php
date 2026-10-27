@@ -3,6 +3,7 @@
 @section('title', 'SGC • Dashboard Administrador')
 
 @section('content')
+
 <!-- Header Title & Action Button -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>

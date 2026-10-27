@@ -13,6 +13,7 @@ use Modules\SGC\Models\Documento;
 use Modules\SGC\Models\Proceso;
 use Modules\SGC\Models\Solicitud;
 use Modules\SGC\Models\VersionDoc;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Modules\SGC\Services\DocumentoPdfGeneratorService;
 
 /**
@@ -26,7 +27,7 @@ class SGCController extends Controller
     /**
      * index
      * Esto sirve para renderizar la página principal/landing institucional del SGC abierta al público,
-     * cargando el catálogo de procesos activos y los documentos vigentes del Listado Maestro oficial.
+     * cargando los procesos activos y los documentos vigentes del Listado Maestro oficial.
      */
     public function index()
     {
@@ -210,7 +211,10 @@ class SGCController extends Controller
 
         $versiones = $doc->versiones->map(function ($ver) use ($doc, $mesesEn) {
             $versionNum = $ver->numero_version ?? '1.0';
-            $stdFileName = "{$doc->codigo}_{$doc->nombre}_v{$versionNum}.pdf";
+            $ext = strtolower($ver->archivo_formato ?? pathinfo($ver->archivo_ruta ?? '', PATHINFO_EXTENSION) ?: 'pdf');
+            $cleanCodigo = preg_replace('/[^a-zA-Z0-9_-]/', '_', $doc->codigo ?? 'DOC');
+            $cleanNombre = preg_replace('/[^a-zA-Z0-9_-]/', '_', $doc->nombre ?? 'Documento');
+            $stdFileName = "{$cleanCodigo}_{$cleanNombre}_v{$versionNum}.{$ext}";
 
             $dt = $ver->fecha_publicacion ?? ($ver->creado_en ?? now());
             $fechaFormateada = $dt ? $dt->format('d-M-Y, h:i A') : date('d-M-Y, h:i A');
@@ -221,20 +225,22 @@ class SGCController extends Controller
             $tipoCambio = $ver->tipo_cambio ?? ($ver->numero_version == '1.0' || $ver->numero_version == '1' ? 'Creación inicial' : 'Actualización de contenido');
             $creadorNom = $ver->creador?->nombre_completo ?? ($ver->creador?->nombre_usuario ?? ($doc->responsable?->nombre_completo ?? 'Andres Felipe Montes'));
 
+            $estadoVer = $ver->estado instanceof \BackedEnum ? $ver->estado->value : (string) $ver->estado;
+
             return [
                 'id' => $ver->id,
                 'numero_version' => $ver->numero_version,
-                'estado' => strtoupper($ver->estado),
+                'estado' => strtoupper($estadoVer),
                 'descripcion_cambio' => $ver->descripcion_cambio ?? ($ver->numero_version == '1.0' || $ver->numero_version == '1' ? 'Prueba de Creacion y publicacion' : 'Actualización autorizada de contenido'),
                 'fecha_publicacion' => $ver->fecha_publicacion ? $ver->fecha_publicacion->format('d/m/Y') : ($ver->creado_en ? $ver->creado_en->format('d/m/Y') : date('d/m/Y')),
                 'fecha_publicacion_formatted' => $fechaFormateada,
                 'tipo_badge' => $tipoCambio,
                 'creador' => $creadorNom,
                 'autor_label' => "Por: {$creadorNom} (Resp. Calidad)",
-                'archivo_formato' => strtoupper($ver->archivo_formato ?? 'PDF'),
+                'archivo_formato' => strtoupper($ext),
                 'archivo_tamano_kb' => $ver->archivo_tamano_kb ?? 0,
                 'archivo_nombre' => $stdFileName,
-                'download_url' => route('sgc.public.version.download', $ver->id),
+                'download_url' => route('sgc.public.version.download', $ver->id) . '?download=1',
             ];
         });
 
@@ -246,7 +252,11 @@ class SGCController extends Controller
 
         $versionVigente = $doc->versionVigente ?? $doc->versionActual;
         $versionActualNum = $versionVigente?->numero_version ?? '1.0';
-        $stdFileName = "{$doc->codigo}_{$doc->nombre}_v{$versionActualNum}.pdf";
+        $extDoc = strtolower($versionVigente?->archivo_formato ?? pathinfo($versionVigente?->archivo_ruta ?? '', PATHINFO_EXTENSION) ?: 'pdf');
+        $cleanCodigo = preg_replace('/[^a-zA-Z0-9_-]/', '_', $doc->codigo ?? 'DOC');
+        $cleanNombre = preg_replace('/[^a-zA-Z0-9_-]/', '_', $doc->nombre ?? 'Documento');
+        $stdFileName = "{$cleanCodigo}_{$cleanNombre}_v{$versionActualNum}.{$extDoc}";
+        $estadoDoc = $doc->estado instanceof \BackedEnum ? $doc->estado->value : (string) $doc->estado;
 
         return response()->json([
             'success' => true,
@@ -255,15 +265,16 @@ class SGCController extends Controller
                 'codigo' => $doc->codigo,
                 'nombre' => $doc->nombre,
                 'descripcion' => $doc->descripcion ?? 'Prueba de Creacion y publicacion',
-                'estado' => strtoupper($doc->estado),
+                'estado' => strtoupper($estadoDoc),
                 'proceso' => $doc->proceso?->nombre ?? 'Tecnología',
                 'area' => $doc->area?->nombre ?? 'Sistemas e Infraestructura TIC',
                 'tipo_doc' => $doc->tipoDoc?->nombre ?? 'Guía',
                 'responsable' => $doc->responsable?->nombre_completo ?? ($doc->responsable?->nombre_usuario ?? 'Juan Felipe'),
                 'fecha_vigencia' => $fechaVigenciaStr,
                 'version_actual' => 'V'.$versionActualNum,
+                'archivo_formato' => strtoupper($extDoc),
                 'std_filename' => $stdFileName,
-                'download_url' => route('sgc.public.documento.pdf', $doc->id),
+                'download_url' => route('sgc.public.documento.pdf', $doc->id) . '?download=1',
                 'preview_url' => route('sgc.public.documento.preview', $doc->id),
                 'versiones' => $versiones,
             ],
@@ -309,5 +320,69 @@ class SGCController extends Controller
         $forzarDescarga = $request->boolean('download', false);
 
         return $pdfService->descargarOVisualizar($version->documento, $version, $forzarDescarga);
+    }
+
+    /**
+     * listadoMaestroPdfPublico
+     * Esto sirve para generar y descargar el Listado Maestro oficial de documentos vigentes en formato PDF protegido,
+     * con estructura formal institucional SENA, marca de agua de control documental, resumen ejecutivo y hash de integridad.
+     */
+    public function listadoMaestroPdfPublico(Request $request)
+    {
+        $procesoFiltro = $request->query('proceso');
+
+        $query = Documento::with(['proceso', 'area', 'tipoDoc', 'versionVigente', 'versionActual', 'responsable'])
+            ->where('estado', 'vigente')
+            ->orderBy('codigo', 'asc');
+
+        if (!empty($procesoFiltro) && $procesoFiltro !== 'TODOS') {
+            $query->whereHas('proceso', function ($q) use ($procesoFiltro) {
+                $q->where('nombre', $procesoFiltro);
+            });
+        }
+
+        $documentos = $query->get();
+        $procesos = Proceso::where('activo', 1)->orderBy('nombre')->get();
+
+        $fechaHora = now()->timezone('America/Bogota')->format('d/m/Y h:i A');
+        $rawHashData = $documentos->pluck('codigo')->implode('|') . '|' . $documentos->pluck('id')->implode(',') . '|' . date('Ymd');
+        $hash = hash('sha256', $rawHashData);
+        $codigoVerif = 'SGC-LM-' . strtoupper(substr($hash, 0, 10));
+
+        $pdf = Pdf::loadView('sgc::pdf.listado-maestro', [
+            'documentos' => $documentos,
+            'procesos' => $procesos,
+            'procesoFiltro' => $procesoFiltro ?: 'TODOS',
+            'fechaHora' => $fechaHora,
+            'hash' => $hash,
+            'codigoVerif' => $codigoVerif,
+        ])->setPaper('letter', 'landscape');
+
+        $pdf->getDomPDF()->getOptions()->setIsRemoteEnabled(true);
+        $pdf->getDomPDF()->getOptions()->setDefaultFont('Helvetica');
+        $pdf->render();
+
+        $canvas = $pdf->getDomPDF()->getCanvas();
+        if (method_exists($canvas, 'get_cpdf')) {
+            $cpdf = $canvas->get_cpdf();
+            if ($cpdf && method_exists($cpdf, 'setEncryption')) {
+                $key = config('app.key', 'sicefa_sgc_secure_key');
+                $ownerPassword = hash('sha256', "sgc_pdf_owner_{$key}");
+                $cpdf->setEncryption('', $ownerPassword, ['print']);
+            }
+        }
+
+        $font = $pdf->getDomPDF()->getFontMetrics()->get_font("Helvetica", "normal");
+        $canvas->page_text(710, 580, "Página {PAGE_NUM} de {PAGE_COUNT}", $font, 8, [0.4, 0.45, 0.5]);
+
+        $safeProc = $procesoFiltro && $procesoFiltro !== 'TODOS' ? '_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $procesoFiltro) : '';
+        $fileName = "Listado_Maestro_SGC_SENA" . $safeProc . "_" . date('Ymd') . ".pdf";
+
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $fileName . '"',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+            'Pragma' => 'no-cache',
+        ]);
     }
 }

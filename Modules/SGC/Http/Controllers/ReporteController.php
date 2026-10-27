@@ -189,4 +189,17 @@ final class ReporteController extends Controller
             TipoReporte::AUDITORIA_DOCUMENTAL  => \Modules\SGC\Models\Documento::where('estado', 'vigente')->count(),
         };
     }
+
+    /**
+     * Compatibilidad para rutas legadas.
+     */
+    public function generar(Request $request): \Illuminate\Http\RedirectResponse
+    {
+        return redirect()->route('sgc.reportes.index');
+    }
+
+    public function exportExcel(Request $request): \Illuminate\Http\RedirectResponse
+    {
+        return redirect()->route('sgc.reportes.index');
+    }
 }
