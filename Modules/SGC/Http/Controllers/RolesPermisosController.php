@@ -155,7 +155,7 @@ class RolesPermisosController extends Controller
             return response()->json([
                 'success' => true,
                 'assigned' => true,
-                'message' => "Permiso '{$permiso->accion}' asignado a '{$rol->nombre}'.",
+                'message' => "Permiso '{$permiso->accion}' asignado al rol {$rol->nombre}.",
                 'rol' => $rol->nombre,
                 'permiso' => $permiso->accion,
             ]);
@@ -194,7 +194,7 @@ class RolesPermisosController extends Controller
             return response()->json([/**Para guardar sin recargar la pagina */
                 'success' => true,
                 'assigned' => false,
-                'message' => "Permiso '{$permiso->accion}' revocado de '{$rol->nombre}'.",
+                'message' => "Permiso '{$permiso->accion}' retirado del rol {$rol->nombre}.",
                 'rol' => $rol->nombre,
                 'permiso' => $permiso->accion,
             ]);
@@ -211,6 +211,7 @@ class RolesPermisosController extends Controller
     {
         $usuarios = User::with('rol')
             ->whereHas('rol.permisos', fn ($q) => $q->where('modulo', self::MODULO))
+            ->orderBy('rol_id')
             ->orderBy('nombre_completo')
             ->paginate(15);
 

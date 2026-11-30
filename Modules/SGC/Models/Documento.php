@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\SGC\Models;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Modules\SGC\Enums\EstadoDocumento;
@@ -106,6 +107,22 @@ class Documento extends Model
             ->first();
     }
 
+    /**
+     * Deja en memoria solo las versiones vigentes y obsoletas, sin modificar la base de datos.
+     * La versión actual pasa a ser la vigente, para no mostrar ni descargar un borrador.
+     */
+    public function ocultarVersionesNoPublicadas(): static
+    {
+        $this->loadMissing(['versiones', 'versionVigente']);
+
+        $publicadas = $this->versiones
+            ->whereIn('estado', [EstadoDocumento::VIGENTE, EstadoDocumento::OBSOLETO])
+            ->values();
+
+        return $this->setRelation('versiones', $publicadas)
+            ->setRelation('versionActual', $this->versionVigente);
+    }
+
     public function scopeVigente($query)
     {
         return $query->where('estado', EstadoDocumento::VIGENTE->value);
@@ -114,6 +131,33 @@ class Documento extends Model
     public function scopeObsoleto($query)
     {
         return $query->where('estado', EstadoDocumento::OBSOLETO->value);
+    }
+
+    /**
+     * Aplica los filtros de los listados; los valores vacíos o "all" se ignoran.
+     *
+     * @param  array<string, mixed>  $filtros
+     */
+    public function scopeFiltrar(Builder $query, array $filtros): Builder
+    {
+        $search = $filtros['search'] ?? null;
+
+        if (! empty($search)) {
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('codigo', 'LIKE', "%{$search}%")
+                    ->orWhere('nombre', 'LIKE', "%{$search}%")
+                    ->orWhere('descripcion', 'LIKE', "%{$search}%");
+            });
+        }
+
+        foreach (['proceso_id', 'area_id', 'tipo_doc_id', 'estado'] as $campo) {
+            $valor = $filtros[$campo] ?? null;
+            if (! empty($valor) && $valor !== 'all') {
+                $query->where($campo, $valor);
+            }
+        }
+
+        return $query;
     }
 
     public function historialEstados()
@@ -168,6 +212,18 @@ class Documento extends Model
             get: fn (): string => $this->estado instanceof EstadoDocumento
                 ? $this->estado->etiqueta()
                 : EstadoDocumento::etiquetaDefault()
+        );
+    }
+
+    /**
+     * Versión que se muestra al público: solo la vigente, nunca un borrador.
+     */
+    protected function versionPublica(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): string => $this->versionVigente
+                ? 'V.'.ltrim(trim((string) $this->versionVigente->numero_version), 'vV.')
+                : 'Sin versión'
         );
     }
 

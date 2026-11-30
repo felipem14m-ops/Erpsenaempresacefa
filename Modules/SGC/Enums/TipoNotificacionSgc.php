@@ -30,13 +30,13 @@ enum TipoNotificacionSgc: string
     public function color(): string
     {
         return match ($this) {
-            self::SOLICITUD_RADICADA => '#2563eb', // Azul
+            self::SOLICITUD_RADICADA => '#1A2B4C', // Azul
             self::SOLICITUD_EN_REVISION => '#d97706', // Ámbar
-            self::SOLICITUD_APROBADA => '#15803d', // Verde
+            self::SOLICITUD_APROBADA => '#2E6F40', // Verde
             self::SOLICITUD_RECHAZADA => '#b91c1c', // Rojo
             self::FALLO_PUBLICACION => '#dc2626', // Rojo alerta
             self::ALERTA_REVISION => '#ea580c', // Naranja
-            self::DOCUMENTO_PUBLICADO => '#007832', // Verde SENA
+            self::DOCUMENTO_PUBLICADO => '#2E6F40', // Verde SENA
         };
     }
 }

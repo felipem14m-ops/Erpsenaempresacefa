@@ -104,11 +104,11 @@
                 <div class="rounded-3 p-3 mb-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
                     <small class="text-muted fw-medium d-block mb-1" style="font-size: 11.5px;">Documento Relacionado</small>
                     @if($solicitud->documento)
-                        <span class="fw-bold d-block" style="color: #007832; font-size: 14px;">
+                        <span class="fw-bold d-block" style="color: #2E6F40; font-size: 14px;">
                             {{ $solicitud->documento->codigo }} — {{ $solicitud->documento->nombre }}
                         </span>
                     @else
-                        <span class="fw-bold d-block" style="color: #007832; font-size: 14px;">
+                        <span class="fw-bold d-block" style="color: #2E6F40; font-size: 14px;">
                             {{ $solicitud->nombre_propuesto ?: ($solicitud->tipoDoc->nombre ?? 'Documento nuevo a crear') }}
                         </span>
                     @endif
@@ -122,9 +122,9 @@
 
                 <!-- Respuesta del Responsable de Calidad Box -->
                 @if($solicitud->esAprobada() || $solicitud->observaciones_resp)
-                    <div class="rounded-3 p-3" style="background-color: #f0faf0; border: 1px solid #c8e6c9;">
+                    <div class="rounded-3 p-3" style="background-color: #EAF2EC; border: 1px solid #B7D3BF;">
                         <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
-                            <strong style="color: #007832; font-size: 13.5px;">Respuesta del Responsable de Calidad</strong>
+                            <strong style="color: #2E6F40; font-size: 13.5px;">Respuesta del Responsable de Calidad</strong>
                             <small class="text-muted" style="font-size: 11.5px;">
                                 Resuelto el: {{ $solicitud->fecha_resolucion ? $solicitud->fecha_resolucion->translatedFormat('d-M-Y') : ($solicitud->actualizado_en ? $solicitud->actualizado_en->translatedFormat('d-M-Y') : now()->translatedFormat('d-M-Y')) }}
                             </small>
@@ -174,12 +174,12 @@
                 @if($solicitud->adjunto_ruta)
                     @php
                         $ext = strtoupper(pathinfo($solicitud->adjunto_ruta, PATHINFO_EXTENSION));
-                        $filename = basename($solicitud->adjunto_ruta);
+                        $filename = $solicitud->adjunto_nombre ?? basename($solicitud->adjunto_ruta);
                     @endphp
                     <div class="border rounded-3 p-3 d-flex align-items-center justify-content-between bg-white" style="border-color: #e2e8f0;">
                         <div class="d-flex align-items-center gap-3 overflow-hidden me-2" style="min-width: 0;">
                             <!-- Doc Icon -->
-                            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; background-color: #eaf8ea; color: #39A900; border: 1px solid rgba(57, 169, 0, 0.2);">
+                            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; background-color: #EAF2EC; color: #2E6F40; border: 1px solid rgba(46, 111, 64, 0.2);">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-file-earmark-text" viewBox="0 0 16 16">
                                     <path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/>
                                     <path d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/>

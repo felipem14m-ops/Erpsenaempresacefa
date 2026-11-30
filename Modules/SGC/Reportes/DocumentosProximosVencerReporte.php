@@ -17,10 +17,9 @@ use Modules\SGC\Exceptions\FalloGeneracionReporte;
  * Reporte 2 de HU-12: documentos vigentes cuya fecha de próxima revisión
  * cae dentro del umbral (configurable, default 30 días).
  *
- * Criterio adoptado (documentado en SGC_REPORTES_CAMBIOS.md):
- * - Se incluyen los ya vencidos (días restantes negativos) marcados como "Vencido".
+ * Criterio adoptado:
+ * - Solo se incluyen revisiones desde hoy hasta el umbral (CP-REP-02).
  * - Orden: menos días restantes primero (más urgentes primero).
- * - Los que ya vencieron aparecen antes que los próximos a vencer.
  * - El cálculo de días restantes se realiza en esta capa (no en la vista).
  */
 final class DocumentosProximosVencerReporte implements GeneradorReporte
@@ -45,7 +44,8 @@ final class DocumentosProximosVencerReporte implements GeneradorReporte
                 ->leftJoin('versiones_doc as vd', 'vd.id', '=', 'lv.max_id')
                 ->where('d.estado', EstadoDocumento::VIGENTE->value)
                 ->whereNotNull('d.fecha_proxima_revision')
-                ->where('d.fecha_proxima_revision', '<=', $limite)  // hasta hoy + umbral
+                ->whereDate('d.fecha_proxima_revision', '>=', $hoy->toDateString())
+                ->whereDate('d.fecha_proxima_revision', '<=', $limite->toDateString())
                 ->orderBy('d.fecha_proxima_revision', 'asc')        // más urgente primero
                 ->select([
                     'd.id',
@@ -82,11 +82,11 @@ final class DocumentosProximosVencerReporte implements GeneradorReporte
             $vencidos = collect($registros)->filter(fn ($r) => Carbon::parse($r->fecha_proxima_revision, 'America/Bogota')->startOfDay()->lt($hoy))->count();
 
             $indicadores = [
-                'total'          => count($filas),
-                'vencidos'       => $vencidos,
-                'proximos'       => count($filas) - $vencidos,
-                'umbral_dias'    => $umbralDias,
-                'generado_en'    => now()->timezone('America/Bogota')->format('d/m/Y H:i'),
+                'total' => count($filas),
+                'vencidos' => $vencidos,
+                'proximos' => count($filas) - $vencidos,
+                'umbral_dias' => $umbralDias,
+                'generado_en' => now()->timezone('America/Bogota')->format('d/m/Y H:i'),
             ];
 
             return new ResultadoReporte(
@@ -98,7 +98,7 @@ final class DocumentosProximosVencerReporte implements GeneradorReporte
                 filtros: $filtros,
             );
         } catch (\Throwable $e) {
-            throw FalloGeneracionReporte::porCausa('DocumentosProximosVencer: ' . $e->getMessage(), $e);
+            throw FalloGeneracionReporte::porCausa('DocumentosProximosVencer: '.$e->getMessage(), $e);
         }
     }
 }

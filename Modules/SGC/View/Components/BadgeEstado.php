@@ -12,17 +12,17 @@ use Modules\SGC\Enums\EstadoDocumento;
 class BadgeEstado extends Component
 {
     public string $etiqueta;
+
     public string $badgeClass;
+
     public string $icono;
+
     public ?string $version;
+
     public bool $pill;
 
     /**
      * Create a new component instance.
-     *
-     * @param EstadoDocumento|string|null $estado
-     * @param string|null $version
-     * @param bool $pill
      */
     public function __construct(
         EstadoDocumento|string|null $estado = null,

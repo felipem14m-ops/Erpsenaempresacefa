@@ -13,8 +13,7 @@
         </div>
 
         <div>
-            <button type="button" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" style="background-color: #39A900; border: none; font-size: 14px;" data-bs-toggle="modal" data-bs-target="#modalNuevaSolicitud">
-                <i class="fas fa-file-circle-plus fs-6"></i>
+            <button type="button" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" style="background-color: #2E6F40; border: none; font-size: 14px;" data-bs-toggle="modal" data-bs-target="#modalNuevaSolicitud">
                 <span>+ Radicar Nueva Solicitud</span>
             </button>
         </div>
@@ -61,7 +60,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border rounded-4 p-3 bg-white shadow-sm h-100">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #eaf8ea; color: #39A900;">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #EAF2EC; color: #2E6F40;">
                         <i class="fas fa-circle-check fs-5"></i>
                     </div>
                     <div>
@@ -104,7 +103,7 @@
                     </div>
                 </div>
                 <div class="col-12 col-md-2 col-lg-2">
-                    <button type="submit" class="btn text-white w-100 fw-semibold rounded-3" style="background-color: #39A900; border: none;">
+                    <button type="submit" class="btn text-white w-100 fw-semibold rounded-3" style="background-color: #2E6F40; border: none;">
                         <i class="fas fa-filter me-1"></i> Filtrar
                     </button>
                 </div>
@@ -222,7 +221,7 @@
                             <td class="py-3">
                                 @if($sol->documento)
                                     <div class="fw-bold text-dark text-truncate" style="max-width: 260px;" title="{{ $sol->documento->nombre }}">
-                                        <span class="badge px-2 py-0.5 fw-bold font-monospace me-1" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11px;">{{ $sol->documento->codigo }}</span>
+                                        <span class="sgc-code-badge me-1">{{ $sol->documento->codigo }}</span>
                                         {{ $sol->documento->nombre }}
                                     </div>
                                     <small class="text-muted d-block" style="font-size: 11px;">
@@ -341,7 +340,7 @@
 
                                                     <div class="p-3 rounded-3 mb-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
                                                         <small class="text-muted fw-medium d-block mb-1" style="font-size: 11.5px;">Documento Relacionado</small>
-                                                        <strong class="d-block" style="color: #007832; font-size: 13.5px;">
+                                                        <strong class="d-block" style="color: #2E6F40; font-size: 13.5px;">
                                                             {{ $sol->documento ? ($sol->documento->codigo . ' — ' . $sol->documento->nombre) : ($sol->nombre_propuesto ?: 'Documento nuevo') }}
                                                         </strong>
                                                     </div>
@@ -352,9 +351,9 @@
                                                     </div>
 
                                                     @if($sol->esAprobada() || $sol->observaciones_resp)
-                                                        <div class="p-3 rounded-3" style="background-color: #f0faf0; border: 1px solid #c8e6c9;">
+                                                        <div class="p-3 rounded-3" style="background-color: #EAF2EC; border: 1px solid #B7D3BF;">
                                                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                                                <strong style="color: #007832; font-size: 13px;">Respuesta del Responsable de Calidad</strong>
+                                                                <strong style="color: #2E6F40; font-size: 13px;">Respuesta del Responsable de Calidad</strong>
                                                                 <small class="text-muted" style="font-size: 11px;">Resuelto el: {{ $sol->fecha_resolucion ? $sol->fecha_resolucion->translatedFormat('d-M-Y') : now()->translatedFormat('d-M-Y') }}</small>
                                                             </div>
                                                             <p class="text-dark mb-0 small" style="line-height: 1.5;">{{ $sol->observaciones_resp ?: 'Se revisó la propuesta del borrador y se valida la coherencia frente al marco regulatorio. Procedimiento de cambio aplicado satisfactoriamente.' }}</p>
@@ -372,7 +371,7 @@
                                                     @if($sol->adjunto_ruta)
                                                         <div class="border rounded-3 p-3 d-flex align-items-center justify-content-between bg-white">
                                                             <div class="d-flex align-items-center gap-2 text-truncate me-2">
-                                                                <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #eaf8ea; color: #39A900;">
+                                                                <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #EAF2EC; color: #2E6F40;">
                                                                     <i class="fas fa-file-word"></i>
                                                                 </div>
                                                                 <div class="text-truncate">
@@ -414,7 +413,7 @@
                                     </div>
                                     <h6 class="fw-bold text-dark mb-1">No se encontraron solicitudes</h6>
                                     <p class="text-muted small mb-3">No hay registros que coincidan con los criterios de búsqueda o aún no ha radicado solicitudes.</p>
-                                    <button type="button" class="btn text-white rounded-3 px-3 py-2 fw-semibold" style="background-color: #39A900; border: none;" data-bs-toggle="modal" data-bs-target="#modalNuevaSolicitud">
+                                    <button type="button" class="btn text-white rounded-3 px-3 py-2 fw-semibold" style="background-color: #2E6F40; border: none;" data-bs-toggle="modal" data-bs-target="#modalNuevaSolicitud">
                                         <i class="fas fa-plus-circle me-1"></i> Radicar Primera Solicitud
                                     </button>
                                 </div>
@@ -478,19 +477,19 @@
                                             </label>
                                             <div class="d-flex flex-wrap align-items-center gap-3 gap-sm-4">
                                                 <div class="form-check d-flex align-items-center gap-2 m-0">
-                                                    <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_creacion" value="creacion" checked onchange="toggleModalTipo('creacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
+                                                    <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_creacion" value="creacion" checked onchange="toggleModalTipo('creacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #2E6F40;">
                                                     <label class="form-check-label fw-semibold text-dark" for="modal_tipo_creacion" style="cursor: pointer; font-size: 13.5px;">
                                                         Creación
                                                     </label>
                                                 </div>
                                                 <div class="form-check d-flex align-items-center gap-2 m-0">
-                                                    <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_modificacion" value="modificacion" onchange="toggleModalTipo('modificacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
+                                                    <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_modificacion" value="modificacion" onchange="toggleModalTipo('modificacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #2E6F40;">
                                                     <label class="form-check-label fw-semibold text-dark" for="modal_tipo_modificacion" style="cursor: pointer; font-size: 13.5px;">
                                                         Modificación
                                                     </label>
                                                 </div>
                                                 <div class="form-check d-flex align-items-center gap-2 m-0">
-                                                    <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_eliminacion" value="eliminacion" onchange="toggleModalTipo('eliminacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
+                                                    <input class="form-check-input" type="radio" name="tipo" id="modal_tipo_eliminacion" value="eliminacion" onchange="toggleModalTipo('eliminacion')" style="cursor: pointer; width: 18px; height: 18px; accent-color: #2E6F40;">
                                                     <label class="form-check-label fw-semibold text-dark" for="modal_tipo_eliminacion" style="cursor: pointer; font-size: 13.5px;">
                                                         Eliminación
                                                     </label>
@@ -615,7 +614,7 @@
                                     <button type="button" class="btn btn-outline-secondary rounded-3 px-4 py-2 fw-semibold" style="font-size: 13.5px; border-color: #e2e8f0; color: #475569;" data-bs-dismiss="modal">
                                         Cancelar
                                     </button>
-                                    <button type="submit" class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-sm d-inline-flex align-items-center gap-2" style="background-color: #39A900; border: none; font-size: 13.5px;">
+                                    <button type="submit" class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-sm d-inline-flex align-items-center gap-2" style="background-color: #2E6F40; border: none; font-size: 13.5px;">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-earmark-check-fill" viewBox="0 0 16 16">
                                             <path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1m1.354 4.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708.708"/>
                                         </svg>
@@ -653,7 +652,7 @@
 
                                         <!-- Estado Archivo Seleccionado -->
                                         <div id="borradorSelectedContent" class="d-none flex-column align-items-center justify-content-center w-100 py-1">
-                                            <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 40px; height: 40px; background-color: #eaf8ea; color: #39A900;">
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 40px; height: 40px; background-color: #EAF2EC; color: #2E6F40;">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-file-earmark-check-fill" viewBox="0 0 16 16">
                                                     <path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1m1.354 4.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708.708"/>
                                                 </svg>
@@ -816,8 +815,8 @@
                 dropzone.addEventListener(eventName, function (e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    dropzone.style.borderColor = '#39A900';
-                    dropzone.style.backgroundColor = '#f0fdf4';
+                    dropzone.style.borderColor = '#2E6F40';
+                    dropzone.style.backgroundColor = '#EAF2EC';
                 }, false);
             });
 
@@ -873,9 +872,28 @@
 
         // Auto open modal if query parameter abrir_modal is present
         @if(request('abrir_modal'))
-            var myModal = new bootstrap.Modal(document.getElementById('modalNuevaSolicitud'));
-            myModal.show();
+            var modalElem = document.getElementById('modalNuevaSolicitud');
+            if (modalElem) {
+                var myModal = new bootstrap.Modal(modalElem);
+                myModal.show();
+            }
+            if (window.history && window.history.replaceState) {
+                var cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('abrir_modal');
+                window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search ? cleanUrl.search : ''));
+            }
         @endif
+
+        // Limpiar el parámetro abrir_modal si el usuario cierra el modal
+        document.getElementById('modalNuevaSolicitud')?.addEventListener('hidden.bs.modal', function () {
+            if (window.history && window.history.replaceState) {
+                var cleanUrl = new URL(window.location.href);
+                if (cleanUrl.searchParams.has('abrir_modal')) {
+                    cleanUrl.searchParams.delete('abrir_modal');
+                    window.history.replaceState({}, document.title, cleanUrl.pathname + (cleanUrl.search ? cleanUrl.search : ''));
+                }
+            }
+        });
     });
 </script>
 @endpush

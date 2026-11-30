@@ -29,10 +29,9 @@
             <!-- Botón Crear Nuevo Permiso SGC -->
             <button type="button" 
                     class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" 
-                    style="background-color: #39A900; border: none; font-size: 13px;" 
+                    style="background-color: #2E6F40; border: none; font-size: 13px;" 
                     data-bs-toggle="modal" 
                     data-bs-target="#modalCreatePermiso">
-                <i class="fas fa-plus-circle"></i>
                 <span>+ Nuevo Permiso</span>
             </button>
         </div>
@@ -47,7 +46,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border rounded-4 p-3.5 bg-white shadow-xs h-100" style="padding: 18px 20px;">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #f0faf0; color: #39A900; border: 1px solid rgba(57, 169, 0, 0.15);">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #EAF2EC; color: #2E6F40; border: 1px solid rgba(46, 111, 64, 0.15);">
                         <i class="fas fa-key fs-5"></i>
                     </div>
                     <div>
@@ -63,7 +62,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border rounded-4 p-3.5 bg-white shadow-xs h-100" style="padding: 18px 20px;">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #f0f9ff; color: #0284c7; border: 1px solid rgba(2, 132, 199, 0.15);">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #EDF1F7; color: #1A2B4C; border: 1px solid rgba(2, 132, 199, 0.15);">
                         <i class="fas fa-users-gear fs-5"></i>
                     </div>
                     <div>
@@ -79,7 +78,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border rounded-4 p-3.5 bg-white shadow-xs h-100" style="padding: 18px 20px;">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #eaf8ea; color: #2b8000; border: 1px solid rgba(43, 128, 0, 0.15);">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #EAF2EC; color: #2E6F40; border: 1px solid rgba(43, 128, 0, 0.15);">
                         <i class="fas fa-toggle-on fs-5"></i>
                     </div>
                     <div>
@@ -199,7 +198,7 @@
 
                             <!-- Botón Eliminar Permiso -->
                             <td class="py-3 text-center">
-                                <form action="{{ route('sgc.roles-permisos.permisos.destroy', $permiso->id) }}" method="POST" class="d-inline" onsubmit="return confirm('¿Está seguro de eliminar el permiso [{{ $permiso->accion }}] del SGC?');">
+                                <form action="{{ route('sgc.roles-permisos.permisos.destroy', $permiso->id) }}" method="POST" class="d-inline" data-permiso="{{ $permiso->accion }}" onsubmit="return confirm(`¿Está seguro de eliminar el permiso [${this.dataset.permiso}] del SGC?`);">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-outline-danger border-0 p-1 rounded-2" title="Eliminar permiso">
@@ -248,7 +247,7 @@
                 </div>
                 <div class="modal-footer bg-light border-top px-4 py-3 d-flex justify-content-between">
                     <button type="button" class="btn btn-outline-secondary px-3 rounded-3" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-success px-4 rounded-3 text-white fw-semibold" style="background-color: #39A900; border: none;">Guardar Permiso</button>
+                    <button type="submit" class="btn btn-success px-4 rounded-3 text-white fw-semibold" style="background-color: #2E6F40; border: none;">Guardar Permiso</button>
                 </div>
             </form>
         </div>
@@ -268,19 +267,6 @@
 </div>
 @endsection
 
-@push('styles')
-<style>
-    .form-check-input:checked {
-        background-color: #39A900 !important;
-        border-color: #39A900 !important;
-    }
-    .form-check-input:focus {
-        border-color: #39A900 !important;
-        box-shadow: 0 0 0 0.2rem rgba(57, 169, 0, 0.2) !important;
-    }
-</style>
-@endpush
-
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -291,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function showNotification(message, isSuccess = true) {
         toastEl.className = 'toast align-items-center border-0 shadow-lg text-white ' + (isSuccess ? 'bg-success' : 'bg-danger');
-        toastMessage.innerHTML = `<i class="fas ${isSuccess ? 'fa-check-circle' : 'fa-exclamation-triangle'} fs-5"></i> <span>${message}</span>`;
+        toastMessage.innerHTML = `<i class="fas ${isSuccess ? 'fa-check-circle' : 'fa-exclamation-triangle'} fs-5"></i> <span>${sgcEscapar(message)}</span>`;
         bsToast.show();
     }
 

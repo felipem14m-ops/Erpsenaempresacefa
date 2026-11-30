@@ -82,12 +82,12 @@
                             <!-- 1. Número -->
                             <td class="ps-4 py-3">
                                 @if($sol->estaActiva() && auth()->user()->can('resolver', $sol))
-                                    <a href="{{ route('sgc.solicitudes.evaluar', $sol->id) }}" class="fw-bold text-decoration-none font-monospace" style="color: #39A900; font-size: 13.5px;" title="Revisar Solicitud">
-                                        {{ $sol->numero }}
+                                    <a href="{{ route('sgc.solicitudes.evaluar', $sol->id) }}" class="text-decoration-none" title="Revisar Solicitud">
+                                        <span class="sgc-code-badge">{{ $sol->numero }}</span>
                                     </a>
                                 @else
-                                    <a href="{{ route('sgc.solicitudes.show', $sol->id) }}" class="fw-bold text-decoration-none font-monospace" style="color: #39A900; font-size: 13.5px;" title="Ver Detalle de la Solicitud">
-                                        {{ $sol->numero }}
+                                    <a href="{{ route('sgc.solicitudes.show', $sol->id) }}" class="text-decoration-none" title="Ver Detalle de la Solicitud">
+                                        <span class="sgc-code-badge">{{ $sol->numero }}</span>
                                     </a>
                                 @endif
                             </td>

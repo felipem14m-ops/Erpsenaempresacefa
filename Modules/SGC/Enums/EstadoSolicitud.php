@@ -56,7 +56,7 @@ enum EstadoSolicitud: string
         return match ($this) {
             self::RADICADA => 'background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;',
             self::EN_REVISION => 'background-color: #fef9e7; color: #a16207; border: 1px solid rgba(234, 179, 8, 0.35);',
-            self::APROBADA => 'background-color: #eaf8ea; color: #007832; border: 1px solid rgba(57, 169, 0, 0.25);',
+            self::APROBADA => 'background-color: #EAF2EC; color: #2E6F40; border: 1px solid rgba(46, 111, 64, 0.25);',
             self::RECHAZADA => 'background-color: #fff1f2; color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.35);',
         };
     }
@@ -64,9 +64,9 @@ enum EstadoSolicitud: string
     public function badgeColor(): string
     {
         return match ($this) {
-            self::RADICADA => '#0284c7',
+            self::RADICADA => '#1A2B4C',
             self::EN_REVISION => '#d97706',
-            self::APROBADA => '#16a34a',
+            self::APROBADA => '#2E6F40',
             self::RECHAZADA => '#dc2626',
         };
     }

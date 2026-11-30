@@ -64,7 +64,7 @@
             <!-- Fila Superior: Código, Título y Badge de Vigencia -->
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom" style="border-color: #f1f5f9 !important;">
                 <div class="d-flex align-items-center gap-2.5 flex-wrap">
-                    <span class="badge px-2.5 py-1.5 fw-bold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 13px; letter-spacing: 0.2px;">
+                    <span class="sgc-code-badge" style="font-size: 13px; padding: 5px 10px;">
                         {{ $documento->codigo }}
                     </span>
                     <h3 class="fw-bold text-dark mb-0" style="font-size: 20px; font-family: 'Outfit', sans-serif;">
@@ -163,10 +163,10 @@
                     @php
                         // Estilos de los puntos según el tipo de cambio
                         $dotColorClass = match($event['dot_color']) {
-                            'green' => 'background-color: #22c55e; border: 3px solid #ffffff; box-shadow: 0 0 0 1.5px #86efac;',
+                            'green' => 'background-color: #2E6F40; border: 3px solid #ffffff; box-shadow: 0 0 0 1.5px #B7D3BF;',
                             'orange' => 'background-color: #f97316; border: 3px solid #ffffff; box-shadow: 0 0 0 1.5px #fdba74;',
-                            'blue' => 'background-color: #0284c7; border: 3px solid #ffffff; box-shadow: 0 0 0 1.5px #7dd3fc;',
-                            default => 'background-color: #22c55e; border: 3px solid #ffffff; box-shadow: 0 0 0 1.5px #86efac;'
+                            'blue' => 'background-color: #1A2B4C; border: 3px solid #ffffff; box-shadow: 0 0 0 1.5px #BCC8DC;',
+                            default => 'background-color: #2E6F40; border: 3px solid #ffffff; box-shadow: 0 0 0 1.5px #B7D3BF;'
                         };
                     @endphp
 
@@ -183,6 +183,9 @@
                                 <span class="badge px-2 py-0.5 fw-semibold" style="background-color: {{ $event['badge_bg'] }}; color: {{ $event['badge_text'] }}; font-size: 11.5px; border-radius: 6px;">
                                     {{ $event['tipo_badge'] }}
                                 </span>
+                                @isset($event['estado'])
+                                    <span class="badge bg-light text-dark border" data-estado-version="{{ $event['estado'] }}">{{ $event['estado'] }}</span>
+                                @endisset
                             </div>
 
                             <span class="text-muted" style="font-size: 12.5px;">
@@ -228,44 +231,11 @@
             </div>
             <h5 class="fw-bold text-dark mb-1">No hay documentos registrados</h5>
             <p class="text-muted small mb-3">Registre un documento en el Listado Maestro para consultar su historial de versiones.</p>
-            <a href="{{ route('sgc.documentos.index') }}" class="btn text-white px-3 py-2 rounded-3 fw-semibold mx-auto" style="background-color: #39A900; width: fit-content;">
+            <a href="{{ route('sgc.documentos.index') }}" class="btn text-white px-3 py-2 rounded-3 fw-semibold mx-auto" style="background-color: #2E6F40; width: fit-content;">
                 Ir a Listado Maestro
             </a>
         </div>
     @endif
 
 </div>
-
-<!-- Estilos para la línea vertical continua del Timeline -->
-<style>
-    .timeline-container {
-        position: relative;
-    }
-    
-    /* Línea vertical que conecta los puntos */
-    .timeline-container::before {
-        content: '';
-        position: absolute;
-        top: 10px;
-        bottom: 24px;
-        left: 13px;
-        width: 2px;
-        background-color: #e2e8f0;
-        z-index: 1;
-    }
-
-    .timeline-item {
-        position: relative;
-        transition: all 0.2s ease-in-out;
-    }
-
-    .timeline-item:hover {
-        background-color: rgba(248, 250, 252, 0.6);
-        border-radius: 8px;
-    }
-
-    .shadow-xs {
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    }
-</style>
 @endsection

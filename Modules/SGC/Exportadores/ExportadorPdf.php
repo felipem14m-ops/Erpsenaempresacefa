@@ -12,6 +12,7 @@ use Modules\SGC\Enums\FormatoExportacion;
 use Modules\SGC\Enums\TipoReporte;
 use Modules\SGC\Exceptions\FalloGeneracionReporte;
 use Modules\SGC\Services\FirmaDelSistema;
+use Modules\SGC\Services\ProtectorPdfService;
 
 /**
  * ExportadorPdf
@@ -23,6 +24,7 @@ final class ExportadorPdf implements Exportador
 {
     public function __construct(
         private readonly FirmaDelSistema $firma,
+        private readonly ProtectorPdfService $protector,
     ) {}
 
     public function exportar(ResultadoReporte $resultado): ArchivoExportado
@@ -30,23 +32,23 @@ final class ExportadorPdf implements Exportador
         try {
             $esAuditoria = $resultado->filtros->tipo === TipoReporte::AUDITORIA_DOCUMENTAL;
 
-            $hash   = $resultado->calcularHash();
+            $hash = $resultado->calcularHash();
             $codigo = $this->firma->calcularCodigoVerificacion($hash);
             $usuario = auth()->user()?->nombre_completo ?? 'Sistema SGC';
             $fechaHora = now()->timezone('America/Bogota')->format('d/m/Y H:i');
 
             $viewData = [
-                'resultado'      => $resultado,
-                'esAuditoria'    => $esAuditoria,
-                'hash'           => $hash,
-                'codigoVerif'    => $codigo,
-                'usuarioGen'     => $usuario,
-                'fechaHoraGen'   => $fechaHora,
-                'institucion'    => config('sgc.reportes.institucion', 'SENA – CEFA La Angostura'),
-                'centro'         => config('sgc.reportes.centro', 'Centro de Formación Agroindustrial La Angostura'),
-                'piePagina'      => config('sgc.reportes.pie_pagina', 'Regional Huila – Sistema de Gestión de Calidad'),
-                'logoRuta'       => public_path('modules/sgc/img/Logo.png'),
-                'firmaPie'       => $this->firma->textoPieFirma($hash, $codigo, $usuario, $fechaHora),
+                'resultado' => $resultado,
+                'esAuditoria' => $esAuditoria,
+                'hash' => $hash,
+                'codigoVerif' => $codigo,
+                'usuarioGen' => $usuario,
+                'fechaHoraGen' => $fechaHora,
+                'institucion' => config('sgc.reportes.institucion', 'SENA – CEFA La Angostura'),
+                'centro' => config('sgc.reportes.centro', 'Centro de Formación Agroindustrial La Angostura'),
+                'piePagina' => config('sgc.reportes.pie_pagina', 'Regional Huila – Sistema de Gestión de Calidad'),
+                'logoRuta' => public_path('modules/sgc/img/Logo.png'),
+                'firmaPie' => $this->firma->textoPieFirma($hash, $codigo, $usuario, $fechaHora),
             ];
 
             $viewName = $esAuditoria
@@ -62,8 +64,8 @@ final class ExportadorPdf implements Exportador
 
             // Protección del PDF de auditoría
             if ($esAuditoria) {
-                $ownerPassword = config('sgc.reportes.pdf_owner_password', $this->defaultOwnerPassword());
-                $this->aplicarProteccion($pdf, (string) $ownerPassword);
+                $pdf->render();
+                $this->protector->proteger($pdf, config('sgc.reportes.pdf_owner_password'));
             }
 
             $contenido = $pdf->output();
@@ -72,8 +74,8 @@ final class ExportadorPdf implements Exportador
                 throw FalloGeneracionReporte::porCausa('DomPDF generó un archivo vacío.');
             }
 
-            $tipo     = $resultado->filtros->tipo->value;
-            $fecha    = now()->timezone('America/Bogota')->format('Ymd-Hi');
+            $tipo = $resultado->filtros->tipo->value;
+            $fecha = now()->timezone('America/Bogota')->format('Ymd-Hi');
             $filename = "sgc-reporte-{$tipo}-{$fecha}.pdf";
 
             return new ArchivoExportado(
@@ -85,36 +87,7 @@ final class ExportadorPdf implements Exportador
         } catch (FalloGeneracionReporte $e) {
             throw $e;
         } catch (\Throwable $e) {
-            throw FalloGeneracionReporte::porCausa('ExportadorPdf: ' . $e->getMessage(), $e);
+            throw FalloGeneracionReporte::porCausa('ExportadorPdf: '.$e->getMessage(), $e);
         }
-    }
-
-    /**
-     * Aplica protección al PDF: permiso de impresión, sin modificar ni copiar.
-     * Usa la API de DOMPDF 3.x con Canvas/CPDF cuando está disponible.
-     */
-    private function aplicarProteccion(\Barryvdh\DomPDF\PDF $pdf, string $ownerPassword): void
-    {
-        try {
-            $cpdf = $pdf->getDomPDF()->getCanvas();
-
-            if (method_exists($cpdf, 'set_encryption')) {
-                $cpdf->set_encryption('', $ownerPassword, ['print']);
-            } elseif (method_exists($cpdf, 'setEncryption')) {
-                $cpdf->setEncryption('', $ownerPassword, ['print']);
-            }
-            // Si el método no existe en esta versión de DomPDF, omitimos
-            // la protección y lo documentamos en el .md.
-        } catch (\Throwable) {
-            // La falta de protección no es un error bloqueante; se documenta.
-        }
-    }
-
-    /** Contraseña de propietario derivada de la APP_KEY (nunca hardcodeada). */
-    private function defaultOwnerPassword(): string
-    {
-        $key = config('app.key', 'fallback');
-
-        return hash('sha256', "sgc_pdf_owner_{$key}");
     }
 }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\SGC\Models;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * ReporteGenerado — Modelo inmutable
@@ -38,13 +40,14 @@ final class ReporteGenerado extends Model
     protected function casts(): array
     {
         return [
-            'filtros'    => 'array',
+            'filtros' => 'array',
             'created_at' => 'datetime',
         ];
     }
 
     /**
      * Bloquea el update: el registro es inmutable.
+     *
      * @throws \LogicException
      */
     public function save(array $options = []): bool
@@ -60,6 +63,7 @@ final class ReporteGenerado extends Model
 
     /**
      * Bloquea el delete: el registro es inmutable.
+     *
      * @throws \LogicException
      */
     public function delete(): ?bool
@@ -70,7 +74,7 @@ final class ReporteGenerado extends Model
     /**
      * Método de fábrica estático para crear el registro (única operación permitida).
      *
-     * @param  array<string, mixed> $filtros
+     * @param  array<string, mixed>  $filtros
      */
     public static function crear(
         string $tipo,
@@ -82,13 +86,13 @@ final class ReporteGenerado extends Model
         string $resultado = 'exitoso',
     ): self {
         $modelo = new self([
-            'tipo'                => $tipo,
-            'formato'             => $formato,
-            'filtros'             => $filtros,
-            'hash_sha256'         => $hash,
+            'tipo' => $tipo,
+            'formato' => $formato,
+            'filtros' => $filtros,
+            'hash_sha256' => $hash,
             'codigo_verificacion' => $codigo,
-            'generado_por'        => $generadoPor,
-            'resultado'           => $resultado,
+            'generado_por' => $generadoPor,
+            'resultado' => $resultado,
         ]);
 
         $modelo->save();
@@ -97,8 +101,8 @@ final class ReporteGenerado extends Model
     }
 
     /** Relación con el usuario generador. */
-    public function generador(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function generador(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\User::class, 'generado_por');
+        return $this->belongsTo(User::class, 'generado_por');
     }
 }

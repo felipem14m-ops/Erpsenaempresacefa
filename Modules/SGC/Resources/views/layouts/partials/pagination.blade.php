@@ -1,4 +1,7 @@
-@if ($paginator->hasPages())
+@if ($paginator->total() > 0 && $paginator->currentPage() > $paginator->lastPage())
+    {{-- Por ejemplo, al eliminar el último registro de la última página --}}
+    <a class="btn btn-sm btn-outline-primary" href="{{ $paginator->url($paginator->lastPage()) }}">Ir a la última página con registros</a>
+@elseif ($paginator->hasPages())
     <nav role="navigation" aria-label="Navegación de páginas">
         <ul class="pagination pagination-sm m-0 align-items-center gap-1">
             {{-- Enlace Anterior --}}
@@ -34,7 +37,7 @@
                             </li>
                         @else
                             <li class="page-item">
-                                <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                                <a class="page-link" href="{{ $url }}" aria-label="Ir a la página {{ $page }}">{{ $page }}</a>
                             </li>
                         @endif
                     @endforeach

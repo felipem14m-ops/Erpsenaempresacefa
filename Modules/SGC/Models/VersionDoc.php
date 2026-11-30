@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Modules\SGC\Models;
 
 use App\Models\User;
+use Carbon\Carbon;
+use Carbon\Exceptions\InvalidFormatException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Modules\SGC\Enums\EstadoDocumento;
 
 class VersionDoc extends Model
@@ -77,6 +81,24 @@ class VersionDoc extends Model
         );
     }
 
+    /**
+     * Categorías usadas por el filtro del historial. Por defecto se deducen de la descripción.
+     *
+     * @return list<string>
+     */
+    public function categoriasCambio(?string $texto = null): array
+    {
+        $texto = Str::lower(Str::ascii($texto ?? (string) $this->descripcion_cambio));
+        $esInicial = in_array((string) $this->numero_version, ['1', '1.0'], true);
+
+        return array_keys(array_filter([
+            'inicial' => $esInicial || Str::contains($texto, ['inicial', 'creacion']),
+            'contenido' => Str::contains($texto, ['contenido', 'actualizacion']),
+            'estado' => Str::contains($texto, ['estado', 'vigente', 'obsoleto']),
+            'correccion' => Str::contains($texto, 'correccion'),
+        ]));
+    }
+
     public function documento()
     {
         return $this->belongsTo(Documento::class, 'documento_id');
@@ -90,6 +112,54 @@ class VersionDoc extends Model
     public function creador()
     {
         return $this->belongsTo(User::class, 'creado_por');
+    }
+
+    /**
+     * Filtros comunes de la pantalla y la exportación, para que ambas devuelvan los mismos registros.
+     *
+     * @param  array<string, mixed>  $filtros
+     */
+    public function scopeFiltrar(Builder $query, array $filtros): Builder
+    {
+        $search = trim((string) ($filtros['search'] ?? ''));
+
+        if ($search !== '') {
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('numero_version', 'LIKE', "%{$search}%")
+                    ->orWhere('descripcion_cambio', 'LIKE', "%{$search}%")
+                    ->orWhere('archivo_nombre', 'LIKE', "%{$search}%")
+                    ->orWhereHas('documento', function (Builder $d) use ($search) {
+                        $d->where('codigo', 'LIKE', "%{$search}%")
+                            ->orWhere('nombre', 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('publicador', function (Builder $u) use ($search) {
+                        $u->where('nombre_completo', 'LIKE', "%{$search}%")
+                            ->orWhere('nombre_usuario', 'LIKE', "%{$search}%");
+                    });
+            });
+        }
+
+        $estado = $filtros['estado'] ?? null;
+        if (! empty($estado) && $estado !== 'all') {
+            $query->where('estado', $estado);
+        }
+
+        foreach (['proceso_id', 'area_id', 'tipo_doc_id'] as $campo) {
+            $valor = $filtros[$campo] ?? null;
+            if (! empty($valor) && $valor !== 'all') {
+                $query->whereHas('documento', fn (Builder $d) => $d->where($campo, $valor));
+            }
+        }
+
+        if (! empty($filtros['fecha'])) {
+            try {
+                $query->whereDate('creado_en', Carbon::parse($filtros['fecha'])->toDateString());
+            } catch (InvalidFormatException) {
+                // Una fecha con formato no válido se ignora.
+            }
+        }
+
+        return $query;
     }
 
     public function scopeVigente($query)

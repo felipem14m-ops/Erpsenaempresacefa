@@ -5,18 +5,24 @@ declare(strict_types=1);
 namespace Modules\SGC\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Modules\SGC\DTOs\ResultadoReporte;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+use Modules\SGC\DTOs\FiltrosReporte;
 use Modules\SGC\Enums\TipoReporte;
 use Modules\SGC\Exceptions\FalloGeneracionReporte;
 use Modules\SGC\Exceptions\FormatoNoPermitidoParaReporte;
 use Modules\SGC\Exceptions\ReporteSinDatos;
 use Modules\SGC\Http\Requests\GenerarReporteRequest;
 use Modules\SGC\Models\Area;
+use Modules\SGC\Models\Documento;
 use Modules\SGC\Models\Proceso;
 use Modules\SGC\Models\ReporteGenerado;
+use Modules\SGC\Models\Solicitud;
 use Modules\SGC\Models\TipoDocumento;
 use Modules\SGC\Services\ServicioReportes;
 
@@ -35,26 +41,26 @@ final class ReporteController extends Controller
      * GET /sgc/reportes
      * Página principal de reportes con formulario de selección.
      */
-    public function index(): \Illuminate\View\View
+    public function index(): View
     {
-        $tipos    = TipoReporte::cases();
+        $tipos = TipoReporte::cases();
         $procesos = Proceso::orderBy('nombre')->get(['id', 'nombre']);
-        $areas    = Area::orderBy('nombre')->get(['id', 'nombre']);
+        $areas = Area::orderBy('nombre')->get(['id', 'nombre']);
         $tiposDoc = TipoDocumento::orderBy('nombre')->get(['id', 'nombre']);
 
         $fechaInicioDefecto = now()->startOfYear()->format('Y-m-d');
-        $fechaFinDefecto    = now()->format('Y-m-d');
+        $fechaFinDefecto = now()->format('Y-m-d');
 
         // KPIs reales para las tarjetas del dashboard de reportes
-        $totalDocumentos = \Modules\SGC\Models\Documento::count();
-        $docsPorVencer   = \Modules\SGC\Models\Documento::where('estado', 'vigente')
+        $totalDocumentos = Documento::count();
+        $docsPorVencer = Documento::where('estado', 'vigente')
             ->whereNotNull('fecha_proxima_revision')
             ->where('fecha_proxima_revision', '<=', now()->addDays(30))
             ->count();
-        $solicitudesMes = \Modules\SGC\Models\Solicitud::whereYear('creado_en', now()->year)
+        $solicitudesMes = Solicitud::whereYear('creado_en', now()->year)
             ->whereMonth('creado_en', now()->month)
             ->count();
-        $mesNombre = \Carbon\Carbon::now('America/Bogota')->translatedFormat('F');
+        $mesNombre = Carbon::now('America/Bogota')->translatedFormat('F');
 
         return view('sgc::Admin.Reportes.index', compact(
             'tipos',
@@ -77,37 +83,37 @@ final class ReporteController extends Controller
     public function vistaPrevia(GenerarReporteRequest $request): JsonResponse
     {
         try {
-            $filtros   = $request->toFiltros();
+            $filtros = $request->toFiltros();
             $resultado = $this->servicio->generarVistaPrev($filtros);
 
             return response()->json([
-                'success'    => true,
-                'html'       => view('sgc::reportes.partials.tabla-resultado', compact('resultado'))->render(),
+                'success' => true,
+                'html' => view('sgc::reportes.partials.tabla-resultado', compact('resultado'))->render(),
                 'indicadores' => $resultado->indicadores,
                 'totalFilas' => $resultado->totalFilas(),
-                'titulo'     => $resultado->titulo,
+                'titulo' => $resultado->titulo,
             ]);
         } catch (ReporteSinDatos $e) {
             return response()->json([
                 'success' => false,
-                'tipo'    => 'sin_datos',
+                'tipo' => 'sin_datos',
                 'message' => $e->getMessage(),
             ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             return response()->json([
                 'success' => false,
-                'tipo'    => 'validacion',
-                'errors'  => $e->errors(),
+                'tipo' => 'validacion',
+                'errors' => $e->errors(),
             ], 422);
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('[SGC] Error generando vista previa de reporte', [
+            Log::error('[SGC] Error generando vista previa de reporte', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'tipo'    => 'error',
+                'tipo' => 'error',
                 'message' => 'Ocurrió un error al generar el reporte. Intenta de nuevo o contacta al administrador.',
             ], 500);
         }
@@ -139,11 +145,11 @@ final class ReporteController extends Controller
             $archivo = $this->servicio->exportarConManejodeError($filtros);
 
             return response($archivo->contenido, 200, [
-                'Content-Type'        => $archivo->mimeType,
+                'Content-Type' => $archivo->mimeType,
                 'Content-Disposition' => "attachment; filename=\"{$archivo->nombreArchivo}\"",
-                'Content-Length'      => strlen($archivo->contenido),
-                'Cache-Control'       => 'no-store, no-cache, must-revalidate',
-                'Pragma'              => 'no-cache',
+                'Content-Length' => strlen($archivo->contenido),
+                'Cache-Control' => 'no-store, no-cache, must-revalidate',
+                'Pragma' => 'no-cache',
             ]);
         } catch (FormatoNoPermitidoParaReporte $e) {
             return back()->with('error', $e->getMessage());
@@ -152,7 +158,7 @@ final class ReporteController extends Controller
         } catch (FalloGeneracionReporte $e) {
             return back()->with('error', 'Ocurrió un error al generar el reporte. Intenta de nuevo o contacta al administrador.');
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('[SGC] Error inesperado en exportar reporte', [
+            Log::error('[SGC] Error inesperado en exportar reporte', [
                 'error' => $e->getMessage(),
             ]);
 
@@ -164,7 +170,7 @@ final class ReporteController extends Controller
      * GET /sgc/reportes/historial
      * Listado paginado del historial de reportes generados.
      */
-    public function historial(Request $request): \Illuminate\View\View
+    public function historial(Request $request): View
     {
         $historial = ReporteGenerado::query()
             ->with('generador')
@@ -177,28 +183,28 @@ final class ReporteController extends Controller
     /**
      * Estimación rápida de filas (sin cargar todos los datos) para el límite PDF.
      */
-    private function estimarFilas(\Modules\SGC\DTOs\FiltrosReporte $filtros): int
+    private function estimarFilas(FiltrosReporte $filtros): int
     {
         return match ($filtros->tipo) {
-            TipoReporte::DOCUMENTOS_VIGENTES => \Modules\SGC\Models\Documento::where('estado', 'vigente')->count(),
-            TipoReporte::DOCUMENTOS_PROXIMOS_VENCER => \Modules\SGC\Models\Documento::where('estado', 'vigente')
+            TipoReporte::DOCUMENTOS_VIGENTES => Documento::where('estado', 'vigente')->count(),
+            TipoReporte::DOCUMENTOS_PROXIMOS_VENCER => Documento::where('estado', 'vigente')
                 ->whereNotNull('fecha_proxima_revision')
                 ->where('fecha_proxima_revision', '<=', now()->addDays(config('sgc.reportes.umbral_vencimiento_dias', 30)))
                 ->count(),
-            TipoReporte::ACTIVIDAD_POR_PROCESO => \Modules\SGC\Models\Proceso::count(),
-            TipoReporte::AUDITORIA_DOCUMENTAL  => \Modules\SGC\Models\Documento::where('estado', 'vigente')->count(),
+            TipoReporte::ACTIVIDAD_POR_PROCESO => Proceso::count(),
+            TipoReporte::AUDITORIA_DOCUMENTAL => Documento::where('estado', 'vigente')->count(),
         };
     }
 
     /**
      * Compatibilidad para rutas legadas.
      */
-    public function generar(Request $request): \Illuminate\Http\RedirectResponse
+    public function generar(Request $request): RedirectResponse
     {
         return redirect()->route('sgc.reportes.index');
     }
 
-    public function exportExcel(Request $request): \Illuminate\Http\RedirectResponse
+    public function exportExcel(Request $request): RedirectResponse
     {
         return redirect()->route('sgc.reportes.index');
     }

@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\SGC\Enums;
 
+use Modules\SGC\Reportes\ActividadPorProcesoReporte;
+use Modules\SGC\Reportes\AuditoriaDocumentalReporte;
+use Modules\SGC\Reportes\DocumentosProximosVencerReporte;
+use Modules\SGC\Reportes\DocumentosVigentesReporte;
+
 /**
  * TipoReporte
  * Contrato de dominio para todos los reportes disponibles en el SGC.
@@ -12,19 +17,19 @@ namespace Modules\SGC\Enums;
  */
 enum TipoReporte: string
 {
-    case DOCUMENTOS_VIGENTES         = 'documentos_vigentes';
-    case DOCUMENTOS_PROXIMOS_VENCER  = 'documentos_proximos_vencer';
-    case ACTIVIDAD_POR_PROCESO       = 'actividad_por_proceso';
-    case AUDITORIA_DOCUMENTAL        = 'auditoria_documental';
+    case DOCUMENTOS_VIGENTES = 'documentos_vigentes';
+    case DOCUMENTOS_PROXIMOS_VENCER = 'documentos_proximos_vencer';
+    case ACTIVIDAD_POR_PROCESO = 'actividad_por_proceso';
+    case AUDITORIA_DOCUMENTAL = 'auditoria_documental';
 
     /** Etiqueta legible para la UI */
     public function etiqueta(): string
     {
         return match ($this) {
-            self::DOCUMENTOS_VIGENTES        => 'Documentos Vigentes',
+            self::DOCUMENTOS_VIGENTES => 'Documentos Vigentes',
             self::DOCUMENTOS_PROXIMOS_VENCER => 'Documentos Próximos a Vencer',
-            self::ACTIVIDAD_POR_PROCESO      => 'Actividad por Proceso',
-            self::AUDITORIA_DOCUMENTAL       => 'Exportación para Auditoría',
+            self::ACTIVIDAD_POR_PROCESO => 'Actividad por Proceso',
+            self::AUDITORIA_DOCUMENTAL => 'Exportación para Auditoría',
         };
     }
 
@@ -32,10 +37,10 @@ enum TipoReporte: string
     public function descripcion(): string
     {
         return match ($this) {
-            self::DOCUMENTOS_VIGENTES        => 'Inventario completo de documentos en estado vigente.',
+            self::DOCUMENTOS_VIGENTES => 'Inventario completo de documentos en estado vigente.',
             self::DOCUMENTOS_PROXIMOS_VENCER => 'Documentos cuya fecha de revisión vence en los próximos 30 días.',
-            self::ACTIVIDAD_POR_PROCESO      => 'Resumen estadístico de actividad documental por proceso.',
-            self::AUDITORIA_DOCUMENTAL       => 'Reporte completo con trazabilidad de bitácora para auditorías.',
+            self::ACTIVIDAD_POR_PROCESO => 'Resumen estadístico de actividad documental por proceso.',
+            self::AUDITORIA_DOCUMENTAL => 'Reporte completo con trazabilidad de bitácora para auditorías.',
         };
     }
 
@@ -55,7 +60,7 @@ enum TipoReporte: string
     {
         return match ($this) {
             self::AUDITORIA_DOCUMENTAL => [FormatoExportacion::PDF],
-            default                    => [FormatoExportacion::PDF, FormatoExportacion::CSV],
+            default => [FormatoExportacion::PDF, FormatoExportacion::CSV],
         };
     }
 
@@ -78,10 +83,10 @@ enum TipoReporte: string
     public function claseGeneradora(): string
     {
         return match ($this) {
-            self::DOCUMENTOS_VIGENTES        => \Modules\SGC\Reportes\DocumentosVigentesReporte::class,
-            self::DOCUMENTOS_PROXIMOS_VENCER => \Modules\SGC\Reportes\DocumentosProximosVencerReporte::class,
-            self::ACTIVIDAD_POR_PROCESO      => \Modules\SGC\Reportes\ActividadPorProcesoReporte::class,
-            self::AUDITORIA_DOCUMENTAL       => \Modules\SGC\Reportes\AuditoriaDocumentalReporte::class,
+            self::DOCUMENTOS_VIGENTES => DocumentosVigentesReporte::class,
+            self::DOCUMENTOS_PROXIMOS_VENCER => DocumentosProximosVencerReporte::class,
+            self::ACTIVIDAD_POR_PROCESO => ActividadPorProcesoReporte::class,
+            self::AUDITORIA_DOCUMENTAL => AuditoriaDocumentalReporte::class,
         };
     }
 
@@ -89,10 +94,10 @@ enum TipoReporte: string
     public function icono(): string
     {
         return match ($this) {
-            self::DOCUMENTOS_VIGENTES        => 'fas fa-circle-check',
+            self::DOCUMENTOS_VIGENTES => 'fas fa-circle-check',
             self::DOCUMENTOS_PROXIMOS_VENCER => 'fas fa-triangle-exclamation',
-            self::ACTIVIDAD_POR_PROCESO      => 'fas fa-chart-bar',
-            self::AUDITORIA_DOCUMENTAL       => 'fas fa-shield-halved',
+            self::ACTIVIDAD_POR_PROCESO => 'fas fa-chart-bar',
+            self::AUDITORIA_DOCUMENTAL => 'fas fa-shield-halved',
         };
     }
 }

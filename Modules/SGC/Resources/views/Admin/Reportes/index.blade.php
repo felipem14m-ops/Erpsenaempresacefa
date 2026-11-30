@@ -8,7 +8,7 @@
     {{-- PAGE HEADER --}}
     <div class="mb-4">
         <h2 class="fw-bold text-dark mb-1" style="font-size: 26px; font-family: 'Outfit', sans-serif; letter-spacing: -0.5px;">
-            <i class="fas fa-chart-bar me-2" style="color:#39A900;"></i>Consola de Reportes SGC
+            <i class="fas fa-chart-bar me-2" style="color:#2E6F40;"></i>Consola de Reportes SGC
         </h2>
         <p class="text-secondary small mb-0">
             Genere reportes del estado documental, solicitudes e indicadores. Los PDF de auditoría incluyen sello de integridad.
@@ -23,7 +23,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border rounded-4 p-3 bg-white shadow-sm h-100">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#f0fdf4;color:#16a34a;border:1px solid #dcfce7;">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#EAF2EC;color:#2E6F40;border:1px solid #EAF2EC;">
                         <i class="fas fa-file-lines fa-lg"></i>
                     </div>
                     <div>
@@ -51,7 +51,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border rounded-4 p-3 bg-white shadow-sm h-100">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#eff6ff;color:#0284c7;border:1px solid #dbeafe;">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#EDF1F7;color:#1A2B4C;border:1px solid #EDF1F7;">
                         <i class="fas fa-file-circle-plus fa-lg"></i>
                     </div>
                     <div>
@@ -65,7 +65,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border rounded-4 p-3 bg-white shadow-sm h-100">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#faf5ff;color:#7c3aed;border:1px solid #ede9fe;">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#EDF1F7;color:#1A2B4C;border:1px solid #EDF1F7;">
                         <i class="fas fa-history fa-lg"></i>
                     </div>
                     <div>
@@ -103,7 +103,7 @@
                                      data-formatos="{{ json_encode(array_map(fn($f) => $f->value, $tipo->formatosPermitidos())) }}"
                                      style="transition:.15s;cursor:pointer;">
                                     <div class="d-flex align-items-center gap-2">
-                                        <i class="{{ $tipo->icono() }}" style="color:#39A900;width:18px;text-align:center;"></i>
+                                        <i class="{{ $tipo->icono() }}" style="color:#2E6F40;width:18px;text-align:center;"></i>
                                         <div>
                                             <div class="fw-semibold" style="font-size:13px;">{{ $tipo->etiqueta() }}</div>
                                             <div class="text-muted" style="font-size:11px;">{{ $tipo->descripcion() }}</div>
@@ -278,8 +278,8 @@
                 c.style.backgroundColor = '';
             });
             card.classList.add('selected');
-            card.style.borderColor = '#39A900';
-            card.style.backgroundColor = '#f0fdf4';
+            card.style.borderColor = '#2E6F40';
+            card.style.backgroundColor = '#EAF2EC';
 
             const tipo = card.dataset.tipo;
             tipoInput.value = tipo;
@@ -306,8 +306,8 @@
     // Estilo inicial del primer elemento seleccionado
     const primerSeleccionado = document.querySelector('.tipo-card.selected');
     if (primerSeleccionado) {
-        primerSeleccionado.style.borderColor = '#39A900';
-        primerSeleccionado.style.backgroundColor = '#f0fdf4';
+        primerSeleccionado.style.borderColor = '#2E6F40';
+        primerSeleccionado.style.backgroundColor = '#EAF2EC';
     }
 
     // ── Generar vista previa ──────────────────────────────────────────────
@@ -389,7 +389,7 @@
         hide('estado-sin-datos'); hide('estado-error');
 
         document.getElementById('titulo-resultado').innerHTML =
-            '<i class="fas fa-table me-2 text-success"></i>' + (data.titulo || 'Resultado');
+            '<i class="fas fa-table me-2 text-success"></i>' + sgcEscapar(data.titulo || 'Resultado');
 
         const badge = document.getElementById('badge-total');
         badge.textContent = data.totalFilas + ' registros';
@@ -399,7 +399,7 @@
         if (data.indicadores && Object.keys(data.indicadores).length) {
             const cont = document.getElementById('indicadores-contenido');
             cont.innerHTML = '';
-            Object.entries(data.indicadores).forEach(([k, v]) => {
+            Object.entries(sgcEscapar(data.indicadores)).forEach(([k, v]) => {
                 cont.innerHTML += `<div class="col-6 col-md-4 col-xl-3">
                     <div class="bg-light rounded-3 p-2 text-center">
                         <div class="text-muted" style="font-size:10px;text-transform:uppercase;">${k.replace(/_/g,' ')}</div>

@@ -17,7 +17,7 @@ use Modules\SGC\Exceptions\FalloGeneracionReporte;
  * Se usa como alternativa a .xlsx cuando zip no está habilitado.
  *
  * Nota: maatwebsite/excel requiere ext-zip. En el servidor actual zip no está
- * habilitado; por eso se usa CSV con BOM (documentado en SGC_REPORTES_CAMBIOS.md).
+ * habilitado; por eso se usa CSV con BOM.
  */
 final class ExportadorCsv implements Exportador
 {
@@ -35,7 +35,7 @@ final class ExportadorCsv implements Exportador
 
             // Encabezado institucional
             $institucion = config('sgc.reportes.institucion', 'SENA – CEFA La Angostura');
-            $centro      = config('sgc.reportes.centro', 'Centro de Formación Agroindustrial La Angostura');
+            $centro = config('sgc.reportes.centro', 'Centro de Formación Agroindustrial La Angostura');
 
             fputcsv($buffer, [$institucion]);
             fputcsv($buffer, [$centro]);
@@ -69,8 +69,8 @@ final class ExportadorCsv implements Exportador
                 throw FalloGeneracionReporte::porCausa('Error leyendo buffer CSV.');
             }
 
-            $tipo     = $resultado->filtros->tipo->value;
-            $fecha    = now()->timezone('America/Bogota')->format('Ymd-Hi');
+            $tipo = $resultado->filtros->tipo->value;
+            $fecha = now()->timezone('America/Bogota')->format('Ymd-Hi');
             $filename = "sgc-reporte-{$tipo}-{$fecha}.csv";
 
             return new ArchivoExportado(
@@ -82,7 +82,7 @@ final class ExportadorCsv implements Exportador
         } catch (FalloGeneracionReporte $e) {
             throw $e;
         } catch (\Throwable $e) {
-            throw FalloGeneracionReporte::porCausa('ExportadorCsv: ' . $e->getMessage(), $e);
+            throw FalloGeneracionReporte::porCausa('ExportadorCsv: '.$e->getMessage(), $e);
         }
     }
 }

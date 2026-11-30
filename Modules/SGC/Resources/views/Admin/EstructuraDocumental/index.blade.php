@@ -14,27 +14,15 @@
 
         <div class="d-flex flex-wrap gap-2">
             <!-- Botones de Acción Rápida -->
-            <button type="button" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" style="background-color: #39A900; border: none;" data-bs-toggle="modal" data-bs-target="#modalCreateProceso">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
-                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                </svg>
+            <button type="button" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" style="background-color: #2E6F40; border: none;" data-bs-toggle="modal" data-bs-target="#modalCreateProceso">
                 <span>+ Nuevo Proceso</span>
             </button>
 
             <button type="button" class="btn btn-outline-primary rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalCreateArea">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
-                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                </svg>
                 <span>+ Nueva Área</span>
             </button>
 
             <button type="button" class="btn btn-outline-secondary rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalCreateTipoDoc">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
-                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                </svg>
                 <span>+ Nuevo Tipo</span>
             </button>
         </div>
@@ -54,13 +42,13 @@
                 <div class="card border rounded-4 bg-white shadow-sm p-3 h-100">
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-3">
-                            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px; background-color: #eaf8ea; color: #39A900;">
+                            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px; background-color: #EAF2EC; color: #2E6F40;">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-diagram-3" viewBox="0 0 16 16">
                                     <path fill-rule="evenodd" d="M6 3.5A1.5 1.5 0 0 1 7.5 2h1A1.5 1.5 0 0 1 10 3.5v1A1.5 1.5 0 0 1 8.5 6v1H14a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0V8h-5v.5a.5.5 0 0 1-1 0v-1A.5.5 0 0 1 2 7h5.5V6A1.5 1.5 0 0 1 6 4.5zM8.5 5a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5zM0 11.5A1.5 1.5 0 0 1 1.5 10h1A1.5 1.5 0 0 1 4 11.5v1A1.5 1.5 0 0 1 2.5 14h-1A1.5 1.5 0 0 1 0 12.5zm1.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm4.5.5A1.5 1.5 0 0 1 7.5 10h1a1.5 1.5 0 0 1 1.5 1.5v1A1.5 1.5 0 0 1 8.5 14h-1A1.5 1.5 0 0 1 6 12.5zm1.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm4.5.5a1.5 1.5 0 0 1 1.5-1.5h1a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5zm1.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5z"/>
                                 </svg>
                             </div>
                             <div>
-                                <span class="fw-bold d-block text-success" style="font-size: 11.5px; color: #39A900 !important;">PROCESOS SGC</span>
+                                <span class="fw-bold d-block text-success" style="font-size: 11.5px; color: #2E6F40 !important;">PROCESOS SGC</span>
                                 <span class="fs-4 fw-bold text-dark lh-1 my-0">{{ $procesos->count() }}</span>
                                 <small class="text-muted d-block" style="font-size: 11px;">{{ $procesos->where('activo', 1)->count() }} vigentes</small>
                             </div>
@@ -74,7 +62,7 @@
                 <div class="card border rounded-4 bg-white shadow-sm p-3 h-100">
                     <div class="d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-3">
-                            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px; background-color: #ebf5ff; color: #1d4ed8;">
+                            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px; background-color: #EDF1F7; color: #1A2B4C;">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-building" viewBox="0 0 16 16">
                                     <path d="M4 2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zM4 5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM7.5 5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm2.5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM4.5 8a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm2.5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5z"/>
                                     <path d="M2 1a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1zm11 0H3v14h3v-2.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5V15h3z"/>
@@ -170,7 +158,7 @@
                         </div>
                     </div>
                     <div class="col-12 col-md-4 col-lg-3 text-end">
-                        <button type="button" class="btn text-white w-100 rounded-3 fw-semibold shadow-sm" style="background-color: #39A900; border: none;" data-bs-toggle="modal" data-bs-target="#modalCreateProceso">
+                        <button type="button" class="btn text-white w-100 rounded-3 fw-semibold shadow-sm" style="background-color: #2E6F40; border: none;" data-bs-toggle="modal" data-bs-target="#modalCreateProceso">
                             + Agregar Proceso
                         </button>
                     </div>
@@ -196,7 +184,7 @@
                             @forelse($procesos as $proc)
                                 <tr class="proceso-row">
                                     <td class="ps-4 py-3">
-                                        <span class="badge rounded-2 px-2 py-1 fw-bold font-monospace" style="background-color: #eaf8ea; color: #2b8000; font-size: 12px;">
+                                        <span class="sgc-code-badge">
                                             {{ $proc->codigo }}
                                         </span>
                                     </td>
@@ -207,7 +195,7 @@
                                         {{ $proc->descripcion ?? 'Sin descripción' }}
                                     </td>
                                     <td class="py-3 text-center">
-                                        <span class="badge rounded-2 px-2 py-1 fw-semibold" style="background-color: #ebf5ff; color: #1d4ed8; font-size: 11.5px;">
+                                        <span class="badge rounded-2 px-2 py-1 fw-semibold" style="background-color: #EDF1F7; color: #1A2B4C; font-size: 11.5px;">
                                             {{ $proc->areas_count ?? $proc->areas->count() }} áreas
                                         </span>
                                     </td>
@@ -295,7 +283,7 @@
                         </select>
                     </div>
                     <div class="col-12 col-md-3 col-lg-3 text-end">
-                        <button type="button" class="btn btn-primary w-100 rounded-3 fw-semibold shadow-sm" style="background-color: #0284c7; border: none;" data-bs-toggle="modal" data-bs-target="#modalCreateArea">
+                        <button type="button" class="btn btn-primary w-100 rounded-3 fw-semibold shadow-sm" style="background-color: #1A2B4C; border: none;" data-bs-toggle="modal" data-bs-target="#modalCreateArea">
                             + Agregar Área
                         </button>
                     </div>
@@ -320,7 +308,7 @@
                             @forelse($areas as $area)
                                 <tr class="area-row" data-proceso-id="{{ $area->proceso_id }}">
                                     <td class="ps-4 py-3">
-                                        <span class="badge rounded-2 px-2 py-1 fw-bold font-monospace" style="background-color: #ebf5ff; color: #1d4ed8; font-size: 12px;">
+                                        <span class="sgc-code-badge">
                                             {{ $area->codigo }}
                                         </span>
                                     </td>
@@ -329,7 +317,7 @@
                                     </td>
                                     <td class="py-3">
                                         @if($area->proceso)
-                                            <span class="badge rounded-2 px-2 py-1 fw-semibold" style="background-color: #eaf8ea; color: #2b8000; font-size: 11.5px;">
+                                            <span class="badge rounded-2 px-2 py-1 fw-semibold" style="background-color: #EAF2EC; color: #2E6F40; font-size: 11.5px;">
                                                 {{ $area->proceso->nombre }} ({{ $area->proceso->codigo }})
                                             </span>
                                         @else
@@ -417,11 +405,11 @@
 
                     <!-- Píldoras de Ejemplos Comunes -->
                     <div class="d-flex flex-wrap gap-1">
-                        <span class="badge rounded-2 px-2 py-1" style="background-color: #eaf8ea; color: #2b8000; font-size: 11px;">FO • Formato / Plantilla</span>
-                        <span class="badge rounded-2 px-2 py-1" style="background-color: #ebf5ff; color: #1d4ed8; font-size: 11px;">IT • Instructivo</span>
+                        <span class="badge rounded-2 px-2 py-1" style="background-color: #EAF2EC; color: #2E6F40; font-size: 11px;">FO • Formato / Plantilla</span>
+                        <span class="badge rounded-2 px-2 py-1" style="background-color: #EDF1F7; color: #1A2B4C; font-size: 11px;">IT • Instructivo</span>
                         <span class="badge rounded-2 px-2 py-1" style="background-color: #fef3c7; color: #b45309; font-size: 11px;">PR • Procedimiento</span>
                         <span class="badge rounded-2 px-2 py-1" style="background-color: #f1f5f9; color: #475569; font-size: 11px;">MN • Manual</span>
-                        <span class="badge rounded-2 px-2 py-1" style="background-color: #f3e8ff; color: #7e22ce; font-size: 11px;">GU • Guía</span>
+                        <span class="badge rounded-2 px-2 py-1" style="background-color: #EDF1F7; color: #1A2B4C; font-size: 11px;">GU • Guía</span>
                     </div>
                 </div>
             </div>
@@ -465,7 +453,7 @@
                             @forelse($tiposDocumento as $tipo)
                                 <tr class="tipo-row">
                                     <td class="ps-4 py-3">
-                                        <span class="badge rounded-2 px-2 py-1 fw-bold font-monospace" style="background-color: #fef3c7; color: #b45309; font-size: 12px;">
+                                        <span class="sgc-code-badge">
                                             {{ $tipo->codigo }}
                                         </span>
                                     </td>
@@ -584,7 +572,7 @@
                     <small class="text-muted"><span class="text-danger">*</span> Campos obligatorios</small>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-success px-4 text-white" style="background-color: #39A900; border-color: #39A900;">Guardar Proceso</button>
+                        <button type="submit" class="btn btn-success px-4 text-white" style="background-color: #2E6F40; border-color: #2E6F40;">Guardar Proceso</button>
                     </div>
                 </div>
             </form>
@@ -634,7 +622,7 @@
                     <small class="text-muted"><span class="text-danger">*</span> Campos obligatorios</small>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-success px-4 text-white" style="background-color: #39A900; border-color: #39A900;">Guardar Cambios</button>
+                        <button type="submit" class="btn btn-success px-4 text-white" style="background-color: #2E6F40; border-color: #2E6F40;">Guardar Cambios</button>
                     </div>
                 </div>
             </form>
@@ -665,7 +653,7 @@
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form action="{{ route('sgc.areas.store') }}" method="POST">
+            <form action="{{ route('sgc.areas.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="modal-body px-4 py-4">
                     <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
@@ -691,13 +679,43 @@
                             </select>
                             <div class="form-text text-muted" style="font-size: 11px;">El área quedará adscrita bajo la estructura de este proceso.</div>
                         </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-dark mb-1">
+                                <i class="bi bi-image me-1 text-primary"></i>Imagen Representativa del Área <span class="text-muted fw-normal">(opcional)</span>
+                            </label>
+                            <div class="sgc-upload-dropzone" id="create_area_dropzone" onclick="document.getElementById('create_area_imagen').click()">
+                                <input type="file" name="imagen" id="create_area_imagen" class="d-none" accept=".jpg,.jpeg,.png,.webp" onchange="sgcHandleImageSelect(this, 'create_area')">
+                                
+                                <div id="create_area_empty_state" class="sgc-upload-empty-state">
+                                    <div class="sgc-upload-icon-bubble">
+                                        <i class="bi bi-cloud-arrow-up"></i>
+                                    </div>
+                                    <div class="sgc-upload-text-main">Haz clic para subir o arrastra la imagen aquí</div>
+                                    <div class="sgc-upload-text-sub">Formatos permitidos: JPG, PNG o WebP &bull; Máx. 2 MB</div>
+                                    <div class="sgc-upload-badge-hint">Esta imagen se mostrará en la tarjeta pública del Listado Maestro</div>
+                                </div>
+
+                                <div id="create_area_preview_state" class="sgc-upload-preview-state d-none">
+                                    <div class="sgc-upload-img-wrapper">
+                                        <img id="create_area_img_preview" src="" alt="Vista previa">
+                                        <button type="button" class="sgc-btn-remove-img" onclick="event.stopPropagation(); sgcRemoveSelectedImage('create_area')" title="Quitar imagen seleccionada">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </div>
+                                    <div class="sgc-upload-file-info">
+                                        <span id="create_area_filename" class="sgc-upload-filename">archivo.jpg</span>
+                                        <span class="sgc-upload-change-label">Haz clic para cambiar la imagen</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light border-top px-4 py-3 d-flex justify-content-between align-items-center">
                     <small class="text-muted"><span class="text-danger">*</span> Campos obligatorios</small>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary px-4 text-white" style="background-color: #0284c7; border-color: #0284c7;">Guardar Área</button>
+                        <button type="submit" class="btn btn-primary px-4 text-white" style="background-color: #1A2B4C; border-color: #1A2B4C;">Guardar Área</button>
                     </div>
                 </div>
             </form>
@@ -724,7 +742,7 @@
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form id="formEditArea" method="POST">
+            <form id="formEditArea" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="modal-body px-4 py-4">
@@ -745,13 +763,43 @@
                                 @endforeach
                             </select>
                         </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-dark mb-1">
+                                <i class="bi bi-image me-1 text-primary"></i>Imagen Representativa del Área <span class="text-muted fw-normal">(opcional &bull; dejar vacío para conservar la actual)</span>
+                            </label>
+                            <div class="sgc-upload-dropzone" id="edit_area_dropzone" onclick="document.getElementById('edit_area_imagen').click()">
+                                <input type="file" name="imagen" id="edit_area_imagen" class="d-none" accept=".jpg,.jpeg,.png,.webp" onchange="sgcHandleImageSelect(this, 'edit_area')">
+                                
+                                <div id="edit_area_empty_state" class="sgc-upload-empty-state">
+                                    <div class="sgc-upload-icon-bubble">
+                                        <i class="bi bi-cloud-arrow-up"></i>
+                                    </div>
+                                    <div class="sgc-upload-text-main">Haz clic para seleccionar o arrastra una nueva imagen</div>
+                                    <div class="sgc-upload-text-sub">Formatos permitidos: JPG, PNG o WebP &bull; Máx. 2 MB</div>
+                                    <div class="sgc-upload-badge-hint">Dejar vacío si desea conservar la imagen actual</div>
+                                </div>
+
+                                <div id="edit_area_preview_state" class="sgc-upload-preview-state d-none">
+                                    <div class="sgc-upload-img-wrapper">
+                                        <img id="edit_area_img_preview" src="" alt="Imagen actual">
+                                        <button type="button" class="sgc-btn-remove-img" onclick="event.stopPropagation(); sgcRemoveSelectedImage('edit_area')" title="Cambiar imagen">
+                                            <i class="bi bi-arrow-repeat"></i>
+                                        </button>
+                                    </div>
+                                    <div class="sgc-upload-file-info">
+                                        <span id="edit_area_filename" class="sgc-upload-filename">Imagen actual guardada</span>
+                                        <span class="sgc-upload-change-label">Haz clic para reemplazar la imagen</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light border-top px-4 py-3 d-flex justify-content-between align-items-center">
                     <small class="text-muted"><span class="text-danger">*</span> Campos obligatorios</small>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-primary px-4 text-white" style="background-color: #0284c7; border-color: #0284c7;">Actualizar Cambios</button>
+                        <button type="submit" class="btn btn-primary px-4 text-white" style="background-color: #1A2B4C; border-color: #1A2B4C;">Actualizar Cambios</button>
                     </div>
                 </div>
             </form>
@@ -953,12 +1001,130 @@
         new bootstrap.Modal(document.getElementById('modalEditProceso')).show();
     }
 
+    // ── GESTIÓN PROFESIONAL DE IMÁGENES DE ÁREA ─────────────────────────
+    function sgcHandleImageSelect(input, prefix) {
+        if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+        const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        const maxSize = 2 * 1024 * 1024; // 2 MB
+
+        if (!validTypes.includes(file.type)) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Formato no permitido',
+                text: 'Solo se aceptan imágenes en formato JPG, PNG o WebP.',
+                confirmButtonColor: '#2E6F40'
+            });
+            input.value = '';
+            return;
+        }
+
+        if (file.size > maxSize) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Imagen demasiado grande',
+                text: 'El archivo excede el tamaño máximo permitido de 2 MB.',
+                confirmButtonColor: '#2E6F40'
+            });
+            input.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const previewEl = document.getElementById(prefix + '_img_preview');
+            const filenameEl = document.getElementById(prefix + '_filename');
+            const emptyEl = document.getElementById(prefix + '_empty_state');
+            const previewStateEl = document.getElementById(prefix + '_preview_state');
+
+            if (previewEl) previewEl.src = e.target.result;
+            if (filenameEl) filenameEl.textContent = file.name;
+            if (emptyEl) emptyEl.classList.add('d-none');
+            if (previewStateEl) previewStateEl.classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function sgcRemoveSelectedImage(prefix) {
+        const input = document.getElementById(prefix + '_imagen');
+        if (input) input.value = '';
+        const previewEl = document.getElementById(prefix + '_img_preview');
+        const emptyEl = document.getElementById(prefix + '_empty_state');
+        const previewStateEl = document.getElementById(prefix + '_preview_state');
+
+        if (previewEl) previewEl.src = '';
+        if (previewStateEl) previewStateEl.classList.add('d-none');
+        if (emptyEl) emptyEl.classList.remove('d-none');
+    }
+
+    // Inicializar soporte de arrastrar y soltar (drag & drop)
+    document.addEventListener('DOMContentLoaded', function () {
+        ['create_area_dropzone', 'edit_area_dropzone'].forEach(function(id) {
+            const zone = document.getElementById(id);
+            if (!zone) return;
+            const prefix = id.replace('_dropzone', '');
+            const input = document.getElementById(prefix + '_imagen');
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                zone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.add('is-dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.remove('is-dragover');
+                });
+            });
+
+            zone.addEventListener('drop', (e) => {
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    input.files = e.dataTransfer.files;
+                    sgcHandleImageSelect(input, prefix);
+                }
+            });
+        });
+
+        // Limpiar vista previa al abrir el modal de creación
+        const modalCreateAreaEl = document.getElementById('modalCreateArea');
+        if (modalCreateAreaEl) {
+            modalCreateAreaEl.addEventListener('show.bs.modal', function () {
+                sgcRemoveSelectedImage('create_area');
+            });
+        }
+    });
+
     // Abrir Modal Editar Área
     function openEditAreaModal(area) {
         document.getElementById('formEditArea').action = '/sgc/areas/' + area.id;
         document.getElementById('edit_area_codigo').value = area.codigo || '';
         document.getElementById('edit_area_nombre').value = area.nombre || '';
         document.getElementById('edit_area_proceso_id').value = area.proceso_id || '';
+
+        // Reset file input
+        const fileInput = document.getElementById('edit_area_imagen');
+        if (fileInput) fileInput.value = '';
+
+        // Si el área ya tiene imagen guardada, mostrar preview existente
+        if (area.imagen_url || area.imagen) {
+            const imgUrl = area.imagen_url ? area.imagen_url : ('/storage/' + area.imagen);
+            const previewEl = document.getElementById('edit_area_img_preview');
+            const filenameEl = document.getElementById('edit_area_filename');
+            const emptyEl = document.getElementById('edit_area_empty_state');
+            const previewStateEl = document.getElementById('edit_area_preview_state');
+
+            if (previewEl) previewEl.src = imgUrl;
+            if (filenameEl) filenameEl.textContent = 'Imagen actual guardada';
+            if (emptyEl) emptyEl.classList.add('d-none');
+            if (previewStateEl) previewStateEl.classList.remove('d-none');
+        } else {
+            sgcRemoveSelectedImage('edit_area');
+        }
+
         new bootstrap.Modal(document.getElementById('modalEditArea')).show();
     }
 
@@ -975,7 +1141,7 @@
     function confirmDeleteStandard(formId, entityText, name) {
         Swal.fire({
             title: '¿Eliminar ' + entityText + '?',
-            html: `¿Está seguro de eliminar ${entityText} <strong>"${name}"</strong>?<br><br><small class="text-danger">Esta acción eliminará el registro de forma permanente si no cuenta con dependencias vinculadas.</small>`,
+            html: `¿Está seguro de eliminar ${entityText} <strong>"${sgcEscapar(name)}"</strong>?<br><br><small class="text-danger">Esta acción eliminará el registro de forma permanente si no cuenta con dependencias vinculadas.</small>`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: '<i class="bi bi-trash3 me-1"></i> Sí, eliminar',

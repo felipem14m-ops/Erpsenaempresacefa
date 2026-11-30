@@ -176,7 +176,7 @@ class User extends Authenticatable
      */
     public function hasSuperAdmin(): bool
     {
-        if ($this->rol && in_array(strtolower($this->rol->slug), ['superadmin', 'admin', 'administrador'])) {
+        if ($this->rol_id === 1 || ($this->rol && in_array(strtolower($this->rol->slug), ['superadmin', 'admin', 'administrador']))) {
             return true;
         }
 

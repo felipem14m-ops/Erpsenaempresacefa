@@ -142,7 +142,7 @@ class Notificacion extends Model
         }
 
         $now = Carbon::now();
-        $diffMin = $now->diffInMinutes($this->creado_en);
+        $diffMin = (int) $now->diffInMinutes($this->creado_en, true);
 
         if ($diffMin < 1) {
             return 'Hace un momento';
@@ -151,7 +151,7 @@ class Notificacion extends Model
             return "Hace {$diffMin} min";
         }
 
-        $diffHours = $now->diffInHours($this->creado_en);
+        $diffHours = (int) $now->diffInHours($this->creado_en, true);
         if ($diffHours < 24) {
             return "Hace {$diffHours} " . ($diffHours == 1 ? 'hora' : 'horas');
         }
@@ -184,11 +184,11 @@ class Notificacion extends Model
     public function getIconColorAttribute(): string
     {
         return match ($this->tipo) {
-            'solicitud_radicada'    => '#2563eb', // Azul
+            'solicitud_radicada'    => '#1A2B4C', // Azul
             'solicitud_en_revision' => '#d97706', // Ámbar
-            'solicitud_aprobada'    => '#15803d', // Verde
+            'solicitud_aprobada'    => '#2E6F40', // Verde
             'solicitud_rechazada'   => '#b91c1c', // Rojo
-            'documento_publicado'   => '#007832', // Verde SENA
+            'documento_publicado'   => '#2E6F40', // Verde SENA
             'alerta_revision'       => '#ea580c', // Naranja
             default                 => '#64748b', // Slate
         };

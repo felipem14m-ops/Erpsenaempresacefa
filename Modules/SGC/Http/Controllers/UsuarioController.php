@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Modules\SGC\Http\Requests\Usuario\StoreUsuarioRequest;
 use Modules\SGC\Http\Requests\Usuario\UpdateUsuarioRequest;
 use Modules\SGC\Models\Bitacora;
@@ -15,6 +16,7 @@ use Modules\SGC\Models\Documento;
 use Modules\SGC\Models\HistorialEstado;
 use Modules\SGC\Models\Solicitud;
 use Modules\SGC\Models\VersionDoc;
+use Modules\SGC\Rules\UnicoResponsableCalidadActivo;
 
 /**
  * UsuarioController
@@ -126,6 +128,17 @@ class UsuarioController extends Controller
     public function toggleStatus($id)
     {
         $user = User::findOrFail($id);
+
+        if (! $user->activo) {
+            $validacion = Validator::make(
+                ['rol_id' => $user->rol_id],
+                ['rol_id' => [new UnicoResponsableCalidadActivo((int) $user->id)]]
+            );
+            if ($validacion->fails()) {
+                return redirect()->back()->with('error', $validacion->errors()->first('rol_id'));
+            }
+        }
+
         $user->activo = ! $user->activo;
         $user->save();
 
@@ -157,6 +170,12 @@ class UsuarioController extends Controller
 
         // 1. Evitar que el usuario elimine su propia cuenta en sesión
         if ((int) $user->id === (int) auth()->id()) {
+            Bitacora::registrar(
+                'Eliminación',
+                "Intento rechazado de eliminar la propia cuenta '{$name}'.",
+                'usuarios', $user->id, null, null, 'fallido', 'Usuarios'
+            );
+
             return redirect()->back()->with('error', 'No puede eliminar su propia cuenta de usuario en sesión activa.');
         }
 

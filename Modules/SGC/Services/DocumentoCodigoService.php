@@ -6,60 +6,38 @@ use Illuminate\Support\Str;
 use Modules\SGC\Models\Area;
 use Modules\SGC\Models\Documento;
 use Modules\SGC\Models\Proceso;
+use Modules\SGC\Models\TipoDocumento;
 
 class DocumentoCodigoService
 {
     /**
-     * Genera un código de documento único y correlativo según el área solicitante.
-     *
-     * @param  Area|int  $area  Modelo de Área o su ID numérico.
-     * @return string Código generado y garantizado único (ej: 'ADM-001').
-     *
-     * @throws \InvalidArgumentException Si el área no existe.
+     * Genera el código institucional [PROCESO]-[ÁREA]-[TIPO]-[CONSECUTIVO] (ej: PRO-PEC-GUI-001).
      */
-    public function generar(Area|int $area): string
+    public function generar(int $procesoId, int $areaId, int $tipoDocId): string
     {
-        $areaModel = $area instanceof Area ? $area : Area::find($area);
+        $area = Area::find($areaId);
+        $proceso = Proceso::find($procesoId);
+        $tipo = TipoDocumento::find($tipoDocId);
 
-        if (! $areaModel) {
-            throw new \InvalidArgumentException('El área solicitante especificada no existe.');
+        if (! $area || ! $proceso || ! $tipo) {
+            throw new \InvalidArgumentException('El proceso, el área o el tipo documental especificado no existe.');
         }
 
-        $siglas = $this->obtenerSiglasArea($areaModel);
-        $siguienteNumero = $this->obtenerSiguienteNumero($siglas);
+        $prefijo = implode('-', [
+            $this->normalizarSigla($proceso->codigo),
+            $this->obtenerSiglasArea($area),
+            $this->normalizarSigla($tipo->codigo),
+        ]);
 
-        // Construir candidato con correlativo de al menos 3 dígitos
-        $codigoCandidato = sprintf('%s-%03d', $siglas, $siguienteNumero);
-
-        // Salvaguarda atómica frente a concurrencia o inserciones directas
-        while (Documento::where('codigo', $codigoCandidato)->exists()) {
-            $siguienteNumero++;
-            $codigoCandidato = sprintf('%s-%03d', $siglas, $siguienteNumero);
-        }
-
-        return $codigoCandidato;
+        return sprintf('%s-%03d', $prefijo, $this->obtenerSiguienteNumero($prefijo));
     }
 
-    /**
-     * Genera el siguiente código según proceso, tipo y opcionalmente área.
-     */
-    public function generarCodigoSiguiente(int $procesoId, int $tipoDocId, ?int $areaId = null): string
+    /** Limita cada sigla a 8 caracteres para respetar los 30 de documentos.codigo. */
+    private function normalizarSigla(?string $codigo): string
     {
-        if ($areaId && Area::where('id', $areaId)->exists()) {
-            return $this->generar($areaId);
-        }
+        $sigla = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', Str::ascii((string) $codigo)));
 
-        $proceso = Proceso::find($procesoId);
-        $prefijo = $proceso?->codigo ?? 'DOC';
-        $siguiente = $this->obtenerSiguienteNumero($prefijo);
-
-        $codigoCandidato = sprintf('%s-%03d', $prefijo, $siguiente);
-        while (Documento::where('codigo', $codigoCandidato)->exists()) {
-            $siguiente++;
-            $codigoCandidato = sprintf('%s-%03d', $prefijo, $siguiente);
-        }
-
-        return $codigoCandidato;
+        return $sigla !== '' ? substr($sigla, 0, 8) : 'SGC';
     }
 
     /**
@@ -130,7 +108,7 @@ class DocumentoCodigoService
      * Si el código provisto ya existe en la base de datos o está vacío,
      * autogenera el consecutivo garantizado único.
      */
-    public function asegurarCodigoUnico(?string $codigoPropuesto, Area|int $area): string
+    public function asegurarCodigoUnico(?string $codigoPropuesto, int $procesoId, int $areaId, int $tipoDocId): string
     {
         $codigoNormalizado = strtoupper(trim($codigoPropuesto ?? ''));
 
@@ -142,6 +120,6 @@ class DocumentoCodigoService
         }
 
         // Si estaba vacío o ya existía, generar el siguiente consecutivo único
-        return $this->generar($area);
+        return $this->generar($procesoId, $areaId, $tipoDocId);
     }
 }

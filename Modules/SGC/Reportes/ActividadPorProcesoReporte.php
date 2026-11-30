@@ -16,7 +16,7 @@ use Modules\SGC\Exceptions\FalloGeneracionReporte;
  * ActividadPorProcesoReporte
  * Reporte 3 de HU-12: resumen estadístico por proceso en un período.
  *
- * Criterios adoptados (ver SGC_REPORTES_CAMBIOS.md § 11):
+ * Criterios adoptados:
  * - "Documentos vigentes": conteo actual (al momento de generar), sin filtro de fecha.
  * - "Solicitudes radicadas": con `creado_en` dentro del período.
  * - "Actualizaciones realizadas": versiones publicadas (estado=vigente) con
@@ -76,13 +76,14 @@ final class ActividadPorProcesoReporte implements GeneradorReporte
             $actualizaciones = $queryActu->pluck('total', 'proceso_id');
 
             // ── 5. Tiempo promedio de aprobación (segundos) ───────────────────
+            $duracion = DB::getDriverName() === 'sqlite'
+                ? "strftime('%s', fecha_resolucion) - strftime('%s', fecha_radicacion)"
+                : 'TIMESTAMPDIFF(SECOND, fecha_radicacion, fecha_resolucion)';
             $queryProm = DB::table('solicitudes')
                 ->where('estado', EstadoSolicitud::APROBADA->value)
                 ->whereNotNull('fecha_resolucion')
                 ->whereNotNull('fecha_radicacion')
-                ->selectRaw(
-                    'proceso_id, AVG(TIMESTAMPDIFF(SECOND, fecha_radicacion, fecha_resolucion)) as promedio_seg'
-                )
+                ->selectRaw("proceso_id, AVG({$duracion}) as promedio_seg")
                 ->groupBy('proceso_id');
 
             if ($desde) {
@@ -93,17 +94,20 @@ final class ActividadPorProcesoReporte implements GeneradorReporte
             }
             $promedios = $queryProm->pluck('promedio_seg', 'proceso_id');
 
+            // Sin movimientos en el período el reporte está vacío; los vigentes son una foto actual.
+            $sinActividad = $radicadas->isEmpty() && $actualizaciones->isEmpty() && $promedios->isEmpty();
+
             // ── 6. Ensamblar filas ────────────────────────────────────────────
-            $filas       = [];
+            $filas = [];
             $totVigentes = 0;
-            $totRad      = 0;
-            $totActu     = 0;
+            $totRad = 0;
+            $totActu = 0;
 
             foreach ($procesos as $proceso) {
-                $v  = (int) ($vigentes[$proceso->id]      ?? 0);
-                $r  = (int) ($radicadas[$proceso->id]     ?? 0);
-                $a  = (int) ($actualizaciones[$proceso->id] ?? 0);
-                $ps = $promedios[$proceso->id]            ?? null;
+                $v = (int) ($vigentes[$proceso->id] ?? 0);
+                $r = (int) ($radicadas[$proceso->id] ?? 0);
+                $a = (int) ($actualizaciones[$proceso->id] ?? 0);
+                $ps = $promedios[$proceso->id] ?? null;
 
                 $promLabel = $ps !== null
                     ? $this->formatearSegundos((int) round((float) $ps))
@@ -112,32 +116,32 @@ final class ActividadPorProcesoReporte implements GeneradorReporte
                 $filas[] = [$proceso->nombre, $v, $r, $a, $promLabel];
 
                 $totVigentes += $v;
-                $totRad      += $r;
-                $totActu     += $a;
+                $totRad += $r;
+                $totActu += $a;
             }
 
             // Fila de totales al final
             $filas[] = ['TOTALES', $totVigentes, $totRad, $totActu, '—'];
 
             $indicadores = [
-                'total_procesos'   => $procesos->count(),
-                'total_vigentes'   => $totVigentes,
-                'total_radicadas'  => $totRad,
+                'total_procesos' => $procesos->count(),
+                'total_vigentes' => $totVigentes,
+                'total_radicadas' => $totRad,
                 'total_actualizaciones' => $totActu,
-                'periodo'          => $filtros->periodoDescripcion(),
-                'generado_en'      => now()->timezone('America/Bogota')->format('d/m/Y H:i'),
+                'periodo' => $filtros->periodoDescripcion(),
+                'generado_en' => now()->timezone('America/Bogota')->format('d/m/Y H:i'),
             ];
 
             return new ResultadoReporte(
                 titulo: 'Actividad por Proceso',
                 columnas: ['Proceso', 'Docs. Vigentes', 'Solicitudes Radicadas', 'Actualizaciones', 'Tiempo Prom. Aprobación'],
-                filas: $filas,
+                filas: $sinActividad ? [] : $filas,
                 indicadores: $indicadores,
                 metadatos: [],
                 filtros: $filtros,
             );
         } catch (\Throwable $e) {
-            throw FalloGeneracionReporte::porCausa('ActividadPorProceso: ' . $e->getMessage(), $e);
+            throw FalloGeneracionReporte::porCausa('ActividadPorProceso: '.$e->getMessage(), $e);
         }
     }
 
@@ -147,7 +151,7 @@ final class ActividadPorProcesoReporte implements GeneradorReporte
         if ($segundos <= 0) {
             return '< 1h';
         }
-        $dias  = intdiv($segundos, 86400);
+        $dias = intdiv($segundos, 86400);
         $horas = intdiv($segundos % 86400, 3600);
 
         if ($dias > 0) {

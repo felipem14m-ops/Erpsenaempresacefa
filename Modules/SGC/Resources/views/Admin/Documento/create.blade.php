@@ -116,7 +116,7 @@
                                 <label class="form-label small fw-semibold text-secondary mb-1" style="font-size: 13px;">
                                     Tipo Documental <span class="text-danger">*</span>
                                 </label>
-                                <select name="tipo_doc_id" class="form-select rounded-3 py-2 px-3 bg-white border" style="font-size: 13.5px; border-color: #e2e8f0;" required>
+                                <select name="tipo_doc_id" id="selectTipo" class="form-select rounded-3 py-2 px-3 bg-white border" style="font-size: 13.5px; border-color: #e2e8f0;" required>
                                     <option value="">Seleccione un </option>
                                     @foreach($tiposDoc as $tipo)
                                         <option value="{{ $tipo->id }}" {{ old('tipo_doc_id') == $tipo->id ? 'selected' : '' }}>
@@ -187,7 +187,7 @@
                         <a href="{{ route('sgc.documentos.index') }}" class="btn btn-outline-secondary rounded-3 px-4 py-2 fw-semibold" style="font-size: 13.5px;">
                             Cancelar
                         </a>
-                        <button type="submit" class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-sm" style="background-color: #39A900; border: none; font-size: 13.5px;">
+                        <button type="submit" class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-sm" style="background-color: #2E6F40; border: none; font-size: 13.5px;">
                             Registrar Documento
                         </button>
                     </div>
@@ -206,7 +206,7 @@
                         <!-- Drag & Drop Area con Borde Verde Punteado -->
                         <div id="dropzoneDocumento" 
                              class="dropzone-area p-4 rounded-4 text-center d-flex flex-column align-items-center justify-content-center position-relative" 
-                             style="border: 2px dashed #86efac; background-color: #f8fafc; min-height: 220px; cursor: pointer; transition: all 0.25s ease;">
+                             style="border: 2px dashed #B7D3BF; background-color: #f8fafc; min-height: 220px; cursor: pointer; transition: all 0.25s ease;">
                             
                             <!-- Input File Real Oculto -->
                             <input type="file" name="archivo" id="fileDocumento" class="d-none" accept=".xlsx,.docx,.pdf" required>
@@ -214,7 +214,7 @@
                             <!-- Estado 1: Inicial / Vacío -->
                             <div id="dropzoneContentIdle" class="d-flex flex-column align-items-center justify-content-center">
                                 <div class="rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px; background-color: transparent;">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="#22c55e" class="bi bi-cloud-arrow-up" viewBox="0 0 16 16">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="#2E6F40" class="bi bi-cloud-arrow-up" viewBox="0 0 16 16">
                                         <path fill-rule="evenodd" d="M7.646 5.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 6.707V10.5a.5.5 0 0 1-1 0V6.707L6.354 7.854a.5.5 0 1 1-.708-.708z"/>
                                         <path d="M4.406 3.342A5.53 5.53 0 0 1 8 2c2.69 0 4.923 2 5.166 4.579C14.758 6.804 16 8.137 16 9.773 16 11.569 14.502 13 12.687 13H3.781C1.708 13 0 11.366 0 9.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383m.653.757c-.757.653-1.153 1.44-1.153 2.056v.448l-.445.049C2.064 6.805 1 7.952 1 9.318 1 10.785 2.23 12 3.781 12h8.906C13.98 12 15 10.988 15 9.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 4.825 10.328 3 8 3a4.53 4.53 0 0 0-2.941 1.1z"/>
                                     </svg>
@@ -226,7 +226,7 @@
 
                             <!-- Estado 2: Archivo Seleccionado Preview -->
                             <div id="dropzoneContentSelected" class="d-none flex-column align-items-center justify-content-center w-100 py-2">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px; background-color: #eaf8ea; color: #39A900;">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px; background-color: #EAF2EC; color: #2E6F40;">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-file-earmark-check-fill" viewBox="0 0 16 16">
                                         <path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1m1.354 4.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708.708"/>
                                     </svg>
@@ -242,14 +242,14 @@
                     </div>
 
                     <!-- Callout de Seguridad: Documentos Seguros -->
-                    <div class="rounded-3 p-3 mt-4 d-flex align-items-start gap-2" style="background-color: #f0fdf4; border: 1px solid #dcfce7;">
+                    <div class="rounded-3 p-3 mt-4 d-flex align-items-start gap-2" style="background-color: #EAF2EC; border: 1px solid #EAF2EC;">
                         <div class="flex-shrink-0 text-success pt-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#16a34a" class="bi bi-lock-fill" viewBox="0 0 16 16">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#2E6F40" class="bi bi-lock-fill" viewBox="0 0 16 16">
                                 <path d="M8 1a2 2 0 0 0-2 2v4H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2m0 1a1 1 0 0 1 1 1v4H7V3a1 1 0 0 1 1-1"/>
                             </svg>
                         </div>
                         <div>
-                            <strong class="d-block" style="color: #15803d; font-size: 13px;">Documentos Seguros</strong>
+                            <strong class="d-block" style="color: #2E6F40; font-size: 13px;">Documentos Seguros</strong>
                             <p class="mb-0 text-secondary" style="font-size: 11.5px; line-height: 1.45;">
                                 El sistema restringe la descarga pública de borradores sin su debida firma digital y marca de agua oficial de SENA.
                             </p>
@@ -314,13 +314,20 @@
 
             inputCodigo.placeholder = 'Generando código...';
 
-            fetch(`{{ route('sgc.documentos.siguiente-codigo') }}?area_id=${areaId}`)
+            const selectTipo = document.getElementById('selectTipo');
+            if (!areaId || !selectProceso.value || !selectTipo.value) {
+                inputCodigo.value = '';
+                inputCodigo.placeholder = 'Seleccione proceso, área y tipo...';
+                return;
+            }
+
+            fetch(`{{ route('sgc.documentos.siguiente-codigo') }}?proceso_id=${selectProceso.value}&area_id=${areaId}&tipo_doc_id=${selectTipo.value}`)
                 .then(res => res.json())
                 .then(data => {
                     if (data.success && data.codigo) {
                         inputCodigo.value = data.codigo;
                         if (codigoHelp) {
-                            codigoHelp.innerHTML = `<span class="text-success fw-semibold">✓ Código autogenerado: <strong>${data.codigo}</strong> (Siglas de área + correlativo único).</span>`;
+                            codigoHelp.innerHTML = `<span class="text-success fw-semibold">✓ Código autogenerado: <strong>${sgcEscapar(data.codigo)}</strong> (Proceso - Área - Tipo - Consecutivo).</span>`;
                         }
                     }
                 })
@@ -330,6 +337,9 @@
         }
 
         if (selectArea) {
+            document.getElementById('selectTipo').addEventListener('change', function () {
+                cargarCodigoSegunArea(selectArea.value);
+            });
             selectArea.addEventListener('change', function () {
                 cargarCodigoSegunArea(this.value);
             });
@@ -383,8 +393,8 @@
                 dropzone.addEventListener(eventName, function (e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    dropzone.style.borderColor = '#22c55e';
-                    dropzone.style.backgroundColor = '#f0fdf4';
+                    dropzone.style.borderColor = '#2E6F40';
+                    dropzone.style.backgroundColor = '#EAF2EC';
                 }, false);
             });
 
@@ -392,7 +402,7 @@
                 dropzone.addEventListener(eventName, function (e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    dropzone.style.borderColor = '#86efac';
+                    dropzone.style.borderColor = '#B7D3BF';
                     dropzone.style.backgroundColor = '#f8fafc';
                 }, false);
             });

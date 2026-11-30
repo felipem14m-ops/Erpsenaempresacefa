@@ -9,6 +9,7 @@ use Modules\SGC\DTOs\ArchivoExportado;
 use Modules\SGC\DTOs\FiltrosReporte;
 use Modules\SGC\DTOs\ResultadoReporte;
 use Modules\SGC\Enums\FormatoExportacion;
+use Modules\SGC\Enums\TipoReporte;
 use Modules\SGC\Exceptions\FalloGeneracionReporte;
 use Modules\SGC\Exceptions\FormatoNoPermitidoParaReporte;
 use Modules\SGC\Exceptions\ReporteSinDatos;
@@ -70,7 +71,7 @@ final class ServicioReportes
     {
         // 1. Validar que el formato sea permitido para este tipo de reporte
         if (! $filtros->tipo->permiteFormato($filtros->formato)) {
-            throw $filtros->tipo === \Modules\SGC\Enums\TipoReporte::AUDITORIA_DOCUMENTAL
+            throw $filtros->tipo === TipoReporte::AUDITORIA_DOCUMENTAL
                 ? FormatoNoPermitidoParaReporte::soloAuditoriaPdf()
                 : FormatoNoPermitidoParaReporte::crear($filtros->formato->value, $filtros->tipo->value);
         }
@@ -89,7 +90,7 @@ final class ServicioReportes
         };
 
         // 4. Calcular hash y código de verificación para el registro
-        $hash   = $resultado->calcularHash();
+        $hash = $resultado->calcularHash();
         $codigo = $this->firma->calcularCodigoVerificacion($hash);
 
         // 5. Persistir registro inmutable
@@ -109,16 +110,16 @@ final class ServicioReportes
     {
         try {
             return $this->exportar($filtros);
-        } catch (ReporteSinDatos | FormatoNoPermitidoParaReporte $e) {
+        } catch (ReporteSinDatos|FormatoNoPermitidoParaReporte $e) {
             // Estas excepciones son de dominio/validación; no son fallos internos
             throw $e;
         } catch (\Throwable $e) {
             Log::error('[SGC] Error al exportar reporte', [
-                'tipo'    => $filtros->tipo->value,
+                'tipo' => $filtros->tipo->value,
                 'formato' => $filtros->formato->value,
                 'usuario' => auth()->id(),
-                'error'   => $e->getMessage(),
-                'trace'   => $e->getTraceAsString(),
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             $this->persistirRegistro($filtros, '', '', 'fallido');
@@ -139,7 +140,7 @@ final class ServicioReportes
     ): void {
         try {
             // Si código está vacío (fallo), generamos uno temporal no colisionable
-            $codigoFinal = $codigo ?: ('FAIL-' . substr(uniqid('', true), -8));
+            $codigoFinal = $codigo ?: ('FAIL-'.substr(uniqid('', true), -8));
 
             ReporteGenerado::crear(
                 tipo: $filtros->tipo->value,
@@ -151,14 +152,14 @@ final class ServicioReportes
                 resultado: $resultado,
             );
         } catch (\Throwable $e) {
-            Log::error('[SGC] No se pudo persistir ReporteGenerado: ' . $e->getMessage());
+            Log::error('[SGC] No se pudo persistir ReporteGenerado: '.$e->getMessage());
         }
     }
 
     /**
      * Registra el evento en la bitácora SGC usando el mecanismo existente.
      *
-     * @param  array<string, mixed> $extras
+     * @param  array<string, mixed>  $extras
      */
     private function registrarBitacora(
         string $accion,
@@ -183,7 +184,7 @@ final class ServicioReportes
                 modulo: 'SGC',
             );
         } catch (\Throwable $e) {
-            Log::error('[SGC] Error registrando bitácora de reporte: ' . $e->getMessage());
+            Log::error('[SGC] Error registrando bitácora de reporte: '.$e->getMessage());
         }
     }
 }

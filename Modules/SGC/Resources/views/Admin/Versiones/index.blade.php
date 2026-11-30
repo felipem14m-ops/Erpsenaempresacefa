@@ -29,7 +29,7 @@
             <!-- Botón Exportar Excel/CSV -->
             <a href="{{ route('sgc.versiones.export.excel', request()->all()) }}" 
                class="btn btn-outline-success bg-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-xs" 
-               style="border-color: #39A900; color: #2b8000; font-size: 13px;" 
+               style="border-color: #2E6F40; color: #2E6F40; font-size: 13px;" 
                title="Exportar listado a Excel / CSV">
                 <i class="fas fa-file-excel"></i>
                 <span class="d-none d-sm-inline">Exportar</span>
@@ -38,10 +38,9 @@
             <!-- Botón Registrar Nueva Versión -->
             <button type="button" 
                     class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" 
-                    style="background-color: #39A900; border: none; font-size: 13px;" 
+                    style="background-color: #2E6F40; border: none; font-size: 13px;" 
                     data-bs-toggle="modal" 
                     data-bs-target="#modalNuevaVersion">
-                <i class="fas fa-plus-circle"></i>
                 <span>+ Nueva Versión</span>
             </button>
         </div>
@@ -56,7 +55,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border rounded-4 p-3.5 bg-white shadow-xs h-100" style="padding: 18px 20px;">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #f0faf0; color: #39A900; border: 1px solid rgba(57, 169, 0, 0.15);">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #EAF2EC; color: #2E6F40; border: 1px solid rgba(46, 111, 64, 0.15);">
                         <i class="fas fa-code-fork fs-5"></i>
                     </div>
                     <div>
@@ -72,7 +71,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border rounded-4 p-3.5 bg-white shadow-xs h-100" style="padding: 18px 20px;">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #eaf8ea; color: #2b8000; border: 1px solid rgba(43, 128, 0, 0.15);">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #EAF2EC; color: #2E6F40; border: 1px solid rgba(43, 128, 0, 0.15);">
                         <i class="fas fa-circle-check fs-5"></i>
                     </div>
                     <div>
@@ -104,7 +103,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border rounded-4 p-3.5 bg-white shadow-xs h-100" style="padding: 18px 20px;">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #f0f9ff; color: #0284c7; border: 1px solid rgba(2, 132, 199, 0.15);">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #EDF1F7; color: #1A2B4C; border: 1px solid rgba(2, 132, 199, 0.15);">
                         <i class="fas fa-clock-rotate-left fs-5"></i>
                     </div>
                     <div>
@@ -160,7 +159,7 @@
 
                 <!-- Botón Buscar -->
                 <div class="col-12 col-sm-4 col-md-2 col-lg-2">
-                    <button type="submit" class="btn text-white w-100 fw-semibold rounded-3 d-flex align-items-center justify-content-center gap-2" style="background-color: #39A900; border: none; height: 38px;">
+                    <button type="submit" class="btn text-white w-100 fw-semibold rounded-3 d-flex align-items-center justify-content-center gap-2" style="background-color: #2E6F40; border: none; height: 38px;">
                         <span>Buscar</span>
                     </button>
                 </div>
@@ -207,8 +206,8 @@
                             // Determinar badge semántico del Tipo de Cambio
                             $descLower = strtolower($v->descripcion_cambio ?? '');
                             $tipoCambioBadge = 'Cambio de estado';
-                            $tipoCambioBg = '#eaf8ea';
-                            $tipoCambioColor = '#2b8000';
+                            $tipoCambioBg = '#EAF2EC';
+                            $tipoCambioColor = '#2E6F40';
 
                             if (str_contains($descLower, 'corrección') || str_contains($descLower, 'correccion') || str_contains($descLower, 'ortográfic') || str_contains($descLower, 'ajuste')) {
                                 $tipoCambioBadge = 'Corrección';
@@ -216,8 +215,8 @@
                                 $tipoCambioColor = '#b45309';
                             } elseif (str_contains($descLower, 'flujograma') || str_contains($descLower, 'actualización') || str_contains($descLower, 'contenido') || str_contains($descLower, 'borrador') || $v->estado === 'borrador') {
                                 $tipoCambioBadge = 'Actualización';
-                                $tipoCambioBg = '#e0f2fe';
-                                $tipoCambioColor = '#0369a1';
+                                $tipoCambioBg = '#EDF1F7';
+                                $tipoCambioColor = '#1A2B4C';
                             } elseif ($v->numero_version === '1.0' || str_contains($descLower, 'inicial') || str_contains($descLower, 'creación')) {
                                 $tipoCambioBadge = 'Creación inicial';
                                 $tipoCambioBg = '#f1f5f9';
@@ -231,14 +230,14 @@
                             $fechaDisplay = $fechaObj->format('d') . '-' . $mes . '-' . $fechaObj->format('Y');
 
                             $autorNombre = $v->publicador->nombre_completo 
-                                ?? ($v->creador->nombre_completo ?? ($v->creador->nombre_usuario ?? 'Sandra Perdomo'));
+                                ?? ($v->creador->nombre_completo ?? ($v->creador->nombre_usuario ?? 'No registrado'));
                         @endphp
                         <tr>
                             <!-- 1. Código (con Tipo de Documento) -->
                             <td class="ps-4 py-3 text-nowrap">
                                 @if($doc)
                                     <div class="d-inline-flex align-items-center gap-1.5">
-                                        <span class="badge px-2 py-0.5 fw-bold font-monospace" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11.5px;">
+                                        <span class="sgc-code-badge">
                                             {{ $doc->codigo }}
                                         </span>
                                         @if($doc->tipoDoc)
@@ -265,7 +264,7 @@
 
                             <!-- 2. Versión (Imagen 1) -->
                             <td class="py-3 text-center">
-                                <span class="badge px-2.5 py-1 fw-bold rounded-pill" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12px;">
+                                <span class="badge px-2.5 py-1 fw-bold rounded-pill" style="background-color: #EAF2EC; color: #2E6F40; border: 1px solid #B7D3BF; font-size: 12px;">
                                     V.{{ $v->numero_version }}
                                 </span>
                             </td>
@@ -343,7 +342,7 @@
                                     </div>
                                     <h6 class="fw-bold text-dark mb-1">No se encontraron versiones</h6>
                                     <p class="text-muted small mb-2">No hay registros que coincidan con los filtros aplicados.</p>
-                                    <a href="{{ route('sgc.versiones.index') }}" class="btn btn-sm text-white px-3 py-1.5 rounded-3 fw-semibold" style="background-color: #39A900; font-size: 12px;">
+                                    <a href="{{ route('sgc.versiones.index') }}" class="btn btn-sm text-white px-3 py-1.5 rounded-3 fw-semibold" style="background-color: #2E6F40; font-size: 12px;">
                                         Restablecer
                                     </a>
                                 </div>
@@ -375,7 +374,7 @@
         <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
             <div class="modal-header bg-light border-bottom px-4 py-3">
                 <div class="d-flex align-items-center gap-2.5">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 36px; height: 36px; background-color: #39A900;">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 36px; height: 36px; background-color: #2E6F40;">
                         <i class="fas fa-circle-info fs-6"></i>
                     </div>
                     <div>
@@ -399,7 +398,7 @@
                 <span class="text-muted small">SGC • Control de Versiones Oficiales</span>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-secondary rounded-3 px-3 py-2 fw-semibold" data-bs-dismiss="modal">Cerrar</button>
-                    <a href="#" id="det_btn_download" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2" style="background-color: #39A900; border: none;">
+                    <a href="#" id="det_btn_download" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2" style="background-color: #2E6F40; border: none;">
                         <i class="fas fa-download"></i>
                         <span>Descargar Archivo</span>
                     </a>
@@ -419,7 +418,7 @@
                 @csrf
                 <div class="modal-header bg-light border-bottom px-4 py-3">
                     <div class="d-flex align-items-center gap-2.5">
-                        <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 36px; height: 36px; background-color: #39A900;">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 36px; height: 36px; background-color: #2E6F40;">
                             <i class="fas fa-file-arrow-up fs-6"></i>
                         </div>
                         <div>
@@ -508,7 +507,7 @@
 
                 <div class="modal-footer bg-light border-top px-4 py-3 d-flex justify-content-end gap-2">
                     <button type="button" class="btn btn-secondary rounded-3 px-3 py-2 fw-semibold" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2" style="background-color: #39A900; border: none;">
+                    <button type="submit" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2" style="background-color: #2E6F40; border: none;">
                         <i class="fas fa-check"></i>
                         <span>Guardar y Publicar</span>
                     </button>
@@ -544,11 +543,12 @@
                     return;
                 }
 
-                const v = data.version;
+                const v = sgcEscapar(data.version);
                 const d = v.documento;
 
-                subtitle.innerText = `${d.codigo} • ${d.nombre} (V.${v.numero_version})`;
-                btnDownload.href = v.download_url;
+                // textContent no interpreta HTML: aquí se usan los datos originales.
+                subtitle.textContent = `${data.version.documento.codigo} • ${data.version.documento.nombre} (V.${data.version.numero_version})`;
+                btnDownload.href = data.version.download_url;
 
                 body.innerHTML = `
                     <div class="row g-3">
@@ -635,13 +635,4 @@
         }
     }
 </script>
-
-<style>
-    .shadow-xs {
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    }
-    .table-hover tbody tr:hover {
-        background-color: rgba(57, 169, 0, 0.02) !important;
-    }
-</style>
 @endsection

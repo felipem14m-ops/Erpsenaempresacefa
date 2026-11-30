@@ -6,7 +6,6 @@ namespace Modules\SGC\Policies;
 
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
-use Modules\SGC\Enums\EstadoSolicitud;
 use Modules\SGC\Models\Solicitud;
 
 final class SolicitudPolicy
@@ -37,7 +36,7 @@ final class SolicitudPolicy
     {
         if ($user->rol_id === 1 || $user->hasSuperAdmin()) {
             if (in_array($ability, ['resolver', 'evaluar'])) {
-                return nul;
+                return null;
             }
 
             return true;

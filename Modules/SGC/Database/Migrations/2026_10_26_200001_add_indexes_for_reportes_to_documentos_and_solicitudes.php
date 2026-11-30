@@ -113,10 +113,10 @@ return new class extends Migration
     private function hasIndex(string $table, string $indexName): bool
     {
         try {
-            $indexes = \DB::select("SHOW INDEX FROM `{$table}` WHERE Key_name = ?", [$indexName]);
+            $indexes = DB::select("SHOW INDEX FROM `{$table}` WHERE Key_name = ?", [$indexName]);
 
             return ! empty($indexes);
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return false;
         }
     }

@@ -276,7 +276,7 @@
         $vActual = $versionActual ?? ($documento->versionVigente ?? $documento->versionActual);
         $rawVer = trim((string) ($vActual?->numero_version ?? '1.0'));
         $cleanVer = ltrim($rawVer, 'vV.');
-        $dispVersion = 'V.' . $cleanVer;
+        $dispVersion = $formattedVer ?? 'V.' . $cleanVer;
         
         $dtPub = $documento->fecha_publicacion ?? ($documento->fecha_elaboracion ?? $documento->creado_en);
         $fechaPub = $dtPub ? \Carbon\Carbon::parse($dtPub)->format('d/m/Y') : date('d/m/Y');
@@ -291,7 +291,7 @@
     @endphp
 
     <div class="watermark">
-        {{ $estadoStr === 'obsoleto' ? 'DOCUMENTO OBSOLETO' : 'DOCUMENTO CONTROLADO' }}
+        {{ $estadoStr === 'obsoleto' ? 'DOCUMENTO OBSOLETO' : 'COPIA CONTROLADA' }}
     </div>
 
     <!-- Encabezado Institucional Oficial SENA -->
@@ -398,11 +398,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td><strong>{{ $dispVersion }}</strong></td>
-                    <td>{{ $fechaPub }}</td>
-                    <td><span class="badge badge-vigente">VIGENTE</span></td>
-                    <td>Versión inicial aprobada y registrada en el Listado Maestro oficial.</td>
-                    <td>Responsable de Calidad SGC</td>
+                    <td colspan="5" style="text-align: center;">No hay versiones publicadas.</td>
                 </tr>
             @endforelse
         </tbody>

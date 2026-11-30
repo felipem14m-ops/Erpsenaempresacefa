@@ -8,7 +8,6 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Modules\SGC\Models\Bitacora;
 use Modules\SGC\Models\Documento;
-use Modules\SGC\Models\Solicitud;
 
 final class MarcarDocumentoObsoleto
 {

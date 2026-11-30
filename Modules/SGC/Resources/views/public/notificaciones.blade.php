@@ -34,7 +34,7 @@
                 @endphp
                 <div class="list-group-item px-4 py-3 border-bottom {{ $bgClass }} d-flex align-items-center justify-content-between gap-3 transition-all">
                     <div class="d-flex align-items-start gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 mt-1" style="width: 38px; height: 38px; background-color: rgba(57,169,0,0.1); color: {{ $n->icon_color }}; font-size: 15px;">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 mt-1" style="width: 38px; height: 38px; background-color: rgba(46, 111, 64,0.1); color: {{ $n->icon_color }}; font-size: 15px;">
                             <i class="{{ $n->icon_class }}"></i>
                         </div>
                         <div>
@@ -52,7 +52,7 @@
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         @if($n->url_destino)
-                            <a href="{{ $n->url_destino }}" class="btn btn-sm btn-outline-primary rounded-3 px-3 py-1.5" style="font-size: 12px;" onclick="clickNotificacion({{ $n->id }}, '{{ $n->url_destino }}')">
+                            <a href="{{ $n->url_destino }}" class="btn btn-sm btn-outline-primary rounded-3 px-3 py-1.5" style="font-size: 12px;" onclick="event.preventDefault(); clickNotificacion({{ $n->id }}, this.href)">
                                 Ver Detalle
                             </a>
                         @endif
@@ -69,7 +69,7 @@
 
         @if($notificaciones->hasPages())
             <div class="card-footer bg-white border-top p-3 d-flex justify-content-center">
-                {{ $notificaciones->links() }}
+                {{ $notificaciones->links('sgc::layouts.partials.pagination') }}
             </div>
         @endif
     </div>

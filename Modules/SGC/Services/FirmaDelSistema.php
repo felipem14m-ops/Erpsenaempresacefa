@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\SGC\Services;
 
-use Illuminate\Support\Str;
-
 /**
  * FirmaDelSistema
  * Genera el sello de integridad para reportes de auditoría.
  *
- * LIMITACIÓN HONESTA (documentada en SGC_REPORTES_CAMBIOS.md):
+ * LIMITACIÓN HONESTA:
  * Este sello NO es una firma electrónica certificada. Es un hash SHA-256
  * del contenido del reporte más un código de verificación derivado de HMAC-SHA256.
  * Las restricciones de permisos del PDF son una barrera de uso, NO una garantía
@@ -22,7 +20,7 @@ final class FirmaDelSistema
     /**
      * Calcula el hash SHA-256 del contenido del reporte.
      *
-     * @param  array<string, mixed> $contenido Datos del reporte (filtros + filas + indicadores)
+     * @param  array<string, mixed>  $contenido  Datos del reporte (filtros + filas + indicadores)
      */
     public function calcularHash(array $contenido): string
     {
@@ -36,7 +34,7 @@ final class FirmaDelSistema
      */
     public function calcularCodigoVerificacion(string $hash): string
     {
-        $clave = config('sgc.reportes.firma_key', config('app.key', 'fallback-key'));
+        $clave = config('sgc.reportes.firma_key') ?: config('app.key');
 
         // Si la clave tiene el prefijo "base64:" de Laravel, la decodificamos
         if (str_starts_with((string) $clave, 'base64:')) {
@@ -46,7 +44,7 @@ final class FirmaDelSistema
         $hmac = hash_hmac('sha256', $hash, (string) $clave);
 
         // Tomamos los primeros 16 caracteres del hex y los formateamos como XXXX-XXXX-XXXX
-        $raw  = strtoupper(substr($hmac, 0, 12));
+        $raw = strtoupper(substr($hmac, 0, 12));
 
         return sprintf('%s-%s-%s', substr($raw, 0, 4), substr($raw, 4, 4), substr($raw, 8, 4));
     }
@@ -60,7 +58,7 @@ final class FirmaDelSistema
             "Generado por: {$usuario}",
             "Fecha: {$fechaHora}",
             "Cód. Verificación: {$codigo}",
-            "SHA-256: " . strtoupper(substr($hash, 0, 16)) . '…',
+            'SHA-256: '.strtoupper(substr($hash, 0, 16)).'…',
         ]);
     }
 }

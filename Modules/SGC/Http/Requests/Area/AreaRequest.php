@@ -23,7 +23,7 @@ class AreaRequest extends FormRequest
 
     /**
      * rules
-     * Esto sirve para definir las reglas de validación (código único, nombre, proceso asociado) para crear o editar un área.
+     * Esto sirve para definir las reglas de validación (código único, nombre, proceso asociado, imagen opcional) para crear o editar un área.
      */
     public function rules(): array
     {
@@ -34,6 +34,7 @@ class AreaRequest extends FormRequest
             'nombre' => 'required|string|max:100',
             'proceso_id' => 'required|exists:procesos,id',
             'activo' => 'nullable|boolean',
+            'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 
@@ -51,6 +52,9 @@ class AreaRequest extends FormRequest
             'nombre.max' => 'El nombre del área no puede superar los 100 caracteres.',
             'proceso_id.required' => 'Debe seleccionar el proceso al que pertenece esta área.',
             'proceso_id.exists' => 'El proceso seleccionado no es válido en el sistema.',
+            'imagen.image' => 'El archivo cargado debe ser una imagen válida.',
+            'imagen.mimes' => 'Solo se aceptan imágenes en formato JPG, PNG o WebP.',
+            'imagen.max' => 'La imagen no puede superar los 2 MB de tamaño.',
         ];
     }
 }

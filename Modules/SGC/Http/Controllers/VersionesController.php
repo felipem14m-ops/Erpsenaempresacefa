@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Modules\SGC\Enums\EstadoDocumento;
 use Modules\SGC\Models\Area;
 use Modules\SGC\Models\Bitacora;
 use Modules\SGC\Models\Documento;
@@ -57,55 +58,14 @@ class VersionesController extends Controller
             ->orderBy('creado_en', 'desc')
             ->orderBy('id', 'desc');
 
-        // Filtro por búsqueda textual
-        if (! empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('numero_version', 'LIKE', "%{$search}%")
-                    ->orWhere('descripcion_cambio', 'LIKE', "%{$search}%")
-                    ->orWhere('archivo_nombre', 'LIKE', "%{$search}%")
-                    ->orWhereHas('documento', function ($d) use ($search) {
-                        $d->where('codigo', 'LIKE', "%{$search}%")
-                            ->orWhere('nombre', 'LIKE', "%{$search}%");
-                    })
-                    ->orWhereHas('publicador', function ($u) use ($search) {
-                        $u->where('nombre_completo', 'LIKE', "%{$search}%")
-                            ->orWhere('nombre_usuario', 'LIKE', "%{$search}%");
-                    });
-            });
-        }
-
-        // Filtro por Estado
-        if (! empty($estado) && $estado !== 'all') {
-            $query->where('estado', $estado);
-        }
-
-        // Filtros por taxonomía documental
-        if (! empty($procesoId) && $procesoId !== 'all') {
-            $query->whereHas('documento', function ($d) use ($procesoId) {
-                $d->where('proceso_id', $procesoId);
-            });
-        }
-
-        if (! empty($areaId) && $areaId !== 'all') {
-            $query->whereHas('documento', function ($d) use ($areaId) {
-                $d->where('area_id', $areaId);
-            });
-        }
-
-        if (! empty($tipoDocId) && $tipoDocId !== 'all') {
-            $query->whereHas('documento', function ($d) use ($tipoDocId) {
-                $d->where('tipo_doc_id', $tipoDocId);
-            });
-        }
-
-        // Filtro por Fecha
-        if (! empty($fecha)) {
-            try {
-                $parsedDate = Carbon::parse($fecha)->format('Y-m-d');
-                $query->whereDate('creado_en', $parsedDate);
-            } catch (\Exception $e) {
-            }
-        }
+        $query->filtrar([
+            'search' => $search,
+            'estado' => $estado,
+            'proceso_id' => $procesoId,
+            'area_id' => $areaId,
+            'tipo_doc_id' => $tipoDocId,
+            'fecha' => $fecha,
+        ]);
 
         $versiones = $query->paginate(10)->withQueryString();
 
@@ -191,34 +151,18 @@ class VersionesController extends Controller
         $fechaHasta = $request->get('fecha_hasta', '');
 
         // Obtener documento solicitado o el primero disponible
-        $documento = null;
-        if ($documentoId) {
-            $documento = Documento::with([
-                'proceso',
-                'area',
-                'tipoDoc',
-                'responsable',
-                'versionActual',
-                'versiones' => function ($q) {
-                    $q->with(['creador', 'publicador'])->orderBy('creado_en', 'desc')->orderBy('id', 'desc');
-                },
-                'historialEstados.usuario',
-            ])->find($documentoId);
-        }
-
-        if (! $documento) {
-            $documento = Documento::with([
-                'proceso',
-                'area',
-                'tipoDoc',
-                'responsable',
-                'versionActual',
-                'versiones' => function ($q) {
-                    $q->with(['creador', 'publicador'])->orderBy('creado_en', 'desc')->orderBy('id', 'desc');
-                },
-                'historialEstados.usuario',
-            ])->first();
-        }
+        $consulta = Documento::with([
+            'proceso',
+            'area',
+            'tipoDoc',
+            'responsable',
+            'versionActual',
+            'versiones' => function ($q) {
+                $q->with(['creador', 'publicador'])->orderBy('creado_en', 'desc')->orderBy('id', 'desc');
+            },
+            'historialEstados.usuario',
+        ]);
+        $documento = ($documentoId ? (clone $consulta)->find($documentoId) : null) ?? $consulta->first();
 
         $documentosList = Documento::orderBy('codigo')->get();
 
@@ -234,14 +178,14 @@ class VersionesController extends Controller
                 $mes = $mesesEs[$fechaObj->format('M')] ?? $fechaObj->format('M');
                 $fechaFormateada = $fechaObj->format('d').'-'.$mes.'-'.$fechaObj->format('Y, h:i A');
 
-                $autorNombre = $v->publicador->nombre_completo ?? ($v->creador->nombre_completo ?? ($v->creador->nombre_usuario ?? 'Sandra Perdomo'));
-                $autorRol = ($v->publicador_id || $v->estado === 'vigente') ? 'Resp. Calidad' : 'Líder';
+                $autorNombre = $v->publicador->nombre_completo ?? ($v->creador->nombre_completo ?? ($v->creador->nombre_usuario ?? 'No registrado'));
+                $autorRol = ($v->publicado_por || $v->estado === EstadoDocumento::VIGENTE) ? 'Resp. Calidad' : 'Líder';
 
                 // Determinar el tipo de cambio y estilos
                 $tipoBadge = 'Cambio de estado';
                 $dotColor = 'green';
-                $badgeBg = '#eaf8ea';
-                $badgeText = '#2b8000';
+                $badgeBg = '#EAF2EC';
+                $badgeText = '#2E6F40';
 
                 $descLower = strtolower($v->descripcion_cambio);
                 if (str_contains($descLower, 'corrección') || str_contains($descLower, 'correccion') || str_contains($descLower, 'ortográfic') || str_contains($descLower, 'ajuste menor')) {
@@ -249,21 +193,22 @@ class VersionesController extends Controller
                     $dotColor = 'orange';
                     $badgeBg = '#fef3c7';
                     $badgeText = '#b45309';
-                } elseif (str_contains($descLower, 'flujograma') || str_contains($descLower, 'actualización') || str_contains($descLower, 'contenido') || str_contains($descLower, 'borrador') || $v->estado === 'borrador') {
+                } elseif (str_contains($descLower, 'flujograma') || str_contains($descLower, 'actualización') || str_contains($descLower, 'contenido') || str_contains($descLower, 'borrador') || $v->estado === EstadoDocumento::BORRADOR) {
                     $tipoBadge = 'Actualización de contenido';
                     $dotColor = 'blue';
-                    $badgeBg = '#e0f2fe';
-                    $badgeText = '#0369a1';
+                    $badgeBg = '#EDF1F7';
+                    $badgeText = '#1A2B4C';
                 } elseif ($v->numero_version === '1.0' || str_contains($descLower, 'inicial') || str_contains($descLower, 'creación')) {
                     $tipoBadge = 'Creación inicial';
                     $dotColor = 'green';
-                    $badgeBg = '#eaf8ea';
-                    $badgeText = '#2b8000';
+                    $badgeBg = '#EAF2EC';
+                    $badgeText = '#2E6F40';
                 }
 
                 $timelineEvents->push([
                     'id' => $v->id,
-                    'version_label' => 'Versión '.$v->numero_version.($v->estado === 'borrador' ? '-Draft' : ''),
+                    'version_label' => 'Versión '.$v->numero_version.($v->estado === EstadoDocumento::BORRADOR ? '-Draft' : ''),
+                    'estado' => $v->estado_label,
                     'tipo_badge' => $tipoBadge,
                     'tipo_badge_slug' => strtolower(str_replace(' ', '_', $tipoBadge)),
                     'dot_color' => $dotColor,
@@ -280,84 +225,11 @@ class VersionesController extends Controller
                 ]);
             }
 
-            // Si el documento tiene solo 1 versión en la base de datos de prueba, enriquecemos con los hitos evolutivos exactos del diseño
-            if ($timelineEvents->count() <= 1 && $documento->codigo === 'PR-CA-001') {
-                $timelineEvents = collect([
-                    [
-                        'id' => 1,
-                        'version_label' => 'Versión 3.0',
-                        'tipo_badge' => 'Cambio de estado',
-                        'tipo_badge_slug' => 'cambio_de_estado',
-                        'dot_color' => 'green',
-                        'badge_bg' => '#eaf8ea',
-                        'badge_text' => '#2b8000',
-                        'autor' => 'Por: Sandra Perdomo (Resp. Calidad)',
-                        'descripcion' => 'Aprobación y publicación oficial de la versión 3.0 tras validar corrección de firmas digitales según directiva 2024.',
-                        'fecha_hora' => '15-Ene-2024, 10:30 AM',
-                        'fecha_raw' => Carbon::parse('2024-01-15 10:30:00'),
-                        'archivo_nombre' => 'PR_CA_001_v3_0.pdf',
-                        'archivo_tamano_kb' => 245,
-                        'archivo_formato' => 'PDF',
-                        'download_url' => '#',
-                    ],
-                    [
-                        'id' => 2,
-                        'version_label' => 'Versión 3.0',
-                        'tipo_badge' => 'Corrección',
-                        'tipo_badge_slug' => 'corrección',
-                        'dot_color' => 'orange',
-                        'badge_bg' => '#fef3c7',
-                        'badge_text' => '#b45309',
-                        'autor' => 'Por: Ing. Amanda Ortiz (Líder)',
-                        'descripcion' => 'Corrección ortográfica menor en Anexo B y actualización de enlace de firmas digitales institucionales.',
-                        'fecha_hora' => '12-Ene-2024, 04:15 PM',
-                        'fecha_raw' => Carbon::parse('2024-01-12 16:15:00'),
-                        'archivo_nombre' => 'PR_CA_001_anexoB_rev.pdf',
-                        'archivo_tamano_kb' => 180,
-                        'archivo_formato' => 'PDF',
-                        'download_url' => '#',
-                    ],
-                    [
-                        'id' => 3,
-                        'version_label' => 'Versión 3.0-Draft',
-                        'tipo_badge' => 'Actualización de contenido',
-                        'tipo_badge_slug' => 'actualización_de_contenido',
-                        'dot_color' => 'blue',
-                        'badge_bg' => '#e0f2fe',
-                        'badge_text' => '#0369a1',
-                        'autor' => 'Por: Ing. Amanda Ortiz (Líder)',
-                        'descripcion' => 'Actualización del flujograma de procesos generales incorporando directrices de firma electrónica de SENA Regional Huila.',
-                        'fecha_hora' => '08-Ene-2024, 09:00 AM',
-                        'fecha_raw' => Carbon::parse('2024-01-08 09:00:00'),
-                        'archivo_nombre' => 'PR_CA_001_borrador_v3.pdf',
-                        'archivo_tamano_kb' => 310,
-                        'archivo_formato' => 'PDF',
-                        'download_url' => '#',
-                    ],
-                    [
-                        'id' => 4,
-                        'version_label' => 'Versión 2.0',
-                        'tipo_badge' => 'Cambio de estado',
-                        'tipo_badge_slug' => 'cambio_de_estado',
-                        'dot_color' => 'green',
-                        'badge_bg' => '#eaf8ea',
-                        'badge_text' => '#2b8000',
-                        'autor' => 'Por: Sandra Perdomo (Resp. Calidad)',
-                        'descripcion' => 'Puesta en vigencia oficial de la V2.0. La versión 1.0 pasa automáticamente a estado Obsoleto.',
-                        'fecha_hora' => '12-Dic-2022, 11:20 AM',
-                        'fecha_raw' => Carbon::parse('2022-12-12 11:20:00'),
-                        'archivo_nombre' => 'PR_CA_001_v2_0.pdf',
-                        'archivo_tamano_kb' => 195,
-                        'archivo_formato' => 'PDF',
-                        'download_url' => '#',
-                    ],
-                ]);
-            }
-
             // Aplicar filtro por tipo de cambio si está definido
             if (! empty($tipoCambio) && $tipoCambio !== 'all') {
                 $timelineEvents = $timelineEvents->filter(function ($item) use ($tipoCambio) {
-                    return str_contains(strtolower($item['tipo_badge']), strtolower($tipoCambio));
+                    // Sin tildes: el selector envía "correccion" y la etiqueta es "Corrección".
+                    return str_contains(Str::lower(Str::ascii($item['tipo_badge'])), Str::lower(Str::ascii($tipoCambio)));
                 });
             }
         }
@@ -433,7 +305,7 @@ class VersionesController extends Controller
             'estado' => 'required|in:vigente,borrador,obsoleto,en_revision',
         ]);
 
-        $userId = auth()->id() ?? 1;
+        $userId = auth()->id();
         $userName = auth()->user()->nombre_completo ?? (auth()->user()->nombre_usuario ?? 'Administrador SGC');
         $documento = Documento::findOrFail($request->documento_id);
 
@@ -544,9 +416,9 @@ class VersionesController extends Controller
 
         $version = VersionDoc::with('documento')->findOrFail($id);
         $documento = $version->documento;
-        $estadoAnterior = $version->estado;
+        $estadoAnterior = $version->estado?->value;
         $nuevoEstado = $request->estado;
-        $userId = auth()->id() ?? 1;
+        $userId = auth()->id();
         $userName = auth()->user()->nombre_completo ?? (auth()->user()->nombre_usuario ?? 'Administrador SGC');
 
         DB::transaction(function () use ($version, $documento, $estadoAnterior, $nuevoEstado, $userId, $userName) {
@@ -578,6 +450,11 @@ class VersionesController extends Controller
                         'activo' => true,
                     ]
                 );
+                $documento->update([
+                    'estado' => 'vigente',
+                    'fecha_publicacion' => $documento->fecha_publicacion ?? now(),
+                    'fecha_obsolescencia' => null,
+                ]);
             } elseif ($nuevoEstado === 'obsoleto') {
                 $version->update([
                     'estado' => 'obsoleto',
@@ -612,6 +489,15 @@ class VersionesController extends Controller
                     'estado' => $nuevoEstado,
                     'fecha_obsolescencia' => null,
                 ]);
+
+                // El documento solo cambia si no conserva otra versión vigente.
+                $conservaVigente = VersionDoc::where('documento_id', $documento->id)
+                    ->where('estado', 'vigente')
+                    ->exists();
+                if (! $conservaVigente) {
+                    ListadoMaestro::where('documento_id', $documento->id)->update(['activo' => false]);
+                    $documento->update(['estado' => $nuevoEstado, 'fecha_obsolescencia' => null]);
+                }
             }
 
             // Bitácora
@@ -672,46 +558,14 @@ class VersionesController extends Controller
         ])
             ->orderBy('creado_en', 'desc');
 
-        if (! empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('numero_version', 'LIKE', "%{$search}%")
-                    ->orWhere('descripcion_cambio', 'LIKE', "%{$search}%")
-                    ->orWhereHas('documento', function ($d) use ($search) {
-                        $d->where('codigo', 'LIKE', "%{$search}%")
-                            ->orWhere('nombre', 'LIKE', "%{$search}%");
-                    });
-            });
-        }
-
-        if (! empty($estado) && $estado !== 'all') {
-            $query->where('estado', $estado);
-        }
-
-        if (! empty($procesoId) && $procesoId !== 'all') {
-            $query->whereHas('documento', function ($d) use ($procesoId) {
-                $d->where('proceso_id', $procesoId);
-            });
-        }
-
-        if (! empty($areaId) && $areaId !== 'all') {
-            $query->whereHas('documento', function ($d) use ($areaId) {
-                $d->where('area_id', $areaId);
-            });
-        }
-
-        if (! empty($tipoDocId) && $tipoDocId !== 'all') {
-            $query->whereHas('documento', function ($d) use ($tipoDocId) {
-                $d->where('tipo_doc_id', $tipoDocId);
-            });
-        }
-
-        if (! empty($fecha)) {
-            try {
-                $parsedDate = Carbon::parse($fecha)->format('Y-m-d');
-                $query->whereDate('creado_en', $parsedDate);
-            } catch (\Exception $e) {
-            }
-        }
+        $query->filtrar([
+            'search' => $search,
+            'estado' => $estado,
+            'proceso_id' => $procesoId,
+            'area_id' => $areaId,
+            'tipo_doc_id' => $tipoDocId,
+            'fecha' => $fecha,
+        ]);
 
         $versiones = $query->get();
         $fileName = 'Reporte_Versiones_SGC_'.date('Y-m-d_His').'.csv';
@@ -746,7 +600,7 @@ class VersionesController extends Controller
                     $v->documento->codigo ?? 'N/A',
                     $v->documento->nombre ?? 'N/A',
                     $v->numero_version,
-                    strtoupper($v->estado),
+                    strtoupper($v->estado?->value ?? ''),
                     $v->documento->proceso->nombre ?? 'N/A',
                     $v->documento->area->nombre ?? 'N/A',
                     $v->documento->tipoDoc->nombre ?? 'N/A',

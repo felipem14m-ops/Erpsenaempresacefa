@@ -108,10 +108,10 @@ class Bitacora extends Model
         if (str_contains($accion, 'logout') || str_contains($accion, 'cierre_sesion') || str_contains($accion, 'salir')) {
             return 'Cierre Sesión';
         }
-        if (str_contains($accion, 'crea') || str_contains($accion, 'crear') || str_contains($accion, 'radic') || str_contains($accion, 'subi') || str_contains($accion, 'guardar') || str_contains($accion, 'store')) {
+        if (str_contains($accion, 'crea') || str_contains($accion, 'registro') || str_contains($accion, 'crear') || str_contains($accion, 'radic') || str_contains($accion, 'subi') || str_contains($accion, 'guardar') || str_contains($accion, 'store')) {
             return 'Creación';
         }
-        if (str_contains($accion, 'modif') || str_contains($accion, 'edit') || str_contains($accion, 'actualiz') || str_contains($accion, 'cambi') || str_contains($accion, 'update') || str_contains($accion, 'toggle')) {
+        if (str_contains($accion, 'modif') || str_contains($accion, 'edit') || str_contains($accion, 'edicion') || str_contains($accion, 'actualiz') || str_contains($accion, 'cambi') || str_contains($accion, 'update') || str_contains($accion, 'toggle')) {
             return 'Modificación';
         }
         if (str_contains($accion, 'descarg') || str_contains($accion, 'download') || str_contains($accion, 'export')) {

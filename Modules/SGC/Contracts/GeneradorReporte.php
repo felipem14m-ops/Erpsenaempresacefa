@@ -6,6 +6,8 @@ namespace Modules\SGC\Contracts;
 
 use Modules\SGC\DTOs\FiltrosReporte;
 use Modules\SGC\DTOs\ResultadoReporte;
+use Modules\SGC\Exceptions\FalloGeneracionReporte;
+use Modules\SGC\Exceptions\ReporteSinDatos;
 
 /**
  * GeneradorReporte
@@ -19,8 +21,8 @@ interface GeneradorReporte
      * Genera el reporte con los filtros dados y devuelve un ResultadoReporte.
      * Nunca lanza excepciones de infraestructura; las traduce a excepciones de dominio.
      *
-     * @throws \Modules\SGC\Exceptions\ReporteSinDatos
-     * @throws \Modules\SGC\Exceptions\FalloGeneracionReporte
+     * @throws ReporteSinDatos
+     * @throws FalloGeneracionReporte
      */
     public function generar(FiltrosReporte $filtros): ResultadoReporte;
 }

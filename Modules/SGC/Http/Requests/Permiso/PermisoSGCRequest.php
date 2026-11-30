@@ -36,11 +36,11 @@ class PermisoSGCRequest extends FormRequest
 
     /**
      * prepareForValidation
-     * Esto sirve para forzar e inyectar el valor del módulo 'SGC' antes de validar la petición, garantizando la seguridad.
+     * Esto sirve para usar 'SGC' si no se envía el módulo; cualquier otro valor es rechazado por la validación.
      */
     protected function prepareForValidation(): void
     {
-        $this->merge(['modulo' => 'SGC']);
+        $this->mergeIfMissing(['modulo' => 'SGC']);
     }
 
     /**

@@ -14,11 +14,7 @@
 
         <div>
             @if(auth()->check() && (auth()->user()->hasSuperAdmin() || auth()->user()->tieneAccesoModulo('SGC', 'crear_solicitud')))
-                <a href="{{ route('sgc.lider_area.solicitudes.index', ['abrir_modal' => 1]) }}" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" style="background-color: #39A900; border: none; font-size: 13.5px;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
-                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                    </svg>
+                <a href="{{ route('sgc.lider_area.solicitudes.index', ['abrir_modal' => 1]) }}" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" style="background-color: #2E6F40; border: none; font-size: 13.5px;">
                     <span>+ Radicar Solicitud</span>
                 </a>
             @endif
@@ -44,13 +40,13 @@
                         <div class="card border rounded-4 bg-white shadow-sm p-3 h-100 transition-hover" style="border-color: #e2e8f0 !important;">
                             <div class="d-flex align-items-center justify-content-between gap-3">
                                 <div class="d-flex align-items-center gap-3 overflow-hidden">
-                                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px; background-color: #eaf8ea; color: #16a34a;">
+                                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px; background-color: #EAF2EC; color: #2E6F40;">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-text-left" viewBox="0 0 16 16">
                                             <path fill-rule="evenodd" d="M2 12.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m0-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m0-3a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m0-3a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5"/>
                                         </svg>
                                     </div>
                                     <div class="overflow-hidden">
-                                        <span class="fw-bold d-block text-success" style="font-size: 11.5px; color: #16a34a !important;">
+                                        <span class="fw-bold d-block text-success" style="font-size: 11.5px; color: #2E6F40 !important;">
                                             {{ $frecItem->codigo }} • V.{{ $versionActual }}
                                         </span>
                                         <span class="fw-bold text-dark d-block text-truncate" style="font-size: 13.5px; max-width: 220px;" title="{{ $frecItem->nombre }}">
@@ -97,8 +93,8 @@
                     </div>
                 </div>
                 <div class="col-12 col-md-2 col-lg-2">
-                    <button type="submit" class="btn text-white w-100 fw-semibold rounded-3" style="background-color: #39A900; border: none; height: 38px;">
-                        Buscar
+                    <button type="submit" class="btn btn-sgc-primary w-100 fw-semibold rounded-3" style="height: 38px;">
+                        <i class="fas fa-search me-1"></i> Buscar
                     </button>
                 </div>
             </div>
@@ -172,7 +168,7 @@
                         <tr>
                             <!-- Código (Badge verde institucional) -->
                             <td class="ps-4 py-3">
-                                <span class="badge px-2 py-0.5 fw-bold font-monospace" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11.5px;">
+                                <span class="sgc-code-badge">
                                     {{ $docItem->codigo }}
                                 </span>
                             </td>
@@ -204,7 +200,7 @@
 
                             <!-- Versión (Imagen 1) -->
                             <td class="py-3 text-center">
-                                <span class="badge px-2.5 py-1 fw-bold rounded-pill" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12px;">
+                                <span class="sgc-version-badge">
                                     V.{{ $verNum }}
                                 </span>
                             </td>
@@ -216,8 +212,8 @@
 
                             <!-- Estado: Siempre Vigente (Imagen 2) -->
                             <td class="py-3 text-center">
-                                <span class="badge rounded-pill px-3 py-1.5 fw-semibold" style="background-color: #d1fae5; color: #047857; border: 1px solid #a7f3d0; font-size: 12px;">
-                                    <i class="fas fa-circle-check me-1" style="color: #10b981;"></i> Vigente
+                                <span class="badge badge-sgc-vigente rounded-pill px-3 py-1.5 fw-semibold" style="font-size: 12px;">
+                                    <i class="fas fa-circle-check me-1"></i> Vigente
                                 </span>
                             </td>
 
@@ -310,121 +306,7 @@
             </div>
 
             <div class="modal-body px-4 py-4" style="background-color: #ffffff; min-height: 380px;">
-                <div class="tab-content" id="detailDocTabsContent">
-                    <!-- Tab 1: Metadatos -->
-                    <div class="tab-pane fade show active" id="tab-meta" role="tabpanel">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Código</small>
-                                    <span class="fw-bold fs-6 font-monospace" id="detail_codigo" style="color: #39A900;">-</span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Estado</small>
-                                    <span class="fw-bold fs-6 text-success" id="detail_estado">VIGENTE</span>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Nombre del Documento</small>
-                                    <span class="fw-bold text-dark fs-6" id="detail_nombre">-</span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Proceso</small>
-                                    <span class="fw-semibold text-dark" id="detail_proceso">-</span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Área</small>
-                                    <span class="fw-semibold text-dark" id="detail_area">-</span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Tipo Documental</small>
-                                    <span class="fw-semibold text-dark" id="detail_tipo">-</span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Funcionario Responsable</small>
-                                    <span class="fw-semibold text-dark" id="detail_responsable">-</span>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Descripción / Objeto</small>
-                                    <p class="mb-0 text-dark small" id="detail_descripcion">-</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tab 2: Historial de Versiones -->
-                    <div class="tab-pane fade" id="tab-versiones" role="tabpanel">
-                        <!-- Mini-Resumen Superior -->
-                        <div class="card border rounded-4 bg-white p-3 mb-3 shadow-xs" style="border-color: #e2e8f0 !important;">
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-2.5 mb-2.5 border-bottom" style="border-color: #f1f5f9 !important;">
-                                <div class="d-flex align-items-center gap-2 flex-wrap">
-                                    <span class="badge px-2.5 py-1.5 fw-bold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12.5px; border-radius: 6px;" id="detail_timeline_badge_codigo">
-                                        -
-                                    </span>
-                                    <h6 class="fw-bold text-dark mb-0 font-heading" style="font-size: 16px;" id="detail_timeline_doc_nombre">
-                                        -
-                                    </h6>
-                                </div>
-                                <div>
-                                    <span class="badge px-3 py-1.5 fw-bold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12.5px; border-radius: 20px;" id="detail_timeline_vigente_badge">
-                                        Vigente
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div class="row g-2 text-start">
-                                <div class="col-6 col-sm-3">
-                                    <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">PROCESO</small>
-                                    <strong class="text-dark d-block text-truncate" style="font-size: 13px;" id="detail_timeline_proceso">-</strong>
-                                </div>
-                                <div class="col-6 col-sm-3">
-                                    <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">TIPO DE DOCUMENTO</small>
-                                    <strong class="text-dark d-block text-truncate" style="font-size: 13px;" id="detail_timeline_tipo">-</strong>
-                                </div>
-                                <div class="col-6 col-sm-3">
-                                    <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">RESPONSABLE</small>
-                                    <strong class="text-dark d-block text-truncate" style="font-size: 13px;" id="detail_timeline_responsable">-</strong>
-                                </div>
-                                <div class="col-6 col-sm-3">
-                                    <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">FECHA PUBLICACIÓN</small>
-                                    <strong class="text-dark d-block text-truncate" style="font-size: 13px;" id="detail_timeline_fecha">-</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Timeline Vertical de Versiones -->
-                        <div class="card border rounded-4 bg-white p-3.5 shadow-xs" style="border-color: #e2e8f0 !important;">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1 fw-bold" id="detailTimelineCountBadge">0 Versiones</span>
-                                <div class="d-flex align-items-center gap-2">
-                                    <label class="small text-muted fw-semibold mb-0">Filtrar:</label>
-                                    <select id="detailVersionTypeFilter" class="form-select form-select-sm" style="width: auto; font-size: 12px;" onchange="filterAdminModalTimeline()">
-                                        <option value="all">Todas</option>
-                                        <option value="inicial">Creación inicial</option>
-                                        <option value="contenido">Actualización</option>
-                                    </select>
-                                </div>
-                            </div>
-                            
-                            <div class="timeline-v-container" id="detail_versiones_timeline">
-                                <!-- Se renderiza dinámicamente vía JavaScript -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <div id="detailDocContenido"></div>
             </div>
 
             <div class="modal-footer bg-light border-top px-4 py-3 d-flex justify-content-between align-items-center">
@@ -435,229 +317,31 @@
     </div>
 </div>
 
-@push('styles')
-<style>
-    .transition-hover {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .transition-hover:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06) !important;
-    }
-
-    .timeline-v-container {
-        position: relative;
-        padding-top: 6px;
-    }
-
-    .timeline-v-container::before {
-        content: '';
-        position: absolute;
-        top: 10px;
-        bottom: 10px;
-        left: 17px;
-        width: 2px;
-        background-color: #e2e8f0;
-        z-index: 1;
-    }
-
-    .timeline-v-item {
-        position: relative;
-        padding-left: 36px;
-        padding-bottom: 24px;
-    }
-
-    .timeline-v-item-last {
-        padding-bottom: 6px;
-    }
-
-    .timeline-v-dot {
-        position: absolute;
-        width: 14px;
-        height: 14px;
-        left: 11px;
-        top: 4px;
-        border-radius: 50%;
-        background-color: #22c55e;
-        border: 3px solid #ffffff;
-        box-shadow: 0 0 0 1.5px #86efac;
-        z-index: 2;
-    }
-
-    .timeline-v-dot-obsolete {
-        background-color: #94a3b8 !important;
-        box-shadow: 0 0 0 1.5px #cbd5e1 !important;
-    }
-
-    .btn-timeline-download {
-        background-color: #ffffff;
-        color: #15803d;
-        border: 1.2px solid #bbf7d0;
-        font-weight: 600;
-        font-size: 12px;
-        padding: 5px 12px;
-        border-radius: 7px;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        text-decoration: none;
-        transition: all 0.2s ease;
-    }
-
-    .btn-timeline-download:hover {
-        background-color: #f0fdf4;
-        color: #166534;
-        border-color: #86efac;
-    }
-</style>
-@endpush
-
 @push('scripts')
 <script>
-    let currentDocVersions = [];
-    let currentDocObj = null;
+    async function openDetailModal(docId, initialTab = 'tab-meta') {
+        const url = `{{ route('sgc.documentos.show', ['id' => '__ID__', 'vista' => 'lider']) }}`.replace('__ID__', docId);
 
-    function openDetailModal(docId, initialTab = 'tab-meta') {
-        // Seleccionar y activar el tab correspondiente
-        const tabBtn = document.getElementById(initialTab === 'tab-versiones' ? 'tab-versiones-tab' : 'tab-meta-tab');
-        if (tabBtn) {
-            const tab = new bootstrap.Tab(tabBtn);
-            tab.show();
-        }
+        try {
+            const detalle = await sgcCargarDetalle(
+                url,
+                document.getElementById('detailDocContenido'),
+                document.getElementById(`${initialTab}-tab`)
+            );
+            if (!detalle) return;
 
-        const filterSelect = document.getElementById('detailVersionTypeFilter');
-        if (filterSelect) filterSelect.value = 'all';
-
-        fetch('/sgc/documentos/' + docId, {
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const doc = data.documento;
-                currentDocObj = doc;
-                currentDocVersions = doc.versiones || [];
-
-                document.getElementById('detail_header_title').innerText = doc.codigo + ' — ' + doc.nombre;
-                document.getElementById('detail_header_subtitle').innerText = 'Metadatos e historial de versiones';
-
-                // Tab 1: Metadatos
-                document.getElementById('detail_codigo').innerText = doc.codigo;
-                document.getElementById('detail_nombre').innerText = doc.nombre;
-                document.getElementById('detail_estado').innerText = (doc.estado || 'Vigente').toUpperCase();
-                document.getElementById('detail_proceso').innerText = doc.proceso ? doc.proceso.nombre : 'N/A';
-                document.getElementById('detail_area').innerText = doc.area ? doc.area.nombre : 'N/A';
-                document.getElementById('detail_tipo').innerText = doc.tipo_doc ? doc.tipo_doc.nombre : 'N/A';
-                document.getElementById('detail_responsable').innerText = doc.responsable ? doc.responsable.nombre_completo : 'N/A';
-                document.getElementById('detail_descripcion').innerText = doc.descripcion || 'Sin descripción adicional.';
-
-                // Tab 2: Resumen
-                document.getElementById('detail_timeline_badge_codigo').innerText = doc.codigo;
-                document.getElementById('detail_timeline_doc_nombre').innerText = doc.nombre;
-                const verActual = doc.version_actual ? doc.version_actual.numero_version : (currentDocVersions.length > 0 ? currentDocVersions[0].numero_version : '1.0');
-                document.getElementById('detail_timeline_vigente_badge').innerText = 'Vigente (V' + verActual + ')';
-                document.getElementById('detail_timeline_proceso').innerText = doc.proceso ? doc.proceso.nombre : 'N/A';
-                document.getElementById('detail_timeline_tipo').innerText = doc.tipo_doc ? doc.tipo_doc.nombre : 'N/A';
-                document.getElementById('detail_timeline_responsable').innerText = doc.responsable ? doc.responsable.nombre_completo : 'N/A';
-                document.getElementById('detail_timeline_fecha').innerText = doc.fecha_publicacion ? doc.fecha_publicacion.substring(0, 10) : (doc.creado_en ? doc.creado_en.substring(0, 10) : '-');
-
-                // Contador
-                const countBadge = document.getElementById('detailTimelineCountBadge');
-                if (countBadge) {
-                    countBadge.innerText = currentDocVersions.length + (currentDocVersions.length === 1 ? ' Versión' : ' Versiones');
-                }
-
-                // Render Timeline
-                renderTimelineList(currentDocVersions, 'all', doc);
-
-                var modal = new bootstrap.Modal(document.getElementById('modalDetailDoc'));
-                modal.show();
-            }
-        })
-        .catch(err => {
+            document.getElementById('detail_header_title').textContent = detalle.dataset.titulo;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetailDoc')).show();
+        } catch (err) {
             console.error('Error cargando detalle del documento:', err);
-        });
-    }
-
-    function renderTimelineList(versions, filterType, doc) {
-        const container = document.getElementById('detail_versiones_timeline');
-        if (!container) return;
-
-        const filtered = versions.filter(v => {
-            if (filterType === 'all') return true;
-            const tb = (v.tipo_cambio || v.descripcion_cambio || '').toLowerCase();
-            if (filterType === 'inicial') return tb.includes('inicial') || tb.includes('creación') || tb.includes('creacion') || v.numero_version == '1.0' || v.numero_version == '1';
-            if (filterType === 'contenido') return tb.includes('contenido') || tb.includes('actualización') || tb.includes('actualizacion');
-            return true;
-        });
-
-        if (filtered.length === 0) {
-            container.innerHTML = `
-                <div class="text-center py-4 text-muted">
-                    <i class="fas fa-filter-circle-xmark fs-3 text-secondary opacity-50 mb-2 d-block"></i>
-                    <span class="small">No se encontraron versiones para el filtro seleccionado.</span>
-                </div>
-            `;
-            return;
+            Swal.fire({
+                icon: 'error',
+                title: 'No se pudo cargar el documento',
+                text: 'Actualice la página e intente nuevamente.',
+                confirmButtonText: 'Entendido',
+                confirmButtonColor: '#2E6F40'
+            });
         }
-
-        let html = '';
-        filtered.forEach((v, idx) => {
-            const isLast = idx === filtered.length - 1;
-            const formato = (v.archivo_formato || 'PDF').toUpperCase();
-            const autorNom = v.creador ? (v.creador.nombre_completo || v.creador.nombre_usuario) : 'Responsable de Calidad';
-            const fechaStr = v.fecha_publicacion ? v.fecha_publicacion.substring(0, 10) : (v.creado_en ? v.creado_en.substring(0, 10) : '-');
-            const isVigente = (v.estado === 'vigente');
-            const dotClass = isVigente ? '' : 'timeline-v-dot-obsolete';
-            const statusBadge = isVigente 
-                ? '<span class="badge px-2 py-0.5 fw-semibold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11px; border-radius: 6px;">Vigente</span>'
-                : '<span class="badge px-2 py-0.5 fw-semibold bg-light text-muted border" style="font-size: 11px; border-radius: 6px;">Obsoleta</span>';
-
-            html += `
-                <div class="timeline-v-item ${isLast ? 'timeline-v-item-last' : ''}">
-                    <div class="timeline-v-dot ${dotClass}"></div>
-                    <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
-                        <div class="d-flex align-items-center gap-2">
-                            <strong class="text-dark fw-bold font-heading" style="font-size: 14.5px;">
-                                Versión ${v.numero_version}
-                            </strong>
-                            ${statusBadge}
-                        </div>
-                        <span class="text-muted" style="font-size: 12px;">
-                            ${fechaStr}
-                        </span>
-                    </div>
-                    <div class="text-secondary fw-semibold mb-1" style="font-size: 12.5px;">
-                        Por: ${autorNom}
-                    </div>
-                    <p class="mb-2 text-muted" style="font-size: 13px; line-height: 1.5;">
-                        ${v.descripcion_cambio || 'Registro de versión documental.'}
-                    </p>
-                    <div>
-                        ${isVigente ? `
-                            <a href="/sgc/public/versiones/${v.id}/download" class="btn-timeline-download" title="Descargar archivo">
-                                <i class="fas fa-file-arrow-down text-success"></i>
-                                <span>Descargar adjunto (${formato})</span>
-                            </a>
-                        ` : `
-                            <span class="text-muted small fst-italic">
-                                <i class="fas fa-archive me-1"></i> Versión archivada (HU-06.3: consulta informativa)
-                            </span>
-                        `}
-                    </div>
-                </div>
-            `;
-        });
-
-        container.innerHTML = html;
-    }
-
-    function filterAdminModalTimeline() {
-        const filterVal = document.getElementById('detailVersionTypeFilter').value;
-        renderTimelineList(currentDocVersions, filterVal, currentDocObj);
     }
 </script>
 @endpush

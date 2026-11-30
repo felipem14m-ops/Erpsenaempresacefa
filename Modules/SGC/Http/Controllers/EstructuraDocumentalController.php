@@ -14,11 +14,6 @@ use Modules\SGC\Models\TipoDocumento;
  */
 class EstructuraDocumentalController extends Controller
 {
-    /**
-     * index
-     * Consultar y cargar simultáneamente los registros de Procesos, Áreas y Tipos Documentales junto con el conteo de sus documentos asociados,
-     * renderizando la interfaz de administración de la Estructura Documental del SGC.
-     */
     public function index()
     {
         $procesos = Proceso::withCount(['areas', 'documentos'])->orderBy('nombre')->get();

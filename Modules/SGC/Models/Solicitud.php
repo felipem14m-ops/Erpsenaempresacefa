@@ -35,6 +35,7 @@ class Solicitud extends Model
         'descripcion_cambio',
         'adjunto_ruta',
         'adjunto_hash',
+        'adjunto_nombre',
         'solicitado_por',
         'resuelta_por',
         'observaciones_resp',
@@ -100,6 +101,28 @@ class Solicitud extends Model
             EstadoSolicitud::RADICADA->value,
             EstadoSolicitud::EN_REVISION->value,
         ]);
+    }
+
+    /**
+     * Aplica los filtros de las bandejas; los valores vacíos o "all" se ignoran.
+     *
+     * @param  array<string, mixed>  $filtros
+     */
+    public function scopeFiltrar(Builder $query, array $filtros): Builder
+    {
+        $tipo = $filtros['tipo'] ?? null;
+        if (filled($tipo) && $tipo !== 'all' && ($tipoEnum = TipoSolicitud::tryFromLenient($tipo))) {
+            $query->where('tipo', $tipoEnum->value);
+        }
+
+        foreach (['estado', 'proceso_id', 'area_id'] as $campo) {
+            $valor = $filtros[$campo] ?? null;
+            if (filled($valor) && $valor !== 'all') {
+                $query->where($campo, $valor);
+            }
+        }
+
+        return $query;
     }
 
     /**

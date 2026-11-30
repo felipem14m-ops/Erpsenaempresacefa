@@ -16,7 +16,31 @@ class Area extends Model
         'proceso_id',
         'activo',
         'creado_en',
+        'imagen',
     ];
+
+    protected $appends = [
+        'imagen_url',
+    ];
+
+    // ─── Accessors ────────────────────────────────────────────────────────────
+
+    /**
+     * getImagenUrlAttribute
+     * Devuelve la URL pública de la imagen del área.
+     * Si el área no tiene imagen asignada, retorna null para que el frontend
+     * muestre el placeholder correspondiente.
+     */
+    public function getImagenUrlAttribute(): ?string
+    {
+        if (empty($this->imagen)) {
+            return null;
+        }
+
+        return asset('storage/'.$this->imagen);
+    }
+
+    // ─── Relationships ────────────────────────────────────────────────────────
 
     public function proceso()
     {

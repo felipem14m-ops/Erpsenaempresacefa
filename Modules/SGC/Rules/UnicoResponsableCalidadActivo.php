@@ -24,7 +24,7 @@ final class UnicoResponsableCalidadActivo implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $slugResponsable = (string) config('sgc.rol_responsable_calidad', 'responsable_calidad');
+        $slugResponsable = (string) config('sgc.rol_responsable_calidad', 'resp_calidad');
 
         // Resolver si $value corresponde al rol de responsable de calidad
         $esRolResponsable = false;

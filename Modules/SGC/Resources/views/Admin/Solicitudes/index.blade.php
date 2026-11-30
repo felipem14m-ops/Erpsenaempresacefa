@@ -17,8 +17,7 @@
         </div>
 
         <div class="d-flex align-items-center gap-2">
-            <button type="button" class="btn text-white rounded-3 px-3.5 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-xs" style="background-color: #39A900; border: none; font-size: 14px;" data-bs-toggle="modal" data-bs-target="#modalNuevaSolicitudAdmin">
-                <i class="fas fa-file-circle-plus fs-6"></i>
+            <button type="button" class="btn text-white rounded-3 px-3.5 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-xs" style="background-color: #2E6F40; border: none; font-size: 14px;" data-bs-toggle="modal" data-bs-target="#modalNuevaSolicitudAdmin">
                 <span>+ Radicar Nueva Solicitud</span>
             </button>
         </div>
@@ -65,7 +64,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="card border rounded-4 p-3 bg-white shadow-2xs h-100 stat-hover-card">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7;">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #EAF2EC; color: #2E6F40; border: 1px solid #EAF2EC;">
                         <i class="fas fa-circle-check fs-5"></i>
                     </div>
                     <div>
@@ -108,7 +107,7 @@
                     </div>
                 </div>
                 <div class="col-12 col-md-2 col-lg-2">
-                    <button type="submit" class="btn text-white w-100 fw-semibold rounded-3 shadow-xs" style="background-color: #39A900; border: none;">
+                    <button type="submit" class="btn text-white w-100 fw-semibold rounded-3 shadow-xs" style="background-color: #2E6F40; border: none;">
                         <i class="fas fa-filter me-1"></i> Filtrar
                     </button>
                 </div>
@@ -165,7 +164,18 @@
                 </div>
             </div>
 
-            @if(request()->hasAny(['search', 'tipo', 'estado', 'proceso_id', 'area_id', 'origen']))
+            <div class="row g-3 mt-0">
+                <div class="col-12 col-sm-6 col-md-3">
+                    <label for="fecha_desde" class="form-label small text-muted mb-1">Radicada desde</label>
+                    <input type="date" id="fecha_desde" name="fecha_desde" value="{{ request('fecha_desde') }}" class="form-control bg-light" onchange="this.form.submit()">
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                    <label for="fecha_hasta" class="form-label small text-muted mb-1">Radicada hasta</label>
+                    <input type="date" id="fecha_hasta" name="fecha_hasta" value="{{ request('fecha_hasta') }}" class="form-control bg-light" onchange="this.form.submit()">
+                </div>
+            </div>
+
+            @if(request()->hasAny(['search', 'tipo', 'estado', 'proceso_id', 'area_id', 'origen', 'fecha_desde', 'fecha_hasta']))
                 <div class="mt-2 text-end">
                     <a href="{{ route('sgc.admin.solicitudes.index') }}" class="btn btn-sm btn-link text-muted text-decoration-none">
                         <i class="fas fa-rotate-left me-1"></i> Limpiar filtros
@@ -208,9 +218,15 @@
                                     $mesRad = $mesesEn[$fRad->format('M')] ?? $fRad->format('M');
                                     $fechaRadFormato = $fRad->format('d') . '-' . $mesRad . '-' . $fRad->format('Y');
                                 @endphp
-                                <span class="fw-bold d-block text-dark font-monospace" style="font-size: 13.5px;">
-                                    {{ $sol->numero }}
-                                </span>
+                                @if($sol->estaActiva() && auth()->user()->can('resolver', $sol))
+                                    <a href="{{ route('sgc.solicitudes.evaluar', $sol->id) }}" class="fw-bold d-block text-decoration-none font-monospace" style="color: #2E6F40; font-size: 13.5px;" title="Revisar Solicitud">
+                                        {{ $sol->numero }}
+                                    </a>
+                                @else
+                                    <a href="{{ route('sgc.solicitudes.show', $sol->id) }}" class="fw-bold d-block text-decoration-none font-monospace" style="color: #2E6F40; font-size: 13.5px;" title="Ver Detalle de la Solicitud">
+                                        {{ $sol->numero }}
+                                    </a>
+                                @endif
                                 <div class="d-flex align-items-center gap-1.5 mt-0.5">
                                     <strong class="text-dark" style="font-size: 12px;">{{ $fechaRadFormato }}</strong>
                                     <small class="text-muted" style="font-size: 11px;">{{ $fRad->format('h:i A') }}</small>
@@ -244,7 +260,7 @@
                             <td class="py-3">
                                 @if($sol->documento)
                                     <div class="fw-bold text-dark text-truncate" style="max-width: 240px;" title="{{ $sol->documento->nombre }}">
-                                        <span class="badge px-2 py-0.5 fw-bold font-monospace me-1" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11px;">{{ $sol->documento->codigo }}</span>
+                                        <span class="sgc-code-badge me-1">{{ $sol->documento->codigo }}</span>
                                         {{ $sol->documento->nombre }}
                                     </div>
                                     <small class="text-muted d-block" style="font-size: 11px;">
@@ -297,194 +313,29 @@
                                     @endif
 
                                     @if($sol->estaActiva() && auth()->user()->can('resolver', $sol))
-                                        <button type="button" 
-                                                class="btn btn-sm btn-outline-success rounded-2 d-inline-flex align-items-center justify-content-center" 
-                                                style="width: 32px; height: 32px;" 
-                                                data-bs-toggle="modal" 
-                                                data-bs-target="#modalDetalleAdmin{{ $sol->id }}" 
-                                                title="Evaluar y Dictaminar Solicitud">
+                                        <a href="{{ route('sgc.solicitudes.evaluar', $sol->id) }}" 
+                                           class="btn btn-sm btn-outline-success rounded-2 d-inline-flex align-items-center justify-content-center" 
+                                           style="width: 32px; height: 32px;" 
+                                           title="Evaluar y Dictaminar Solicitud">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-check2-circle" viewBox="0 0 16 16">
                                                 <path d="M2.5 8a5.5 5.5 0 0 1 8.25-4.764.5.5 0 0 0 .5-.866A6.5 6.5 0 1 0 14.5 8a.5.5 0 0 0-1 0 5.5 5.5 0 1 1-11 0"/>
                                                 <path d="M15.354 3.354a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0z"/>
                                             </svg>
-                                        </button>
+                                        </a>
                                     @endif
-                                    <button type="button" 
-                                            class="btn btn-sm btn-outline-secondary rounded-2 d-inline-flex align-items-center justify-content-center" 
-                                            style="width: 32px; height: 32px;" 
-                                            data-bs-toggle="modal" 
-                                            data-bs-target="#modalDetalleAdmin{{ $sol->id }}" 
-                                            title="Ver Detalles de la Solicitud">
+                                    <a href="{{ route('sgc.solicitudes.show', $sol->id) }}" 
+                                       class="btn btn-sm btn-outline-secondary rounded-2 d-inline-flex align-items-center justify-content-center" 
+                                       style="width: 32px; height: 32px;" 
+                                       title="Ver Detalles de la Solicitud">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">
                                             <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
                                             <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
                                         </svg>
-                                    </button>
+                                    </a>
                                 </div>
                             </td>
                         </tr>
-
-                        <!-- ======= MODAL DETALLE Y EVALUACIÓN DE SOLICITUD ======= -->
-                        <div class="modal fade" id="modalDetalleAdmin{{ $sol->id }}" tabindex="-1" aria-labelledby="modalDetalleAdminLabel{{ $sol->id }}" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered modal-xl">
-                                <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
-                                    <div class="modal-header border-bottom px-4 py-3 bg-white">
-                                        <div class="d-flex align-items-center gap-3">
-                                            <h5 class="modal-title fw-bold text-dark mb-0 fs-6" id="modalDetalleAdminLabel{{ $sol->id }}" style="font-family: 'Outfit', sans-serif;">
-                                                Solicitud {{ $sol->numero }}
-                                            </h5>
-                                            @if($sol->estado)
-                                                <span class="badge rounded-pill px-2.5 py-1 {{ $sol->estado->badgeClass() }} fw-semibold" style="font-size: 11.5px;">
-                                                    <i class="{{ $sol->estado->icono() }} me-1"></i> {{ $sol->estado->etiqueta() }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-
-                                    <div class="modal-body p-4" style="background-color: #f8fafc;">
-                                        <div class="row g-4 align-items-start">
-                                            <!-- Left Col: Detalles y Formulario de Aprobación -->
-                                            <div class="col-12 col-lg-8">
-                                                <div class="card border rounded-4 bg-white p-4 shadow-2xs mb-3">
-                                                    <h6 class="fw-bold text-dark mb-3" style="font-size: 15px;">Información de la Solicitud</h6>
                                                     
-                                                    <div class="row g-3 mb-3">
-                                                        <div class="col-4">
-                                                            <small class="text-muted d-block" style="font-size: 11px;">Número</small>
-                                                            <strong class="text-dark font-monospace" style="font-size: 13.5px;">{{ $sol->numero }}</strong>
-                                                        </div>
-                                                        <div class="col-4">
-                                                            <small class="text-muted d-block" style="font-size: 11px;">Tipo de Solicitud</small>
-                                                            <strong class="text-dark" style="font-size: 13.5px;">{{ $sol->tipo?->etiqueta() ?? $sol->tipo }}</strong>
-                                                        </div>
-                                                        <div class="col-4">
-                                                            <small class="text-muted d-block" style="font-size: 11px;">Fecha Radicación</small>
-                                                            <strong class="text-dark" style="font-size: 13.5px;">{{ $sol->fecha_radicacion ? $sol->fecha_radicacion->format('d/m/Y') : ($sol->creado_en ? $sol->creado_en->format('d/m/Y') : 'N/A') }}</strong>
-                                                        </div>
-                                                        <div class="col-4">
-                                                            <small class="text-muted d-block" style="font-size: 11px;">Solicitante</small>
-                                                            <strong class="text-dark" style="font-size: 13.5px;">{{ $sol->solicitante->nombre_completo ?? ($sol->solicitante->nombre_usuario ?? 'Líder de Área') }}</strong>
-                                                        </div>
-                                                        <div class="col-4">
-                                                            <small class="text-muted d-block" style="font-size: 11px;">Área</small>
-                                                            <strong class="text-dark" style="font-size: 13.5px;">{{ $sol->area->nombre ?? ($sol->documento->area->nombre ?? 'N/A') }}</strong>
-                                                        </div>
-                                                        <div class="col-4">
-                                                            <small class="text-muted d-block" style="font-size: 11px;">Proceso</small>
-                                                            <strong class="text-dark" style="font-size: 13.5px;">{{ $sol->proceso->nombre ?? ($sol->documento->proceso->nombre ?? 'N/A') }}</strong>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="p-3 rounded-3 mb-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                                        <small class="text-muted fw-medium d-block mb-1" style="font-size: 11.5px;">Documento Relacionado</small>
-                                                        <strong class="d-block" style="color: #007832; font-size: 13.5px;">
-                                                            {{ $sol->documento ? ($sol->documento->codigo . ' — ' . $sol->documento->nombre) : ($sol->nombre_propuesto ?: 'Documento nuevo') }}
-                                                        </strong>
-                                                    </div>
-
-                                                    <div class="p-3 rounded-3 mb-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                                        <small class="text-muted fw-medium d-block mb-1" style="font-size: 11.5px;">Justificación de la Solicitud</small>
-                                                        <p class="text-secondary mb-0 small" style="line-height: 1.5; white-space: pre-wrap;">{{ $sol->justificacion }}</p>
-                                                    </div>
-
-                                                    <!-- Si la solicitud está PENDIENTE: Formulario de Evaluación y Aprobación del Admin -->
-                                                    @if($sol->estaActiva())
-                                                        <div class="border rounded-4 p-4 mt-3" style="background-color: #f8fafc; border-color: #e2e8f0 !important;">
-                                                            <div class="d-flex align-items-center gap-2 mb-3">
-                                                                <div class="rounded-2 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; background-color: #eaf8ea; color: #39A900;">
-                                                                    <i class="fas fa-gavel" style="font-size: 12px;"></i>
-                                                                </div>
-                                                                <h6 class="fw-bold text-dark mb-0" style="font-size: 14px;">Dictamen de Aprobación (Administrador)</h6>
-                                                            </div>
-
-                                                            <form method="POST" id="formEvaluacionAdmin{{ $sol->id }}">
-                                                                @csrf
-                                                                <div class="mb-3">
-                                                                    <label for="observaciones_admin_{{ $sol->id }}" class="form-label small fw-semibold text-secondary mb-1" style="font-size: 12px;">
-                                                                        Observaciones / Motivo de Resolución <span class="text-danger">*</span>
-                                                                    </label>
-                                                                    <textarea name="observaciones" id="observaciones_admin_{{ $sol->id }}" rows="3" class="form-control rounded-3 p-2.5 bg-white border" style="font-size: 13px;" placeholder="Ingrese las observaciones técnicas o comentarios de validación para el solicitante..." required>{{ old('observaciones', $sol->observaciones_resp) }}</textarea>
-                                                                </div>
-
-                                                                <div class="d-flex flex-wrap justify-content-end align-items-center gap-2 pt-2">
-                                                                    <button type="submit" 
-                                                                            formaction="{{ route('sgc.solicitudes.rechazar', $sol->id) }}" 
-                                                                            class="btn btn-outline-danger rounded-3 px-3 py-1.5 fw-bold" 
-                                                                            style="font-size: 13px;"
-                                                                            onclick="return confirm('¿Está seguro de rechazar la solicitud {{ $sol->numero }} con las observaciones indicadas?');">
-                                                                        <i class="fas fa-ban me-1"></i> Rechazar Solicitud
-                                                                    </button>
-
-                                                                    <button type="submit" 
-                                                                            formaction="{{ route('sgc.solicitudes.aprobar', $sol->id) }}" 
-                                                                            class="btn text-white rounded-3 px-3.5 py-1.5 fw-bold shadow-xs" 
-                                                                            style="background-color: #39A900; border: none; font-size: 13px;"
-                                                                            onclick="return confirm('¿Está seguro de aprobar la solicitud {{ $sol->numero }}? El documento oficial se publicará automáticamente en el Listado Maestro.');">
-                                                                        <i class="fas fa-check-circle me-1"></i> Aprobar y Publicar
-                                                                    </button>
-                                                                </div>
-                                                            </form>
-                                                        </div>
-                                                    @else
-                                                        <!-- Si ya está resuelta: Ficha de Dictamen -->
-                                                        <div class="p-3 rounded-3" style="background-color: {{ $sol->esAprobada() ? '#f0faf0' : '#fff1f2' }}; border: 1px solid {{ $sol->esAprobada() ? '#c8e6c9' : 'rgba(239, 68, 68, 0.35)' }};">
-                                                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                                                <strong style="color: {{ $sol->esAprobada() ? '#007832' : '#b91c1c' }}; font-size: 13px;">
-                                                                    {{ $sol->esAprobada() ? 'Respuesta de Aprobación' : 'Dictamen / Observaciones de Rechazo' }}
-                                                                </strong>
-                                                                <small class="text-muted" style="font-size: 11px;">Resuelto el: {{ $sol->fecha_resolucion ? $sol->fecha_resolucion->format('d/m/Y') : ($sol->actualizado_en ? $sol->actualizado_en->format('d/m/Y') : now()->format('d/m/Y')) }}</small>
-                                                            </div>
-                                                            <p class="text-dark mb-0 small" style="line-height: 1.5;">{{ $sol->observaciones_resp ?: 'Solicitud procesada y validada en el marco normativo institucional del SGC.' }}</p>
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                            </div>
-
-                                            <!-- Right Col: Borrador Adjunto -->
-                                            <div class="col-12 col-lg-4">
-                                                <div class="card border rounded-4 bg-white p-4 shadow-2xs">
-                                                    <h6 class="fw-bold text-dark mb-1" style="font-size: 15px;">Borrador Adjunto</h6>
-                                                    <small class="text-muted d-block mb-3" style="font-size: 11.5px;">Documento soporte cargado</small>
-
-                                                    @if($sol->adjunto_ruta)
-                                                        <div class="border rounded-3 p-3 d-flex align-items-center justify-content-between bg-white">
-                                                            <div class="d-flex align-items-center gap-2 text-truncate me-2">
-                                                                <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7;">
-                                                                    <i class="fas fa-file-lines"></i>
-                                                                </div>
-                                                                <div class="text-truncate">
-                                                                    <strong class="text-dark d-block text-truncate small" title="{{ basename($sol->adjunto_ruta) }}">{{ basename($sol->adjunto_ruta) }}</strong>
-                                                                    <small class="text-muted" style="font-size: 10.5px;">{{ strtoupper(pathinfo($sol->adjunto_ruta, PATHINFO_EXTENSION)) }} · Adjunto</small>
-                                                                </div>
-                                                            </div>
-                                                            <a href="{{ route('sgc.solicitudes.download-adjunto', $sol->id) }}" class="btn btn-light btn-sm border rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px;">
-                                                                <i class="fas fa-download text-secondary" style="font-size: 12px;"></i>
-                                                            </a>
-                                                        </div>
-                                                    @else
-                                                        <div class="border rounded-3 p-3 text-center text-muted small" style="background-color: #f8fafc; border-style: dashed !important;">
-                                                            No se adjuntó archivo borrador.
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="modal-footer border-top px-4 py-3 bg-white">
-                                        <a href="{{ route('sgc.admin.solicitudes.show', $sol->id) }}" class="btn btn-sm btn-outline-success rounded-3 px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5" style="font-size: 13px;">
-                                            <i class="fas fa-up-right-from-square"></i>
-                                            <span>Ver en Pantalla Completa</span>
-                                        </a>
-                                        <button type="button" class="btn btn-sm btn-light border rounded-3 px-3 py-1.5 text-secondary fw-medium" data-bs-dismiss="modal">
-                                            Cerrar
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
                     @empty
                         <tr>
                             <td colspan="7" class="text-center py-5 text-muted">
@@ -494,7 +345,7 @@
                                     </div>
                                     <strong class="text-dark fs-6 mb-1">No se encontraron solicitudes</strong>
                                     <p class="text-muted small mb-3">No hay solicitudes documentales que coincidan con los criterios o filtros seleccionados.</p>
-                                    <button type="button" class="btn text-white btn-sm rounded-3 px-3 py-2 fw-semibold" style="background-color: #39A900;" data-bs-toggle="modal" data-bs-target="#modalNuevaSolicitudAdmin">
+                                    <button type="button" class="btn text-white btn-sm rounded-3 px-3 py-2 fw-semibold" style="background-color: #2E6F40;" data-bs-toggle="modal" data-bs-target="#modalNuevaSolicitudAdmin">
                                         <i class="fas fa-plus me-1"></i> Radicar Nueva Solicitud
                                     </button>
                                 </div>
@@ -524,7 +375,7 @@
         <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
             <div class="modal-header border-bottom px-4 py-3 bg-white">
                 <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7;">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background-color: #EAF2EC; color: #2E6F40; border: 1px solid #EAF2EC;">
                         <i class="fas fa-file-circle-plus"></i>
                     </div>
                     <h5 class="modal-title fw-bold text-dark mb-0 fs-6" id="modalNuevaSolicitudAdminLabel" style="font-family: 'Outfit', sans-serif;">
@@ -546,19 +397,19 @@
                             </label>
                             <div class="d-flex flex-wrap align-items-center gap-3">
                                 <div class="form-check d-flex align-items-center gap-2 m-0">
-                                    <input class="form-check-input" type="radio" name="tipo" id="admin_tipo_creacion" value="creacion" checked onchange="toggleFormAdminFields()" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
+                                    <input class="form-check-input" type="radio" name="tipo" id="admin_tipo_creacion" value="creacion" checked onchange="toggleFormAdminFields()" style="cursor: pointer; width: 18px; height: 18px; accent-color: #2E6F40;">
                                     <label class="form-check-label fw-semibold text-dark" for="admin_tipo_creacion" style="cursor: pointer; font-size: 13.5px;">
                                         Creación
                                     </label>
                                 </div>
                                 <div class="form-check d-flex align-items-center gap-2 m-0">
-                                    <input class="form-check-input" type="radio" name="tipo" id="admin_tipo_modificacion" value="modificacion" onchange="toggleFormAdminFields()" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
+                                    <input class="form-check-input" type="radio" name="tipo" id="admin_tipo_modificacion" value="modificacion" onchange="toggleFormAdminFields()" style="cursor: pointer; width: 18px; height: 18px; accent-color: #2E6F40;">
                                     <label class="form-check-label fw-semibold text-dark" for="admin_tipo_modificacion" style="cursor: pointer; font-size: 13.5px;">
                                         Modificación
                                     </label>
                                 </div>
                                 <div class="form-check d-flex align-items-center gap-2 m-0">
-                                    <input class="form-check-input" type="radio" name="tipo" id="admin_tipo_eliminacion" value="eliminacion" onchange="toggleFormAdminFields()" style="cursor: pointer; width: 18px; height: 18px; accent-color: #39A900;">
+                                    <input class="form-check-input" type="radio" name="tipo" id="admin_tipo_eliminacion" value="eliminacion" onchange="toggleFormAdminFields()" style="cursor: pointer; width: 18px; height: 18px; accent-color: #2E6F40;">
                                     <label class="form-check-label fw-semibold text-dark" for="admin_tipo_eliminacion" style="cursor: pointer; font-size: 13.5px;">
                                         Eliminación
                                     </label>
@@ -655,7 +506,7 @@
                     <button type="button" class="btn btn-light border rounded-3 px-3 py-2 text-secondary fw-medium" data-bs-dismiss="modal">
                         Cancelar
                     </button>
-                    <button type="submit" class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-xs" style="background-color: #39A900; border: none;">
+                    <button type="submit" class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-xs" style="background-color: #2E6F40; border: none;">
                         <i class="fas fa-paper-plane me-1"></i> Radicar Solicitud
                     </button>
                 </div>
@@ -663,22 +514,6 @@
         </div>
     </div>
 </div>
-
-@push('styles')
-<style>
-    .shadow-2xs {
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-    }
-    .stat-hover-card {
-        border-color: #e8edf2 !important;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .stat-hover-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05) !important;
-    }
-</style>
-@endpush
 
 @push('scripts')
 <script>

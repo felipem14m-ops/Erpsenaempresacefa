@@ -40,7 +40,7 @@ enum TipoSolicitud: string
     public function badgeStyle(): string
     {
         return match ($this) {
-            self::CREACION => 'background-color: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe;',
+            self::CREACION => 'background-color: #EDF1F7; color: #1A2B4C; border: 1px solid #BCC8DC;',
             self::MODIFICACION => 'background-color: #fef3c7; color: #b45309; border: 1px solid #fde68a;',
             self::ELIMINACION => 'background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;',
         };
@@ -49,7 +49,7 @@ enum TipoSolicitud: string
     public function color(): string
     {
         return match ($this) {
-            self::CREACION => '#2563eb',
+            self::CREACION => '#1A2B4C',
             self::MODIFICACION => '#d97706',
             self::ELIMINACION => '#dc2626',
         };

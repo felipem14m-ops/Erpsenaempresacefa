@@ -1,7 +1,7 @@
 {{-- Flash Alerts Globales para Vistas SGC (Ubicación: Debajo del encabezado / botones de acción) --}}
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #eaf8ea; color: #39A900;">
+        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #EAF2EC; color: #2E6F40;">
             <i class="fas fa-circle-check fs-5"></i>
         </div>
         <div class="flex-grow-1">
@@ -40,7 +40,7 @@
 
 @if(session('info'))
     <div class="alert alert-info alert-dismissible fade show rounded-4 border shadow-sm p-3 mb-4 bg-white d-flex align-items-center gap-3" role="alert">
-        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #ebf5ff; color: #0284c7;">
+        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 38px; height: 38px; background-color: #EDF1F7; color: #1A2B4C;">
             <i class="fas fa-circle-info fs-5"></i>
         </div>
         <div class="flex-grow-1">

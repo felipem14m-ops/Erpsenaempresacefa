@@ -84,7 +84,7 @@ final class RadicarSolicitud
                 $areaId = (int) $dto->areaId;
                 $tipoDocId = (int) $dto->tipoDocId;
 
-                $codigoDoc = $this->codigoService->generarCodigoSiguiente($procesoId, $tipoDocId, $areaId);
+                $codigoDoc = $this->codigoService->generar($procesoId, $areaId, $tipoDocId);
 
                 // Crear Documento en borrador
                 $documento = Documento::create([
@@ -159,6 +159,7 @@ final class RadicarSolicitud
                 'descripcion_cambio' => $dto->descripcionCambio,
                 'adjunto_ruta' => $adjuntoRuta,
                 'adjunto_hash' => $adjuntoHash,
+                'adjunto_nombre' => $archivoNombre,
                 'solicitado_por' => $solicitante->id,
                 'fecha_radicacion' => now(),
                 'creado_en' => now(),

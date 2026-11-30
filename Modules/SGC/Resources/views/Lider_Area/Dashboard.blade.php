@@ -3,96 +3,77 @@
 @section('title', 'SGC • Dashboard Líder de Área')
 
 @section('content')
-<!-- Header Title & Action Button -->
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-        <h2 class="fw-bold text-dark mb-1" style="font-size: 26px; font-family: 'Outfit', sans-serif;">
-            Bienvenido, {{ Auth::user()->nombre_completo ?? (Auth::user()->nombre_usuario ?? 'Líder de Área') }}
-        </h2>
-        <p class="text-secondary small mb-0" style="font-size: 13.5px;">
-            Radica y gestiona los procedimientos, manuales y formatos de tu unidad de formación.
-        </p>
+<!-- ======= SALUDO + TARJETAS VERDES ======= -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-8">
+        @include('sgc::partials.dashboard.hero', [
+            'panel' => 'Panel del Líder de Área',
+            'acento' => 'Tu área de calidad, al día',
+            'texto' => 'Radica y gestiona los procedimientos, manuales y formatos de tu unidad de formación.',
+            'acciones' => [
+                [route('sgc.lider_area.solicitudes.index') . '?abrir_modal=1', 'fa-plus-circle', 'Radicar nueva solicitud', 'principal' => true],
+                [route('sgc.documentosVigentes.index'), 'fa-folder-open', 'Documentos vigentes'],
+            ],
+        ])
     </div>
-
-    <div>
-        <a href="{{ route('sgc.lider_area.solicitudes.index') }}?abrir_modal=1" class="btn text-white rounded-3 px-3.5 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-xs" style="background-color: #39A900; border: none; font-size: 14px;">
-            <i class="fas fa-plus-circle"></i>
-            <span>Radicar Nueva Solicitud</span>
-        </a>
+    <div class="col-12 col-lg-4">
+        <div class="sgc-feature-stack">
+            @include('sgc::partials.dashboard.feature', [
+                'url' => route('sgc.lider_area.solicitudes.index'), 'etiqueta' => 'Solicitudes en trámite', 'icono' => 'fa-paper-plane',
+                'valor' => $metricSolicitudesTramite ?? 0, 'boton' => 'Ver trámites', 'texto' => 'Tus solicitudes en revisión por Calidad.',
+            ])
+            @include('sgc::partials.dashboard.feature', [
+                'url' => route('sgc.documentosVigentes.index'), 'etiqueta' => 'Documentos de mi área', 'icono' => 'fa-folder-closed',
+                'valor' => $metricDocumentosArea ?? 0, 'boton' => 'Ver documentos', 'suave' => true,
+                'texto' => 'Procedimientos y documentos vigentes de tu unidad.',
+            ])
+        </div>
     </div>
 </div>
 
 <!-- ======= FLASH ALERTS ======= -->
 @include('sgc::partials.flash-alerts')
 
-<!-- 4 Stat Cards Grid -->
+<!-- ======= TARJETAS DE CIFRAS ======= -->
 <div class="row g-3 mb-4">
-    <!-- Stat 1: Documentos de mi Área -->
-    <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('sgc.documentosVigentes.index') }}" class="text-decoration-none d-block h-100">
-            <div class="card border rounded-4 p-3 bg-white shadow-2xs h-100" style="transition: transform 0.2s ease;">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #f0fdf4; color: #16a34a; border: 1px solid #dcfce7;">
-                        <i class="fas fa-folder-closed fs-5"></i>
-                    </div>
-                    <div>
-                        <div class="text-uppercase text-secondary fw-bold" style="font-size: 11px; letter-spacing: 0.5px;">Documentos de mi Área</div>
-                        <div class="fs-3 fw-bold text-dark lh-1 my-1" style="font-family: 'Outfit', sans-serif;">{{ $metricDocumentosArea ?? 0 }}</div>
-                        <small class="text-muted" style="font-size: 11.5px;">Procedimientos vigentes</small>
-                    </div>
-                </div>
-            </div>
-        </a>
+    <div class="col-12 col-sm-6 col-xl-4">
+        @include('sgc::partials.dashboard.kpi', [
+            'url' => route('sgc.documentosVigentes.index'), 'icono' => 'fa-file-excel', 'tono' => 'is-navy',
+            'valor' => $metricFormatos ?? 0, 'etiqueta' => 'Formatos oficiales', 'ayuda' => 'Plantillas descargables',
+        ])
     </div>
-
-    <!-- Stat 2: Solicitudes en Trámite -->
-    <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('sgc.lider_area.solicitudes.index') }}" class="text-decoration-none d-block h-100">
-            <div class="card border rounded-4 p-3 bg-white shadow-2xs h-100" style="transition: transform 0.2s ease;">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #fefce8; color: #ca8a04; border: 1px solid #fef08a;">
-                        <i class="fas fa-paper-plane fs-5"></i>
-                    </div>
-                    <div>
-                        <div class="text-uppercase text-secondary fw-bold" style="font-size: 11px; letter-spacing: 0.5px;">Solicitudes en Trámite</div>
-                        <div class="fs-3 fw-bold text-dark lh-1 my-1" style="font-family: 'Outfit', sans-serif;">{{ $metricSolicitudesTramite ?? 0 }}</div>
-                        <small class="text-muted" style="font-size: 11.5px;">En revisión por Calidad</small>
-                    </div>
-                </div>
-            </div>
-        </a>
+    <div class="col-12 col-sm-6 col-xl-4">
+        @include('sgc::partials.dashboard.kpi', [
+            'url' => route('sgc.lider_area.solicitudes.index'), 'icono' => 'fa-circle-check', 'tono' => '',
+            'valor' => $metricSolicitudesAprobadas ?? 0, 'etiqueta' => 'Solicitudes aprobadas', 'ayuda' => 'Histórico total',
+        ])
     </div>
-
-    <!-- Stat 3: Formatos Oficiales -->
-    <div class="col-12 col-sm-6 col-xl-3">
-        <a href="{{ route('sgc.documentosVigentes.index') }}" class="text-decoration-none d-block h-100">
-            <div class="card border rounded-4 p-3 bg-white shadow-2xs h-100" style="transition: transform 0.2s ease;">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #ebf5ff; color: #2563eb; border: 1px solid #dbeafe;">
-                        <i class="fas fa-file-excel fs-5"></i>
-                    </div>
-                    <div>
-                        <div class="text-uppercase text-secondary fw-bold" style="font-size: 11px; letter-spacing: 0.5px;">Formatos Oficiales</div>
-                        <div class="fs-3 fw-bold text-dark lh-1 my-1" style="font-family: 'Outfit', sans-serif;">{{ $metricFormatos ?? 0 }}</div>
-                        <small class="text-muted" style="font-size: 11.5px;">Plantillas descargables</small>
-                    </div>
-                </div>
-            </div>
-        </a>
+    <div class="col-12 col-sm-6 col-xl-4">
+        @include('sgc::partials.dashboard.kpi', [
+            'url' => route('sgc.lider_area.solicitudes.index'), 'icono' => 'fa-circle-xmark', 'tono' => 'is-rose',
+            'valor' => $metricSolicitudesRechazadas ?? 0, 'etiqueta' => 'Solicitudes rechazadas', 'ayuda' => 'Histórico total',
+        ])
     </div>
+</div>
 
-    <!-- Stat 4: Solicitudes Aprobadas -->
-    <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card border rounded-4 p-3 bg-white shadow-2xs h-100">
-            <div class="d-flex align-items-center gap-3">
-                <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background-color: #fdf2f8; color: #db2777; border: 1px solid #fce7f3;">
-                    <i class="fas fa-circle-check fs-5"></i>
-                </div>
-                <div>
-                    <div class="text-uppercase text-secondary fw-bold" style="font-size: 11px; letter-spacing: 0.5px;">Solicitudes Aprobadas</div>
-                    <div class="fs-3 fw-bold text-dark lh-1 my-1" style="font-family: 'Outfit', sans-serif;">{{ $metricSolicitudesAprobadas ?? 0 }}</div>
-                    <small class="text-muted" style="font-size: 11.5px;">Histórico total</small>
-                </div>
+<!-- ======= DOCUMENTOS VIGENTES DE MI ÁREA ======= -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="fw-bold mb-0 fs-6" style="font-family: 'Outfit', sans-serif;">Documentos vigentes de mi área</h5>
+                <a href="{{ route('sgc.documentosVigentes.index') }}" class="text-decoration-none fw-semibold small" style="color: var(--sgc-green);">
+                    Ver todos <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="d-flex flex-column">
+                @forelse($documentosArea as $documento)
+                    <a href="{{ route('sgc.documentos.download', $documento->id) }}" target="_blank" class="text-decoration-none small py-1" style="color: var(--sgc-navy);">
+                        <span class="sgc-code-badge me-1">{{ $documento->codigo }}</span> {{ $documento->nombre }}
+                    </a>
+                @empty
+                    <span class="text-muted small">No hay documentos vigentes para tu área.</span>
+                @endforelse
             </div>
         </div>
     </div>
@@ -105,7 +86,7 @@
         <div class="card border rounded-4 bg-white shadow-2xs h-100 overflow-hidden">
             <div class="card-header bg-white border-0 pt-4 px-4 pb-2 d-flex justify-content-between align-items-center">
                 <h5 class="fw-bold text-dark mb-0 fs-6" style="font-family: 'Outfit', sans-serif;">Mis Solicitudes Radicadas</h5>
-                <a href="{{ route('sgc.lider_area.solicitudes.index') }}" class="text-decoration-none fw-semibold small" style="color: #39A900;">
+                <a href="{{ route('sgc.lider_area.solicitudes.index') }}" class="text-decoration-none fw-semibold small" style="color: #2E6F40;">
                     Ver historial <i class="fas fa-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -123,7 +104,7 @@
                         @forelse($solicitudes ?? [] as $sol)
                             <tr>
                                 <td class="ps-3 fw-bold font-monospace">
-                                    <a href="{{ route('sgc.lider_area.solicitudes.show', $sol->id) }}" class="text-decoration-none" style="color: #39A900;">
+                                    <a href="{{ route('sgc.lider_area.solicitudes.show', $sol->id) }}" class="text-decoration-none" style="color: #2E6F40;">
                                         {{ $sol->numero }}
                                     </a>
                                 </td>
@@ -172,7 +153,7 @@
             <div class="card-body p-4 pt-2 d-flex flex-column gap-3">
                 @forelse($novedades ?? [] as $nov)
                     <div class="d-flex align-items-start gap-3">
-                        <div class="rounded-circle mt-1 flex-shrink-0" style="width: 10px; height: 10px; background-color: #39A900; box-shadow: 0 0 0 3px rgba(57, 169, 0, 0.2);"></div>
+                        <div class="rounded-circle mt-1 flex-shrink-0" style="width: 10px; height: 10px; background-color: #2E6F40; box-shadow: 0 0 0 3px rgba(46, 111, 64, 0.2);"></div>
                         <div>
                             <p class="mb-0 text-dark small" style="line-height: 1.4;">
                                 <strong>{{ $nov->titulo }}</strong>: {{ $nov->mensaje }}

@@ -13,13 +13,11 @@
         </div>
 
         <div>
-            <button type="button" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" style="background-color: #39A900; border: none;" data-bs-toggle="modal" data-bs-target="#modalCreateDoc">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
-                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
-                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                </svg>
+            @if(auth()->user()->tieneAccesoModulo('SGC', 'crear_documento'))
+            <button type="button" data-accion="nuevo-documento" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" style="background-color: #2E6F40; border: none;" data-bs-toggle="modal" data-bs-target="#modalCreateDoc">
                 <span>+ Nuevo Documento</span>
             </button>
+            @endif
         </div>
     </div>
 
@@ -40,13 +38,13 @@
                     <div class="card border rounded-4 bg-white shadow-sm p-3 h-100 transition-hover">
                         <div class="d-flex align-items-center justify-content-between gap-3">
                             <div class="d-flex align-items-center gap-3">
-                                <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; background-color: #eaf8ea; color: #39A900;">
+                                <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; background-color: #EAF2EC; color: #2E6F40;">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-list-nested" viewBox="0 0 16 16">
                                         <path fill-rule="evenodd" d="M4.5 11.5A.5.5 0 0 1 5 11h10a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5m-2-4A.5.5 0 0 1 3 7h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m-2-4A.5.5 0 0 1 1 3h10a.5.5 0 0 1 0 1H1a.5.5 0 0 1-.5-.5"/>
                                     </svg>
                                 </div>
                                 <div>
-                                    <span class="fw-bold d-block text-success" style="font-size: 11.5px; color: #39A900 !important;">
+                                    <span class="fw-bold d-block text-success" style="font-size: 11.5px; color: #2E6F40 !important;">
                                         {{ $frecItem->codigo }} • V.{{ $versionActual }}
                                     </span>
                                     <span class="fw-bold text-dark d-block text-truncate" style="font-size: 13.5px; max-width: 200px;" title="{{ $frecItem->nombre }}">
@@ -91,8 +89,8 @@
                     </div>
                 </div>
                 <div class="col-12 col-md-2 col-lg-2">
-                    <button type="submit" class="btn text-white w-100 fw-semibold rounded-3" style="background-color: #39A900; border: none;">
-                        Buscar
+                    <button type="submit" class="btn btn-sgc-primary w-100 fw-semibold rounded-3">
+                        <i class="fas fa-search me-1"></i> Buscar
                     </button>
                 </div>
             </div>
@@ -158,7 +156,7 @@
                             <!-- Código (con Tipo de Documento, idéntico a Versiones) -->
                             <td class="ps-4 py-3 text-nowrap">
                                 <div class="d-inline-flex align-items-center gap-1.5">
-                                    <span class="badge px-2 py-0.5 fw-bold font-monospace" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11.5px;">
+                                    <span class="sgc-code-badge">
                                         {{ $docItem->codigo }}
                                     </span>
                                     @if($docItem->tipoDoc)
@@ -184,13 +182,13 @@
 
                             <!-- Versión (Imagen 1) -->
                             <td class="py-3 text-center">
-                                <span class="badge px-2.5 py-1 fw-bold rounded-pill" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12px;">
+                                <span class="sgc-version-badge">
                                     V.{{ $verNum }}
                                 </span>
                             </td>
 
                             <!-- Fecha Publicación -->
-                            <td class="py-3">
+                            <td class="py-3 text-nowrap">
                                 <strong class="text-dark d-block" style="font-size: 13px;">
                                     {{ $fechaPub }}
                                 </strong>
@@ -225,6 +223,7 @@
                                         </svg>
                                     </a>
 
+                                    @if(auth()->user()->tieneAccesoModulo('SGC', 'editar_documento'))
                                     <!-- Editar Documento (Lápiz SVG) -->
                                     <button type="button" class="btn btn-sm btn-outline-primary rounded-2 d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="Editar Datos" onclick="openEditDocModal({{ json_encode($docItem) }})">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" class="bi bi-pencil" viewBox="0 0 16 16">
@@ -243,6 +242,18 @@
                                                 <path d="M0 2a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1v7.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 1 12.5V5a1 1 0 0 1-1-1zm2 3v7.5A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5V5zm13-3H1v2h14zM5 7.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/>
                                             </svg>
                                         </button>
+                                    @endif
+
+                                    <!-- Eliminar Documento -->
+                                    <form id="form-delete-doc-{{ $docItem->id }}" action="{{ route('sgc.documentos.destroy', $docItem->id) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-2 d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px;" title="Eliminar Documento"
+                                                data-codigo="{{ $docItem->codigo }}" data-nombre="{{ $docItem->nombre }}"
+                                                onclick="confirmDeleteDoc({{ $docItem->id }}, this.dataset.codigo, this.dataset.nombre)">
+                                            <i class="fas fa-trash-can"></i>
+                                        </button>
+                                    </form>
                                     @endif
                                 </div>
                             </td>
@@ -321,7 +332,7 @@
                                                        id="modalInputCodigoDoc"
                                                        class="form-control rounded-start-3 py-2 px-3 bg-light border text-uppercase font-monospace fw-bold text-dark" 
                                                        style="font-size: 13.5px; border-color: #e2e8f0;"
-                                                       placeholder="Seleccione área solicitante..." 
+                                                       placeholder="Seleccione proceso, área y tipo..." 
                                                        readonly 
                                                        required>
                                                 <button class="btn btn-outline-secondary rounded-end-3" type="button" id="modalBtnUnlockCodigo" title="Editar código manualmente">
@@ -331,7 +342,7 @@
                                                 </button>
                                             </div>
                                             <small class="text-muted d-block mt-1" style="font-size: 11px;" id="modalCodigoHelp">
-                                                Generado automáticamente según siglas del área solicitante y consecutivo correlativo único.
+                                                Generado automáticamente: Proceso - Área - Tipo - Consecutivo.
                                             </small>
                                         </div>
                                         <div class="col-12 col-md-6">
@@ -380,7 +391,7 @@
                                             <label class="form-label small fw-semibold text-secondary mb-1" style="font-size: 13px;">
                                                 Tipo Documental <span class="text-danger">*</span>
                                             </label>
-                                            <select name="tipo_doc_id" class="form-select rounded-3 py-2 px-3 bg-white border" style="font-size: 13.5px; border-color: #e2e8f0;" required>
+                                            <select name="tipo_doc_id" id="modalSelectTipo" class="form-select rounded-3 py-2 px-3 bg-white border" style="font-size: 13.5px; border-color: #e2e8f0;" required>
                                                 <option value="">Seleccione tipo documental...</option>
                                                 @foreach($tiposDoc as $tipo)
                                                     <option value="{{ $tipo->id }}">{{ $tipo->nombre }} ({{ $tipo->codigo }})</option>
@@ -446,7 +457,7 @@
                                     <button type="button" class="btn btn-outline-secondary rounded-3 px-4 py-2 fw-semibold" data-bs-dismiss="modal" style="font-size: 13.5px;">
                                         Cancelar
                                     </button>
-                                    <button type="submit" class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-sm" style="background-color: #39A900; border: none; font-size: 13.5px;">
+                                    <button type="submit" class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-sm" style="background-color: #2E6F40; border: none; font-size: 13.5px;">
                                         Registrar Documento
                                     </button>
                                 </div>
@@ -462,14 +473,14 @@
                                     <!-- Dropzone Modal -->
                                     <div id="modalDropzoneDoc" 
                                          class="dropzone-area p-4 rounded-4 text-center d-flex flex-column align-items-center justify-content-center position-relative" 
-                                         style="border: 2px dashed #86efac; background-color: #f8fafc; min-height: 220px; cursor: pointer; transition: all 0.25s ease;">
+                                         style="border: 2px dashed #B7D3BF; background-color: #f8fafc; min-height: 220px; cursor: pointer; transition: all 0.25s ease;">
                                         
                                         <input type="file" name="archivo" id="modalFileDoc" class="d-none" accept=".xlsx,.docx,.pdf" required>
 
                                         <!-- Estado Vacío -->
                                         <div id="modalDropzoneIdle" class="d-flex flex-column align-items-center justify-content-center">
                                             <div class="rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px; background-color: transparent;">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="#22c55e" class="bi bi-cloud-arrow-up" viewBox="0 0 16 16">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="#2E6F40" class="bi bi-cloud-arrow-up" viewBox="0 0 16 16">
                                                     <path fill-rule="evenodd" d="M7.646 5.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 6.707V10.5a.5.5 0 0 1-1 0V6.707L6.354 7.854a.5.5 0 1 1-.708-.708z"/>
                                                     <path d="M4.406 3.342A5.53 5.53 0 0 1 8 2c2.69 0 4.923 2 5.166 4.579C14.758 6.804 16 8.137 16 9.773 16 11.569 14.502 13 12.687 13H3.781C1.708 13 0 11.366 0 9.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383m.653.757c-.757.653-1.153 1.44-1.153 2.056v.448l-.445.049C2.064 6.805 1 7.952 1 9.318 1 10.785 2.23 12 3.781 12h8.906C13.98 12 15 10.988 15 9.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 4.825 10.328 3 8 3a4.53 4.53 0 0 0-2.941 1.1z"/>
                                                 </svg>
@@ -481,7 +492,7 @@
 
                                         <!-- Estado Seleccionado -->
                                         <div id="modalDropzoneSelected" class="d-none flex-column align-items-center justify-content-center w-100 py-2">
-                                            <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px; background-color: #eaf8ea; color: #39A900;">
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 48px; height: 48px; background-color: #EAF2EC; color: #2E6F40;">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" class="bi bi-file-earmark-check-fill" viewBox="0 0 16 16">
                                                     <path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1m1.354 4.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708.708"/>
                                                 </svg>
@@ -497,14 +508,14 @@
                                 </div>
 
                                 <!-- Security callout -->
-                                <div class="rounded-3 p-3 mt-4 d-flex align-items-start gap-2" style="background-color: #f0fdf4; border: 1px solid #dcfce7;">
+                                <div class="rounded-3 p-3 mt-4 d-flex align-items-start gap-2" style="background-color: #EAF2EC; border: 1px solid #EAF2EC;">
                                     <div class="flex-shrink-0 text-success pt-1">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#16a34a" class="bi bi-lock-fill" viewBox="0 0 16 16">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#2E6F40" class="bi bi-lock-fill" viewBox="0 0 16 16">
                                             <path d="M8 1a2 2 0 0 0-2 2v4H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2m0 1a1 1 0 0 1 1 1v4H7V3a1 1 0 0 1 1-1"/>
                                         </svg>
                                     </div>
                                     <div>
-                                        <strong class="d-block" style="color: #15803d; font-size: 13px;">Documentos Seguros</strong>
+                                        <strong class="d-block" style="color: #2E6F40; font-size: 13px;">Documentos Seguros</strong>
                                         <p class="mb-0 text-secondary" style="font-size: 11.5px; line-height: 1.45;">
                                             El sistema restringe la descarga pública de borradores sin su debida firma digital y marca de agua oficial de SENA.
                                         </p>
@@ -603,7 +614,7 @@
                     <small class="text-muted"><span class="text-danger">*</span> Campos obligatorios</small>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-success px-4 text-white" style="background-color: #39A900; border-color: #39A900;">Guardar Cambios</button>
+                        <button type="submit" class="btn btn-success px-4 text-white" style="background-color: #2E6F40; border-color: #2E6F40;">Guardar Cambios</button>
                     </div>
                 </div>
             </form>
@@ -644,127 +655,7 @@
             </div>
 
             <div class="modal-body px-4 py-4" style="background-color: #ffffff; min-height: 380px;">
-                <div class="tab-content" id="detailDocTabsContent">
-                    <!-- Tab 1: Metadatos -->
-                    <div class="tab-pane fade show active" id="tab-meta" role="tabpanel">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Código</small>
-                                    <span class="fw-bold fs-6 font-monospace" id="detail_codigo" style="color: #39A900;">-</span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Estado</small>
-                                    <span class="fw-bold fs-6 text-dark" id="detail_estado">-</span>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Nombre del Documento</small>
-                                    <span class="fw-bold text-dark fs-6" id="detail_nombre">-</span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Proceso</small>
-                                    <span class="fw-semibold text-dark" id="detail_proceso">-</span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Área</small>
-                                    <span class="fw-semibold text-dark" id="detail_area">-</span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Tipo Documental</small>
-                                    <span class="fw-semibold text-dark" id="detail_tipo">-</span>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Funcionario Responsable</small>
-                                    <span class="fw-semibold text-dark" id="detail_responsable">-</span>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="p-3 rounded-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
-                                    <small class="text-muted d-block fw-semibold mb-1" style="font-size: 11px;">Descripción / Objeto</small>
-                                    <p class="mb-0 text-dark small" id="detail_descripcion">-</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tab 2: Historial de Versiones (Línea de tiempo) -->
-                    <div class="tab-pane fade" id="tab-versiones" role="tabpanel">
-                        <!-- Card Mini-Resumen Superior -->
-                        <div class="card border rounded-4 bg-white p-3.5 mb-3 shadow-xs" style="border-color: #e2e8f0 !important;">
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-2.5 mb-2.5 border-bottom" style="border-color: #f1f5f9 !important;">
-                                <div class="d-flex align-items-center gap-2 flex-wrap">
-                                    <span class="badge px-2.5 py-1.5 fw-bold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12.5px; border-radius: 6px;" id="detail_timeline_badge_codigo">
-                                        -
-                                    </span>
-                                    <h6 class="fw-bold text-dark mb-0 font-heading" style="font-size: 16px;" id="detail_timeline_doc_nombre">
-                                        -
-                                    </h6>
-                                </div>
-                                <div>
-                                    <span class="badge px-3 py-1.5 fw-bold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 12.5px; border-radius: 20px;" id="detail_timeline_vigente_badge">
-                                        Vigente
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div class="row g-2 text-start">
-                                <div class="col-6 col-sm-3">
-                                    <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">PROCESO</small>
-                                    <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="detail_timeline_proceso">-</strong>
-                                </div>
-                                <div class="col-6 col-sm-3">
-                                    <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">TIPO DE DOCUMENTO</small>
-                                    <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="detail_timeline_tipo">-</strong>
-                                </div>
-                                <div class="col-6 col-sm-3">
-                                    <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">RESPONSABLE DE REVISIÓN</small>
-                                    <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="detail_timeline_responsable">-</strong>
-                                </div>
-                                <div class="col-6 col-sm-3">
-                                    <small class="text-uppercase text-muted fw-bold d-block mb-1" style="font-size: 10px; letter-spacing: 0.5px;">FECHA ENTRADA VIGENCIA</small>
-                                    <strong class="text-dark d-block text-truncate" style="font-size: 13.5px;" id="detail_timeline_fecha">-</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Card Timeline Vertical -->
-                        <div class="card border rounded-4 bg-white p-3.5 shadow-xs" style="border-color: #e2e8f0 !important;">
-                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom" style="border-color: #f1f5f9 !important;">
-                                <div class="d-flex flex-wrap align-items-center gap-2">
-                                    <span class="fw-bold text-dark" style="font-size: 13px;">Filtrar historial:</span>
-                                    <select id="detailVersionTypeFilter" class="form-select form-select-sm bg-white border rounded-3 px-2.5 py-1.5 fw-semibold text-dark shadow-xs" style="font-size: 12.5px; width: auto; min-width: 180px;" onchange="filterAdminModalTimeline()">
-                                        <option value="all">Tipo de Cambio: Todos</option>
-                                        <option value="inicial">Creación inicial</option>
-                                        <option value="contenido">Actualización de contenido</option>
-                                        <option value="estado">Cambio de estado</option>
-                                        <option value="correccion">Corrección</option>
-                                    </select>
-                                    <div class="d-inline-flex align-items-center gap-1.5 px-3 py-1.5 border rounded-3 bg-white text-muted shadow-xs" style="font-size: 12px;">
-                                        <i class="far fa-calendar-alt text-secondary"></i>
-                                        <span>Historial completo</span>
-                                    </div>
-                                </div>
-                                <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1" id="detailTimelineCountBadge" style="font-size: 11px;">1 Versión</span>
-                            </div>
-
-                            <div class="timeline-v-container position-relative px-2 py-1" id="detail_versiones_timeline">
-                                <!-- Inyectado vía JS -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <div id="detailDocContenido"></div>
             </div>
             <div class="modal-footer bg-light border-top px-4 py-3 d-flex justify-content-end align-items-center" style="border-color: #eef2f6 !important;">
                 <button type="button" class="btn btn-outline-secondary px-4 rounded-3 fw-semibold" style="font-size: 13px;" data-bs-dismiss="modal">Cerrar</button>
@@ -797,145 +688,29 @@
     /**
      * Carga y muestra los metadatos y el historial de versiones en el modal de detalle (Flujo 2)
      */
-    let currentAdminDocVersions = [];
-    let currentAdminDocObj = null;
+    async function openDetailModal(docId) {
+        const url = `{{ route('sgc.documentos.show', ['id' => '__ID__', 'vista' => 'admin']) }}`.replace('__ID__', docId);
 
-    function openDetailModal(docId) {
-        // Reset tab al primer tab (Metadatos)
-        const firstTabBtn = document.getElementById('tab-meta-tab');
-        if (firstTabBtn) {
-            const tab = new bootstrap.Tab(firstTabBtn);
-            tab.show();
-        }
+        try {
+            const detalle = await sgcCargarDetalle(
+                url,
+                document.getElementById('detailDocContenido'),
+                document.getElementById('tab-meta-tab')
+            );
+            if (!detalle) return;
 
-        // Reset selector de filtro
-        const filterSelect = document.getElementById('detailVersionTypeFilter');
-        if (filterSelect) filterSelect.value = 'all';
-
-        fetch('/sgc/documentos/' + docId, {
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const doc = data.documento;
-                currentAdminDocObj = doc;
-                currentAdminDocVersions = doc.versiones || [];
-
-                document.getElementById('detail_header_title').innerText = doc.codigo + ' — ' + doc.nombre;
-                document.getElementById('detail_header_subtitle').innerText = 'Metadatos e historial de versiones';
-                
-                // 1. Tab Metadatos
-                document.getElementById('detail_codigo').innerText = doc.codigo;
-                document.getElementById('detail_nombre').innerText = doc.nombre;
-                document.getElementById('detail_estado').innerText = doc.estado ? doc.estado.toUpperCase() : 'VIGENTE';
-                document.getElementById('detail_proceso').innerText = doc.proceso ? doc.proceso.nombre : 'N/A';
-                document.getElementById('detail_area').innerText = doc.area ? doc.area.nombre : 'N/A';
-                document.getElementById('detail_tipo').innerText = doc.tipo_doc ? doc.tipo_doc.nombre : 'N/A';
-                document.getElementById('detail_responsable').innerText = doc.responsable ? doc.responsable.nombre_completo : 'N/A';
-                document.getElementById('detail_descripcion').innerText = doc.descripcion || 'Sin descripción adicional.';
-
-                // 2. Tab Historial Mini-Resumen
-                document.getElementById('detail_timeline_badge_codigo').innerText = doc.codigo;
-                document.getElementById('detail_timeline_doc_nombre').innerText = doc.nombre;
-                const verActual = doc.version_actual ? doc.version_actual.numero_version : (currentAdminDocVersions.length > 0 ? currentAdminDocVersions[0].numero_version : '1.0');
-                document.getElementById('detail_timeline_vigente_badge').innerText = 'Vigente (V' + verActual + ')';
-                document.getElementById('detail_timeline_proceso').innerText = doc.proceso ? doc.proceso.nombre : 'N/A';
-                document.getElementById('detail_timeline_tipo').innerText = doc.tipo_doc ? doc.tipo_doc.nombre : 'N/A';
-                document.getElementById('detail_timeline_responsable').innerText = doc.responsable ? doc.responsable.nombre_completo : 'N/A';
-                document.getElementById('detail_timeline_fecha').innerText = doc.fecha_publicacion ? doc.fecha_publicacion.substring(0, 10) : (doc.creado_en ? doc.creado_en.substring(0, 10) : '-');
-
-                // 3. Contador
-                const countBadge = document.getElementById('detailTimelineCountBadge');
-                if (countBadge) {
-                    countBadge.innerText = currentAdminDocVersions.length + (currentAdminDocVersions.length === 1 ? ' Versión' : ' Versiones');
-                }
-
-                // 4. Renderizar Timeline
-                renderAdminTimelineList(currentAdminDocVersions, 'all', doc);
-
-                var modal = new bootstrap.Modal(document.getElementById('modalDetailDoc'));
-                modal.show();
-            }
-        })
-        .catch(err => {
+            document.getElementById('detail_header_title').textContent = detalle.dataset.titulo;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetailDoc')).show();
+        } catch (err) {
             console.error('Error cargando detalle del documento:', err);
-        });
-    }
-
-    function renderAdminTimelineList(versions, filterType, doc) {
-        const container = document.getElementById('detail_versiones_timeline');
-        if (!container) return;
-
-        const filtered = versions.filter(v => {
-            if (filterType === 'all') return true;
-            const tb = (v.tipo_cambio || v.descripcion_cambio || '').toLowerCase();
-            if (filterType === 'inicial') return tb.includes('inicial') || tb.includes('creación') || tb.includes('creacion') || v.numero_version == '1.0' || v.numero_version == '1';
-            if (filterType === 'contenido') return tb.includes('contenido') || tb.includes('actualización') || tb.includes('actualizacion');
-            if (filterType === 'estado') return tb.includes('estado') || tb.includes('vigente') || tb.includes('obsoleto');
-            if (filterType === 'correccion') return tb.includes('corrección') || tb.includes('correccion');
-            return true;
-        });
-
-        if (filtered.length === 0) {
-            container.innerHTML = `
-                <div class="text-center py-4 text-muted">
-                    <i class="fas fa-filter-circle-xmark fs-3 text-secondary opacity-50 mb-2 d-block"></i>
-                    <span class="small">No se encontraron versiones para el filtro seleccionado.</span>
-                </div>
-            `;
-            return;
+            Swal.fire({
+                icon: 'error',
+                title: 'No se pudo cargar el documento',
+                text: 'Actualice la página e intente nuevamente.',
+                confirmButtonText: 'Entendido',
+                confirmButtonColor: '#2E6F40'
+            });
         }
-
-        let html = '';
-        filtered.forEach((v, idx) => {
-            const isLast = idx === filtered.length - 1;
-            const formato = (v.archivo_formato || 'PDF').toUpperCase();
-            const autorNom = v.creador ? (v.creador.nombre_completo || v.creador.nombre_usuario) : 'Responsable de Calidad';
-            const tipoBadge = (v.numero_version == '1.0' || v.numero_version == '1') ? 'Creación inicial' : 'Actualización de contenido';
-            const fechaStr = v.fecha_publicacion ? v.fecha_publicacion.substring(0, 10) : (v.creado_en ? v.creado_en.substring(0, 10) : '-');
-
-            html += `
-                <div class="timeline-v-item ${isLast ? 'timeline-v-item-last' : ''}">
-                    <div class="timeline-v-dot"></div>
-                    <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
-                        <div class="d-flex align-items-center gap-2">
-                            <strong class="text-dark fw-bold font-heading" style="font-size: 15px;">
-                                Versión ${v.numero_version}
-                            </strong>
-                            <span class="badge px-2.5 py-0.5 fw-semibold" style="background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; font-size: 11.5px; border-radius: 6px;">
-                                ${tipoBadge}
-                            </span>
-                        </div>
-                        <span class="text-muted" style="font-size: 12.5px;">
-                            ${fechaStr}
-                        </span>
-                    </div>
-                    <div class="text-secondary fw-semibold mb-1" style="font-size: 13px; color: #475569 !important;">
-                        Por: ${autorNom} (Resp. Calidad)
-                    </div>
-                    <p class="mb-2 text-muted" style="font-size: 13.5px; line-height: 1.5; color: #64748b !important;">
-                        ${v.descripcion_cambio || 'Prueba de Creacion y publicacion'}
-                    </p>
-                    <div>
-                        <a href="/sgc/public/versiones/${v.id}/download" class="btn-timeline-download" title="Descargar archivo">
-                            <i class="fas fa-file-arrow-down text-success"></i>
-                            <span>Descargar adjunto (${formato})</span>
-                        </a>
-                    </div>
-                </div>
-            `;
-        });
-
-        container.innerHTML = html;
-    }
-
-    function filterAdminModalTimeline() {
-        const filterVal = document.getElementById('detailVersionTypeFilter').value;
-        renderAdminTimelineList(currentAdminDocVersions, filterVal, currentAdminDocObj);
     }
 
     /**
@@ -944,7 +719,7 @@
     function confirmDeleteDoc(docId, docCode, docName) {
         Swal.fire({
             title: '¿Eliminar documento?',
-            html: `¿Está seguro de eliminar el documento <strong>${docCode}</strong>?<br><span class="text-muted small">${docName}</span><br><br><small class="text-danger">Esta acción eliminará el archivo y sus versiones asociadas.</small>`,
+            html: `¿Está seguro de eliminar el documento <strong>${sgcEscapar(docCode)}</strong>?<br><span class="text-muted small">${sgcEscapar(docName)}</span><br><br><small class="text-danger">Esta acción eliminará el archivo y sus versiones asociadas.</small>`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: '<i class="bi bi-trash3 me-1"></i> Sí, eliminar',
@@ -986,7 +761,7 @@
                     cargarCodigoModalSegunArea(modalSelectArea.value);
                 } else if (modalInputCodigo) {
                     modalInputCodigo.value = '';
-                    modalInputCodigo.placeholder = 'Seleccione área solicitante...';
+                    modalInputCodigo.placeholder = 'Seleccione proceso, área y tipo...';
                 }
             });
         }
@@ -997,17 +772,24 @@
         const modalCodigoHelp = document.getElementById('modalCodigoHelp');
 
         function cargarCodigoModalSegunArea(areaId) {
-            if (!areaId || !modalInputCodigo) return;
+            const procesoId = document.getElementById('modalSelectProceso')?.value;
+            const tipoId = document.getElementById('modalSelectTipo')?.value;
+            if (!modalInputCodigo) return;
+            if (!areaId || !procesoId || !tipoId) {
+                modalInputCodigo.value = '';
+                modalInputCodigo.placeholder = 'Seleccione proceso, área y tipo...';
+                return;
+            }
 
             modalInputCodigo.placeholder = 'Generando código...';
 
-            fetch(`{{ route('sgc.documentos.siguiente-codigo') }}?area_id=${areaId}`)
+            fetch(`{{ route('sgc.documentos.siguiente-codigo') }}?proceso_id=${procesoId}&area_id=${areaId}&tipo_doc_id=${tipoId}`)
                 .then(res => res.json())
                 .then(data => {
                     if (data.success && data.codigo) {
                         modalInputCodigo.value = data.codigo;
                         if (modalCodigoHelp) {
-                            modalCodigoHelp.innerHTML = `<span class="text-success fw-semibold">✓ Código autogenerado: <strong>${data.codigo}</strong> (Siglas de área + correlativo único).</span>`;
+                            modalCodigoHelp.innerHTML = `<span class="text-success fw-semibold">✓ Código autogenerado: <strong>${sgcEscapar(data.codigo)}</strong> (Proceso - Área - Tipo - Consecutivo).</span>`;
                         }
                     }
                 })
@@ -1021,6 +803,10 @@
                 cargarCodigoModalSegunArea(this.value);
             });
         }
+
+        document.getElementById('modalSelectTipo')?.addEventListener('change', function () {
+            cargarCodigoModalSegunArea(modalSelectArea?.value);
+        });
 
         if (modalBtnUnlock && modalInputCodigo) {
             modalBtnUnlock.addEventListener('click', function () {
@@ -1063,8 +849,8 @@
                 modalDropzone.addEventListener(eventName, function (e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    modalDropzone.style.borderColor = '#22c55e';
-                    modalDropzone.style.backgroundColor = '#f0fdf4';
+                    modalDropzone.style.borderColor = '#2E6F40';
+                    modalDropzone.style.backgroundColor = '#EAF2EC';
                 }, false);
             });
 
@@ -1072,7 +858,7 @@
                 modalDropzone.addEventListener(eventName, function (e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    modalDropzone.style.borderColor = '#86efac';
+                    modalDropzone.style.borderColor = '#B7D3BF';
                     modalDropzone.style.backgroundColor = '#f8fafc';
                 }, false);
             });
@@ -1139,70 +925,6 @@
         }
     });
 </script>
-<style>
-    .timeline-v-container {
-        position: relative;
-        padding-left: 6px;
-    }
-
-    .timeline-v-container::before {
-        content: '';
-        position: absolute;
-        top: 10px;
-        bottom: 24px;
-        left: 17px;
-        width: 2px;
-        background-color: #e2e8f0;
-        z-index: 1;
-    }
-
-    .timeline-v-item {
-        position: relative;
-        padding-left: 34px;
-        padding-bottom: 24px;
-    }
-
-    .timeline-v-item-last {
-        padding-bottom: 6px;
-    }
-
-    .timeline-v-dot {
-        position: absolute;
-        width: 14px;
-        height: 14px;
-        left: 11px;
-        top: 4px;
-        border-radius: 50%;
-        background-color: #22c55e;
-        border: 3px solid #ffffff;
-        box-shadow: 0 0 0 1.5px #86efac;
-        z-index: 2;
-    }
-
-    .btn-timeline-download {
-        background-color: #ffffff;
-        color: #15803d;
-        border: 1.2px solid #bbf7d0;
-        font-weight: 600;
-        font-size: 12.5px;
-        padding: 5px 14px;
-        border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        text-decoration: none;
-        transition: all 0.22s ease;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-    }
-
-    .btn-timeline-download:hover {
-        background-color: #f0fdf4;
-        color: #166534;
-        border-color: #86efac;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 10px rgba(34, 197, 94, 0.18);
-    }
-</style>
 @endpush
 
 {{-- ======================================================== --}}

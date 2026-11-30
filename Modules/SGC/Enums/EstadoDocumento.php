@@ -12,7 +12,9 @@ enum EstadoDocumento: string
     case OBSOLETO = 'obsoleto';
 
     public const ETIQUETA_DEFAULT = 'Sin estado';
+
     public const BADGE_CLASS_DEFAULT = 'badge-sgc-sin-estado bg-light text-secondary border';
+
     public const ICONO_DEFAULT = 'fas fa-circle-question';
 
     public function etiqueta(): string
@@ -42,8 +44,8 @@ enum EstadoDocumento: string
     {
         return match ($this) {
             self::BORRADOR => 'background-color: #fef3c7; color: #b45309; border: 1px solid rgba(245, 158, 11, 0.2);',
-            self::EN_REVISION => 'background-color: #eff6ff; color: #1d4ed8; border: 1px solid rgba(29, 78, 216, 0.2);',
-            self::VIGENTE => 'background-color: #eaf8ea; color: #2b8000; border: 1px solid rgba(57, 169, 0, 0.2);',
+            self::EN_REVISION => 'background-color: #EDF1F7; color: #1A2B4C; border: 1px solid rgba(29, 78, 216, 0.2);',
+            self::VIGENTE => 'background-color: #EAF2EC; color: #2E6F40; border: 1px solid rgba(46, 111, 64, 0.2);',
             self::OBSOLETO => 'background-color: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0;',
         };
     }

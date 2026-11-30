@@ -34,14 +34,14 @@ final readonly class FiltrosReporte
     public function toArray(): array
     {
         return [
-            'tipo'       => $this->tipo->value,
-            'formato'    => $this->formato->value,
-            'desde'      => $this->desde?->toDateString(),
-            'hasta'      => $this->hasta?->toDateString(),
+            'tipo' => $this->tipo->value,
+            'formato' => $this->formato->value,
+            'desde' => $this->desde?->toDateString(),
+            'hasta' => $this->hasta?->toDateString(),
             'proceso_id' => $this->procesoId,
-            'area_id'    => $this->areaId,
+            'area_id' => $this->areaId,
             'tipo_doc_id' => $this->tipoDocId,
-            'estado'     => $this->estado,
+            'estado' => $this->estado,
         ];
     }
 
@@ -59,11 +59,11 @@ final readonly class FiltrosReporte
         }
 
         if ($this->desde) {
-            return 'Desde ' . $this->desde->format('d/m/Y');
+            return 'Desde '.$this->desde->format('d/m/Y');
         }
 
         if ($this->hasta) {
-            return 'Hasta ' . $this->hasta->format('d/m/Y');
+            return 'Hasta '.$this->hasta->format('d/m/Y');
         }
 
         return 'Todos los períodos';

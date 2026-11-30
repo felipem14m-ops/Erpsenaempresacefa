@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SGC\Reportes;
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\SGC\Contracts\GeneradorReporte;
 use Modules\SGC\DTOs\FiltrosReporte;
@@ -44,7 +45,7 @@ final class DocumentosVigentesReporte implements GeneradorReporte
                     'p.nombre as proceso',
                     'a.nombre as area',
                     'd.fecha_publicacion',
-                    DB::raw("CONCAT(u.nombre_completo) as responsable"),
+                    'u.nombre_completo as responsable',
                 ])
                 ->addBinding(EstadoDocumento::VIGENTE->value, 'join');
 
@@ -74,11 +75,11 @@ final class DocumentosVigentesReporte implements GeneradorReporte
             $filas = $registros->map(fn ($r) => [
                 $r->codigo,
                 $r->nombre,
-                'v' . $r->numero_version,
+                'v'.$r->numero_version,
                 $r->proceso,
                 $r->area,
                 $r->fecha_publicacion
-                    ? \Carbon\Carbon::parse($r->fecha_publicacion)->format('d/m/Y')
+                    ? Carbon::parse($r->fecha_publicacion)->format('d/m/Y')
                     : '—',
                 $r->responsable,
             ])->all();
@@ -98,7 +99,7 @@ final class DocumentosVigentesReporte implements GeneradorReporte
                 filtros: $filtros,
             );
         } catch (\Throwable $e) {
-            throw FalloGeneracionReporte::porCausa('DocumentosVigentes: ' . $e->getMessage(), $e);
+            throw FalloGeneracionReporte::porCausa('DocumentosVigentes: '.$e->getMessage(), $e);
         }
     }
 }

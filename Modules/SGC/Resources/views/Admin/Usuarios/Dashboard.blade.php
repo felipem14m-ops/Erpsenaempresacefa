@@ -11,8 +11,7 @@
     </div>
 
     <div>
-        <button type="button" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" style="background-color: #39A900; border: none;" data-bs-toggle="modal" data-bs-target="#modalCreateUser">
-            <i class="fas fa-plus-circle"></i>
+        <button type="button" class="btn text-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" style="background-color: #2E6F40; border: none;" data-bs-toggle="modal" data-bs-target="#modalCreateUser">
             <span>+ Nuevo Usuario</span>
         </button>
     </div>
@@ -76,11 +75,11 @@
                                 $badgeColor = '#475569';
 
                                 if ($rolSlug === 'admin' || $userItem->rol_id == 1) {
-                                    $badgeBg = '#eaf8ea';
-                                    $badgeColor = '#2b8000';
+                                    $badgeBg = '#EAF2EC';
+                                    $badgeColor = '#2E6F40';
                                 } elseif ($rolSlug === 'resp_calidad' || $userItem->rol_id == 2) {
-                                    $badgeBg = '#ebf5ff';
-                                    $badgeColor = '#1d4ed8';
+                                    $badgeBg = '#EDF1F7';
+                                    $badgeColor = '#1A2B4C';
                                 } elseif ($rolSlug === 'lider_area' || $userItem->rol_id == 3) {
                                     $badgeBg = '#fef3c7';
                                     $badgeColor = '#b45309';
@@ -221,7 +220,7 @@
                     <small class="text-muted"><span class="text-danger">*</span> Campos obligatorios</small>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-success px-4 text-white" style="background-color: #39A900; border-color: #39A900;">Guardar Usuario</button>
+                        <button type="submit" class="btn btn-success px-4 text-white" style="background-color: #2E6F40; border-color: #2E6F40;">Guardar Usuario</button>
                     </div>
                 </div>
             </form>
@@ -302,7 +301,7 @@
                     <small class="text-muted"><span class="text-danger">*</span> Campos obligatorios</small>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-success px-4 text-white" style="background-color: #39A900; border-color: #39A900;">Guardar Cambios</button>
+                        <button type="submit" class="btn btn-success px-4 text-white" style="background-color: #2E6F40; border-color: #2E6F40;">Guardar Cambios</button>
                     </div>
                 </div>
             </form>
@@ -331,7 +330,7 @@
     function confirmDeleteUser(userId, userName) {
         Swal.fire({
             title: '¿Eliminar usuario?',
-            html: `¿Está seguro de que desea eliminar permanentemente al usuario <strong>${userName}</strong>?<br><small class="text-muted">Esta acción es irreversible y revocará todos sus accesos al sistema SGC.</small>`,
+            html: `¿Está seguro de que desea eliminar permanentemente al usuario <strong>${sgcEscapar(userName)}</strong>?<br><small class="text-muted">Esta acción es irreversible y revocará todos sus accesos al sistema SGC.</small>`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: '<i class="bi bi-trash3 me-1"></i> Sí, eliminar',
@@ -358,8 +357,8 @@
         const confirmBtnClass = isDeactivating ? 'btn btn-warning px-3 text-dark me-2' : 'btn btn-success px-3 text-white me-2';
         const iconType = isDeactivating ? 'warning' : 'question';
         const message = isDeactivating 
-            ? `El usuario <strong>${userName}</strong> quedará inactivo y no podrá iniciar sesión en el SGC.`
-            : `El usuario <strong>${userName}</strong> será habilitado para acceder nuevamente al SGC.`;
+            ? `El usuario <strong>${sgcEscapar(userName)}</strong> quedará inactivo y no podrá iniciar sesión en el SGC.`
+            : `El usuario <strong>${sgcEscapar(userName)}</strong> será habilitado para acceder nuevamente al SGC.`;
 
         Swal.fire({
             title: actionTitle,

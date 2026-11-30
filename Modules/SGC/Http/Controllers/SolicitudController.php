@@ -6,6 +6,7 @@ namespace Modules\SGC\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Modules\SGC\Actions\AprobarSolicitud;
@@ -62,16 +63,7 @@ class SolicitudController extends Controller
             });
         }
 
-        if ($request->filled('tipo') && $request->tipo !== 'all') {
-            $tipoEnum = TipoSolicitud::tryFromLenient($request->tipo);
-            if ($tipoEnum) {
-                $query->where('tipo', $tipoEnum->value);
-            }
-        }
-
-        if ($request->filled('estado') && $request->estado !== 'all') {
-            $query->where('estado', $request->estado);
-        }
+        $query->filtrar($request->only(['tipo', 'estado']));
 
         $solicitudes = $query->paginate(10)->withQueryString();
 
@@ -104,24 +96,7 @@ class SolicitudController extends Controller
             });
         }
 
-        if ($request->filled('tipo') && $request->tipo !== 'all') {
-            $tipoEnum = TipoSolicitud::tryFromLenient($request->tipo);
-            if ($tipoEnum) {
-                $query->where('tipo', $tipoEnum->value);
-            }
-        }
-
-        if ($request->filled('estado') && $request->estado !== 'all') {
-            $query->where('estado', $request->estado);
-        }
-
-        if ($request->filled('proceso_id') && $request->proceso_id !== 'all') {
-            $query->where('proceso_id', $request->proceso_id);
-        }
-
-        if ($request->filled('area_id') && $request->area_id !== 'all') {
-            $query->where('area_id', $request->area_id);
-        }
+        $query->filtrar($request->only(['tipo', 'estado', 'proceso_id', 'area_id']));
 
         // Métricas de las solicitudes del líder
         $baseMetricsQuery = Solicitud::where('solicitado_por', $userId);
@@ -185,23 +160,17 @@ class SolicitudController extends Controller
             });
         }
 
-        if ($request->filled('tipo') && $request->tipo !== 'all') {
-            $tipoEnum = TipoSolicitud::tryFromLenient($request->tipo);
-            if ($tipoEnum) {
-                $query->where('tipo', $tipoEnum->value);
-            }
-        }
+        $query->filtrar($request->only(['tipo', 'estado', 'proceso_id', 'area_id']));
 
-        if ($request->filled('estado') && $request->estado !== 'all') {
-            $query->where('estado', $request->estado);
+        $fechas = $request->validate([
+            'fecha_desde' => 'nullable|date',
+            'fecha_hasta' => 'nullable|date|after_or_equal:fecha_desde',
+        ]);
+        if (! empty($fechas['fecha_desde'])) {
+            $query->whereDate('fecha_radicacion', '>=', $fechas['fecha_desde']);
         }
-
-        if ($request->filled('proceso_id') && $request->proceso_id !== 'all') {
-            $query->where('proceso_id', $request->proceso_id);
-        }
-
-        if ($request->filled('area_id') && $request->area_id !== 'all') {
-            $query->where('area_id', $request->area_id);
+        if (! empty($fechas['fecha_hasta'])) {
+            $query->whereDate('fecha_radicacion', '<=', $fechas['fecha_hasta']);
         }
 
         $baseMetricsQuery = ($request->filled('origen') && $request->origen === 'mis_solicitudes')
@@ -259,15 +228,19 @@ class SolicitudController extends Controller
                 $mensajeExito = "Solicitud radicada exitosamente. Número de solicitud: {$solicitud->numero}.";
             }
 
-            return redirect()->back()->with('success', $mensajeExito);
+            // Bug fix: redirect()->back() llevaba de vuelta con ?abrir_modal=1 reabriendo el modal.
+            // Se redirige explícitamente al índice del Líder de Área sin parámetros extra.
+            return redirect()->route('sgc.lider_area.solicitudes.index')->with('success', $mensajeExito);
         } catch (DocumentoConSolicitudActiva $e) {
             return redirect()->back()
                 ->withInput()
                 ->with('error', $e->getMessage());
         } catch (\Throwable $e) {
+            report($e);
+
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error al radicar la solicitud: '.$e->getMessage());
+                ->with('error', 'No fue posible radicar la solicitud. Intente nuevamente.');
         }
     }
 
@@ -276,32 +249,23 @@ class SolicitudController extends Controller
      */
     public function show($id)
     {
-        $solicitud = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'resolutor', 'historial.usuario'])
-            ->findOrFail($id);
-
-        $this->authorize('view', $solicitud);
+        $solicitud = $this->solicitudAutorizada($id);
 
         return view('sgc::Resp_Calidad.Solicitudes.aprobar', compact('solicitud'));
     }
 
     public function showLiderArea($id)
     {
-        $solicitud = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'resolutor', 'historial.usuario'])
-            ->findOrFail($id);
-
-        $this->authorize('view', $solicitud);
+        $solicitud = $this->solicitudAutorizada($id);
 
         return view('sgc::Lider_Area.Solicitudes.Detalle', compact('solicitud'));
     }
 
     public function showAdmin($id)
     {
-        $solicitud = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'resolutor', 'historial.usuario'])
-            ->findOrFail($id);
+        $solicitud = $this->solicitudAutorizada($id);
 
-        $this->authorize('view', $solicitud);
-
-        return view('sgc::Admin.Solicitudes.Detalle', compact('solicitud'));
+        return view('sgc::Resp_Calidad.Solicitudes.aprobar', compact('solicitud'));
     }
 
     /**
@@ -309,10 +273,7 @@ class SolicitudController extends Controller
      */
     public function evaluar($id)
     {
-        $solicitud = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'resolutor', 'historial.usuario'])
-            ->findOrFail($id);
-
-        $this->authorize('resolver', $solicitud);
+        $solicitud = $this->solicitudAutorizada($id);
 
         return view('sgc::Resp_Calidad.Solicitudes.aprobar', compact('solicitud'));
     }
@@ -340,7 +301,7 @@ class SolicitudController extends Controller
     public function aprobar(AprobarSolicitudRequest $request, $id, AprobarSolicitud $action)
     {
         $solicitud = Solicitud::findOrFail($id);
-        $this->authorize('resolver', $solicitud);
+        $this->authorize('view', $solicitud);
 
         if ($solicitud->estaResuelta()) {
             $mensaje = "La solicitud N° {$solicitud->numero} ya fue resuelta previamente ({$solicitud->estado?->etiqueta()}) y no puede ser modificada.";
@@ -350,6 +311,8 @@ class SolicitudController extends Controller
 
             return redirect()->back()->with('warning', $mensaje);
         }
+
+        $this->authorize('resolver', $solicitud);
 
         try {
             $dto = new AprobarSolicitudDTO(
@@ -365,19 +328,22 @@ class SolicitudController extends Controller
                 return response()->json(['success' => true, 'message' => $mensaje]);
             }
 
-            return redirect()->back()->with('success', $mensaje);
+            // Bug fix: redirect()->back() volvía a la solicitud ya resuelta, donde
+            // la Policy deniega el acceso (resolver() = false) → 403.
+            // Se redirige a la lista correspondiente según el rol del usuario.
+            return $this->redirectDespuesDeDictamen($mensaje, 'success');
         } catch (SolicitudYaResuelta|TransicionNoPermitida $e) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => $e->getMessage()], 409);
             }
 
-            return redirect()->back()->with('error', $e->getMessage());
+            return $this->redirectDespuesDeDictamen($e->getMessage(), 'error');
         } catch (FalloPublicacion $e) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => $e->getMessage()], 500);
             }
 
-            return redirect()->back()->with('error', $e->getMessage());
+            return $this->redirectDespuesDeDictamen($e->getMessage(), 'error');
         }
     }
 
@@ -387,7 +353,7 @@ class SolicitudController extends Controller
     public function rechazar(RechazarSolicitudRequest $request, $id, RechazarSolicitud $action)
     {
         $solicitud = Solicitud::findOrFail($id);
-        $this->authorize('resolver', $solicitud);
+        $this->authorize('view', $solicitud);
 
         if ($solicitud->estaResuelta()) {
             $mensaje = "La solicitud N° {$solicitud->numero} ya fue resuelta previamente ({$solicitud->estado?->etiqueta()}) y no puede ser modificada.";
@@ -397,6 +363,8 @@ class SolicitudController extends Controller
 
             return redirect()->back()->with('warning', $mensaje);
         }
+
+        $this->authorize('resolver', $solicitud);
 
         try {
             $dto = new RechazarSolicitudDTO(
@@ -412,20 +380,65 @@ class SolicitudController extends Controller
                 return response()->json(['success' => true, 'message' => $mensaje]);
             }
 
-            return redirect()->back()->with('warning', $mensaje);
+            // Bug fix: redirect()->back() volvía a la solicitud ya resuelta → 403.
+            return $this->redirectDespuesDeDictamen($mensaje, 'warning');
         } catch (SolicitudYaResuelta|TransicionNoPermitida $e) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => $e->getMessage()], 409);
             }
 
-            return redirect()->back()->with('error', $e->getMessage());
+            return $this->redirectDespuesDeDictamen($e->getMessage(), 'error');
         } catch (\Throwable $e) {
+            report($e);
+            $mensaje = 'No fue posible procesar el rechazo. Intente nuevamente.';
+
             if ($request->expectsJson() || $request->ajax()) {
-                return response()->json(['message' => 'Error al procesar el rechazo: '.$e->getMessage()], 422);
+                return response()->json(['message' => $mensaje], 422);
             }
 
-            return redirect()->back()->with('error', 'Error al procesar el rechazo: '.$e->getMessage());
+            return $this->redirectDespuesDeDictamen($mensaje, 'error');
         }
+    }
+
+    /**
+     * Carga la solicitud con su detalle y verifica que el usuario pueda consultarla.
+     */
+    private function solicitudAutorizada(int|string $id): Solicitud
+    {
+        $solicitud = Solicitud::with(['documento.versionActual', 'proceso', 'area', 'tipoDoc', 'solicitante.rol', 'resolutor', 'historial.usuario'])
+            ->findOrFail($id);
+
+        $this->authorize('view', $solicitud);
+
+        return $solicitud;
+    }
+
+    /**
+     * Bug fix HU-07: Redirige al listado correcto según el rol después de aprobar o rechazar.
+     * redirect()->back() causaba un 403 porque la Policy deniega el acceso a solicitudes ya resueltas.
+     *
+     * Lógica de rol:
+     *  - Administrador (rol_id 1 o permiso gestionar_roles_permisos) → admin.solicitudes.index
+     *  - Responsable de Calidad (permiso aprobar_solicitud)           → sgc.solicitudes.index
+     *  - Cualquier otro                                               → fallback a back()
+     */
+    private function redirectDespuesDeDictamen(string $mensaje, string $tipo): RedirectResponse
+    {
+        $user = auth()->user();
+
+        if (
+            $user->rol_id === 1 ||
+            $user->hasSuperAdmin() ||
+            $user->tieneAccesoModulo('SGC', 'gestionar_roles_permisos')
+        ) {
+            return redirect()->route('sgc.admin.solicitudes.index')->with($tipo, $mensaje);
+        }
+
+        if ($user->tieneAccesoModulo('SGC', 'aprobar_solicitud')) {
+            return redirect()->route('sgc.solicitudes.index')->with($tipo, $mensaje);
+        }
+
+        return redirect()->back()->with($tipo, $mensaje);
     }
 
     /**
@@ -442,7 +455,7 @@ class SolicitudController extends Controller
 
         $disk = config('sgc.disk', 'local');
         if (! Storage::disk($disk)->exists($solicitud->adjunto_ruta) && ! Storage::disk('public')->exists($solicitud->adjunto_ruta)) {
-            return redirect()->back()->with('error', 'El archivo borrador adjunto no existe en el almacenamiento.');
+            return redirect()->back()->with('error', 'El archivo borrador adjunto no se encuentra disponible.');
         }
 
         $storageDisk = Storage::disk($disk)->exists($solicitud->adjunto_ruta) ? Storage::disk($disk) : Storage::disk('public');
@@ -456,6 +469,6 @@ class SolicitudController extends Controller
             }
         }
 
-        return $storageDisk->download($solicitud->adjunto_ruta);
+        return $storageDisk->download($solicitud->adjunto_ruta, $solicitud->adjunto_nombre ?: basename($solicitud->adjunto_ruta));
     }
 }

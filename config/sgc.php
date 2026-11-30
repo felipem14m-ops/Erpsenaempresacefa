@@ -10,7 +10,7 @@ return [
     | Define el slug del rol institucional para el Responsable de Calidad.
     | Regla de negocio: El SGC cuenta con un único Responsable activo.
     */
-    'rol_responsable_calidad' => env('SGC_ROL_RESPONSABLE_CALIDAD', 'responsable_calidad'),
+    'rol_responsable_calidad' => env('SGC_ROL_RESPONSABLE_CALIDAD', 'resp_calidad'),
 
     /*
     |--------------------------------------------------------------------------

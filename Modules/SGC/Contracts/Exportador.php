@@ -6,6 +6,7 @@ namespace Modules\SGC\Contracts;
 
 use Modules\SGC\DTOs\ArchivoExportado;
 use Modules\SGC\DTOs\ResultadoReporte;
+use Modules\SGC\Exceptions\FalloGeneracionReporte;
 
 /**
  * Exportador
@@ -15,7 +16,7 @@ use Modules\SGC\DTOs\ResultadoReporte;
 interface Exportador
 {
     /**
-     * @throws \Modules\SGC\Exceptions\FalloGeneracionReporte
+     * @throws FalloGeneracionReporte
      */
     public function exportar(ResultadoReporte $resultado): ArchivoExportado;
 }

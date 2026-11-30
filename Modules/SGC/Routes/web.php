@@ -2,8 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\SGC\Http\Controllers\AreaController;
-use Modules\SGC\Http\Controllers\EstructuraDocumentalController;
 use Modules\SGC\Http\Controllers\DocumentoController;
+use Modules\SGC\Http\Controllers\EstructuraDocumentalController;
 use Modules\SGC\Http\Controllers\NotificacionController;
 use Modules\SGC\Http\Controllers\ProcesoController;
 use Modules\SGC\Http\Controllers\ReporteController;
@@ -33,6 +33,10 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
     Route::get('/public/documentos/{id}/preview', [SGCController::class, 'documentoPreviewPublico'])->name('public.documento.preview');
     Route::get('/public/documentos/{id}/pdf', [SGCController::class, 'documentoPdfPublico'])->name('public.documento.pdf');
     Route::get('/public/versiones/{versionId}/download', [SGCController::class, 'versionDownloadPublico'])->name('public.version.download');
+
+    // 1b. API JSON Pública: Áreas y Documentos por Área (sin autenticación)
+    Route::get('/public/areas', [SGCController::class, 'areasPublicas'])->name('public.areas');
+    Route::get('/public/areas/{areaId}/documentos', [SGCController::class, 'documentosPublicosPorArea'])->name('public.area.documentos');
 
     // 2. Tableros de Control (Dashboards)
     Route::middleware(['auth', 'acceso.modulo:SGC'])->group(function () {
@@ -123,15 +127,20 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
             Route::get('/lider-area/solicitudes/{id}', [SolicitudController::class, 'showLiderArea'])->name('lider_area.solicitudes.show')->where('id', '[0-9]+');
         });
 
-        // Evaluación y Aprobación de solicitudes (Responsable de Calidad)
+        // Bandeja de solicitudes (Responsable de Calidad)
         Route::middleware(['acceso.modulo:SGC,aprobar_solicitud'])->group(function () {
             Route::get('/solicitudes', [SolicitudController::class, 'index'])->name('solicitudes.index');
+        });
+
+        // Evaluación y Aprobación de solicitudes (Ruta compartida: Responsable de Calidad y Administrador)
+        Route::middleware(['acceso.modulo:SGC,aprobar_solicitud|gestionar_roles_permisos'])->group(function () {
             Route::get('/solicitudes/{id}/evaluar', [SolicitudController::class, 'evaluar'])->name('solicitudes.evaluar');
             Route::post('/solicitudes/{id}/enviar-a-revision', [SolicitudController::class, 'enviarARevision'])->name('solicitudes.enviar-revision')->where('id', '[0-9]+');
             Route::post('/solicitudes/{id}/aprobar', [SolicitudController::class, 'aprobar'])->name('solicitudes.aprobar');
         });
 
-        Route::middleware(['acceso.modulo:SGC,rechazar_solicitud'])->group(function () {
+        // Rechazo de solicitudes (Compartido: Responsable de Calidad y Administrador)
+        Route::middleware(['acceso.modulo:SGC,rechazar_solicitud|gestionar_roles_permisos'])->group(function () {
             Route::post('/solicitudes/{id}/rechazar', [SolicitudController::class, 'rechazar'])->name('solicitudes.rechazar');
         });
 
@@ -141,8 +150,8 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
             Route::get('/admin/solicitudes/{id}', [SolicitudController::class, 'showAdmin'])->name('admin.solicitudes.show')->where('id', '[0-9]+');
         });
 
-        // Consulta de detalle y descarga de adjunto soporte
-        Route::middleware(['acceso.modulo:SGC,consultar_solicitud'])->group(function () {
+        // Consulta de detalle y descarga de adjunto soporte (Compartido)
+        Route::middleware(['acceso.modulo:SGC,consultar_solicitud|aprobar_solicitud|gestionar_roles_permisos'])->group(function () {
             Route::get('/solicitudes/{id}', [SolicitudController::class, 'show'])->name('solicitudes.show')->where('id', '[0-9]+');
         });
 

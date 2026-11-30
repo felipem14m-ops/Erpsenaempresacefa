@@ -5,6 +5,7 @@ namespace Modules\SGC\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Modules\SGC\Models\Bitacora;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -29,76 +30,7 @@ class TrazabilidadController extends Controller
         $usuario = $request->get('usuario', 'all');
         $fecha = $request->get('fecha', '');
 
-        $query = Bitacora::with(['usuario.rol'])
-            ->orderBy('registrado_en', 'desc')
-            ->orderBy('id', 'desc');
-
-        // 1. Filtro por término de búsqueda global
-        if (! empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('descripcion', 'LIKE', "%{$search}%")
-                    ->orWhere('modulo', 'LIKE', "%{$search}%")
-                    ->orWhere('accion', 'LIKE', "%{$search}%")
-                    ->orWhere('entidad', 'LIKE', "%{$search}%")
-                    ->orWhere('ip_address', 'LIKE', "%{$search}%")
-                    ->orWhereHas('usuario', function ($u) use ($search) {
-                        $u->where('nombre_completo', 'LIKE', "%{$search}%")
-                            ->orWhere('nombre_usuario', 'LIKE', "%{$search}%")
-                            ->orWhere('correo', 'LIKE', "%{$search}%");
-                    });
-            });
-        }
-
-        // 2. Filtro por Tipo de Acción
-        if (! empty($accion) && $accion !== 'all' && $accion !== 'Todas') {
-            $query->where(function ($q) use ($accion) {
-                $q->where('accion', 'LIKE', "%{$accion}%");
-                // Mapeos comunes de equivalencia
-                if ($accion === 'Aprobación') {
-                    $q->orWhere('accion', 'LIKE', '%aprobar%')->orWhere('accion', 'LIKE', '%aprobado%');
-                } elseif ($accion === 'Rechazo') {
-                    $q->orWhere('accion', 'LIKE', '%rechazar%')->orWhere('accion', 'LIKE', '%rechazado%');
-                } elseif ($accion === 'Creación') {
-                    $q->orWhere('accion', 'LIKE', '%crear%')->orWhere('accion', 'LIKE', '%radicar%')->orWhere('accion', 'LIKE', '%subir%');
-                } elseif ($accion === 'Modificación') {
-                    $q->orWhere('accion', 'LIKE', '%editar%')->orWhere('accion', 'LIKE', '%actualizar%')->orWhere('accion', 'LIKE', '%cambiar%');
-                } elseif ($accion === 'Descarga') {
-                    $q->orWhere('accion', 'LIKE', '%descargar%')->orWhere('accion', 'LIKE', '%download%');
-                } elseif ($accion === 'Eliminación') {
-                    $q->orWhere('accion', 'LIKE', '%eliminar%')->orWhere('accion', 'LIKE', '%borrar%');
-                } elseif ($accion === 'Consulta') {
-                    $q->orWhere('accion', 'LIKE', '%consultar%')->orWhere('accion', 'LIKE', '%ver%');
-                }
-            });
-        }
-
-        // 3. Filtro por Usuario
-        if (! empty($usuario) && $usuario !== 'all' && $usuario !== 'Todos') {
-            if (is_numeric($usuario)) {
-                $query->where('usuario_id', $usuario);
-            } elseif ($usuario === 'sistema' || $usuario === 'Sistema SGC') {
-                $query->whereNull('usuario_id');
-            } else {
-                $query->whereHas('usuario', function ($u) use ($usuario) {
-                    $u->where('nombre_completo', 'LIKE', "%{$usuario}%")
-                        ->orWhere('nombre_usuario', 'LIKE', "%{$usuario}%");
-                });
-            }
-        }
-
-        // 4. Filtro por Fecha
-        if (! empty($fecha)) {
-            if ($fecha === 'hoy') {
-                $query->whereDate('registrado_en', Carbon::today());
-            } else {
-                try {
-                    $parsedDate = Carbon::parse($fecha)->format('Y-m-d');
-                    $query->whereDate('registrado_en', $parsedDate);
-                } catch (\Exception $e) {
-                    // Si el formato no es parseable se omite
-                }
-            }
-        }
+        $query = $this->consultaFiltrada($search, $accion, $usuario, $fecha);
 
         // Paginación real de 10 registros por página
         $bitacoras = $query->paginate(10)->withQueryString();
@@ -143,53 +75,7 @@ class TrazabilidadController extends Controller
         $usuario = $request->get('usuario', 'all');
         $fecha = $request->get('fecha', '');
 
-        $query = Bitacora::with(['usuario.rol'])
-            ->orderBy('registrado_en', 'desc')
-            ->orderBy('id', 'desc');
-
-        if (! empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('descripcion', 'LIKE', "%{$search}%")
-                    ->orWhere('modulo', 'LIKE', "%{$search}%")
-                    ->orWhere('accion', 'LIKE', "%{$search}%")
-                    ->orWhere('entidad', 'LIKE', "%{$search}%")
-                    ->orWhere('ip_address', 'LIKE', "%{$search}%")
-                    ->orWhereHas('usuario', function ($u) use ($search) {
-                        $u->where('nombre_completo', 'LIKE', "%{$search}%")
-                            ->orWhere('nombre_usuario', 'LIKE', "%{$search}%")
-                            ->orWhere('correo', 'LIKE', "%{$search}%");
-                    });
-            });
-        }
-
-        if (! empty($accion) && $accion !== 'all' && $accion !== 'Todas') {
-            $query->where('accion', 'LIKE', "%{$accion}%");
-        }
-
-        if (! empty($usuario) && $usuario !== 'all' && $usuario !== 'Todos') {
-            if (is_numeric($usuario)) {
-                $query->where('usuario_id', $usuario);
-            } elseif ($usuario === 'sistema' || $usuario === 'Sistema SGC') {
-                $query->whereNull('usuario_id');
-            } else {
-                $query->whereHas('usuario', function ($u) use ($usuario) {
-                    $u->where('nombre_completo', 'LIKE', "%{$usuario}%")
-                        ->orWhere('nombre_usuario', 'LIKE', "%{$usuario}%");
-                });
-            }
-        }
-
-        if (! empty($fecha)) {
-            if ($fecha === 'hoy') {
-                $query->whereDate('registrado_en', Carbon::today());
-            } else {
-                try {
-                    $parsedDate = Carbon::parse($fecha)->format('Y-m-d');
-                    $query->whereDate('registrado_en', $parsedDate);
-                } catch (\Exception $e) {
-                }
-            }
-        }
+        $query = $this->consultaFiltrada($search, $accion, $usuario, $fecha);
 
         $filename = 'SGC_Bitacora_Trazabilidad_'.date('Y-m-d_His').'.csv';
 
@@ -283,5 +169,84 @@ class TrazabilidadController extends Controller
                 'datos_nuevos' => $bitacora->datos_nuevos,
             ],
         ]);
+    }
+
+    /**
+     * Consulta común de la pantalla y la exportación, para que ambas devuelvan los mismos registros.
+     */
+    private function consultaFiltrada(string $search, ?string $accion, ?string $usuario, ?string $fecha): Builder
+    {
+        $query = Bitacora::with(['usuario.rol'])
+            ->orderBy('registrado_en', 'desc')
+            ->orderBy('id', 'desc');
+
+        // 1. Filtro por término de búsqueda global
+        if (! empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('descripcion', 'LIKE', "%{$search}%")
+                    ->orWhere('modulo', 'LIKE', "%{$search}%")
+                    ->orWhere('accion', 'LIKE', "%{$search}%")
+                    ->orWhere('entidad', 'LIKE', "%{$search}%")
+                    ->orWhere('ip_address', 'LIKE', "%{$search}%")
+                    ->orWhereHas('usuario', function ($u) use ($search) {
+                        $u->where('nombre_completo', 'LIKE', "%{$search}%")
+                            ->orWhere('nombre_usuario', 'LIKE', "%{$search}%")
+                            ->orWhere('correo', 'LIKE', "%{$search}%");
+                    });
+            });
+        }
+
+        // 2. Filtro por Tipo de Acción
+        if (! empty($accion) && $accion !== 'all' && $accion !== 'Todas') {
+            $query->where(function ($q) use ($accion) {
+                $q->where('accion', 'LIKE', "%{$accion}%");
+                // Mapeos comunes de equivalencia
+                if ($accion === 'Aprobación') {
+                    $q->orWhere('accion', 'LIKE', '%aprobar%')->orWhere('accion', 'LIKE', '%aprobado%');
+                } elseif ($accion === 'Rechazo') {
+                    $q->orWhere('accion', 'LIKE', '%rechazar%')->orWhere('accion', 'LIKE', '%rechazado%');
+                } elseif ($accion === 'Creación') {
+                    $q->orWhere('accion', 'LIKE', '%crear%')->orWhere('accion', 'LIKE', '%registro%')->orWhere('accion', 'LIKE', '%radicar%')->orWhere('accion', 'LIKE', '%subir%');
+                } elseif ($accion === 'Modificación') {
+                    $q->orWhere('accion', 'LIKE', '%editar%')->orWhere('accion', 'LIKE', '%edicion%')->orWhere('accion', 'LIKE', '%actualizar%')->orWhere('accion', 'LIKE', '%cambiar%');
+                } elseif ($accion === 'Descarga') {
+                    $q->orWhere('accion', 'LIKE', '%descargar%')->orWhere('accion', 'LIKE', '%download%');
+                } elseif ($accion === 'Eliminación') {
+                    $q->orWhere('accion', 'LIKE', '%eliminar%')->orWhere('accion', 'LIKE', '%eliminacion%')->orWhere('accion', 'LIKE', '%borrar%');
+                } elseif ($accion === 'Consulta') {
+                    $q->orWhere('accion', 'LIKE', '%consultar%')->orWhere('accion', 'LIKE', '%ver%');
+                }
+            });
+        }
+
+        // 3. Filtro por Usuario
+        if (! empty($usuario) && $usuario !== 'all' && $usuario !== 'Todos') {
+            if (is_numeric($usuario)) {
+                $query->where('usuario_id', $usuario);
+            } elseif ($usuario === 'sistema' || $usuario === 'Sistema SGC') {
+                $query->whereNull('usuario_id');
+            } else {
+                $query->whereHas('usuario', function ($u) use ($usuario) {
+                    $u->where('nombre_completo', 'LIKE', "%{$usuario}%")
+                        ->orWhere('nombre_usuario', 'LIKE', "%{$usuario}%");
+                });
+            }
+        }
+
+        // 4. Filtro por Fecha
+        if (! empty($fecha)) {
+            if ($fecha === 'hoy') {
+                $query->whereDate('registrado_en', Carbon::today());
+            } else {
+                try {
+                    $parsedDate = Carbon::parse($fecha)->format('Y-m-d');
+                    $query->whereDate('registrado_en', $parsedDate);
+                } catch (\Exception $e) {
+                    // Si el formato no es parseable se omite
+                }
+            }
+        }
+
+        return $query;
     }
 }

@@ -1,0 +1,156 @@
+/**
+ * SGC: reglas de interfaz comunes a todos los módulos.
+ * Se carga después de app.css, que define los colores institucionales.
+ * Azul: --sgc-navy. Verde: --sgc-green. Ámbar y rojo solo indican advertencias y errores.
+ */
+:root {
+    --bs-primary: var(--sgc-navy);
+    --bs-primary-rgb: var(--sgc-navy-rgb);
+    --bs-success: var(--sgc-green);
+    --bs-success-rgb: var(--sgc-green-rgb);
+    --bs-info: var(--sgc-navy-light);
+    --bs-info-rgb: 35, 57, 102;
+    --bs-primary-text-emphasis: var(--sgc-navy);
+    --bs-primary-bg-subtle: #EDF1F7;
+    --bs-primary-border-subtle: #BCC8DC;
+    --bs-success-text-emphasis: var(--sgc-green-dark);
+    --bs-success-bg-subtle: #EAF2EC;
+    --bs-success-border-subtle: #B7D3BF;
+}
+
+/* Botones */
+.sgc-body .btn-primary, .sgc-body .btn-success {
+    color: #fff;
+    background-color: var(--sgc-green);
+    border-color: var(--sgc-green);
+}
+.sgc-body .btn-primary:hover, .sgc-body .btn-success:hover {
+    color: #fff;
+    background-color: var(--sgc-green-dark);
+    border-color: var(--sgc-green-dark);
+}
+.sgc-body .btn-outline-primary { color: var(--sgc-navy); border-color: #BCC8DC; }
+.sgc-body .btn-outline-primary:hover { color: #fff; background-color: var(--sgc-navy); border-color: var(--sgc-navy); }
+.sgc-body .btn-outline-success { color: var(--sgc-green); border-color: #B7D3BF; }
+.sgc-body .btn-outline-success:hover { color: #fff; background-color: var(--sgc-green); border-color: var(--sgc-green); }
+.sgc-body .btn:disabled { cursor: wait; }
+
+/* Colores que AdminLTE define con valores propios */
+.sgc-body .text-primary { color: var(--sgc-navy) !important; }
+.sgc-body .text-success { color: var(--sgc-green) !important; }
+.sgc-body .text-info { color: var(--sgc-navy-light) !important; }
+.sgc-body .bg-primary { background-color: var(--sgc-navy) !important; }
+.sgc-body .bg-success { background-color: var(--sgc-green) !important; }
+.sgc-body .bg-info { background-color: var(--sgc-navy-light) !important; }
+.sgc-body .content-wrapper .nav-pills .nav-link:hover { color: var(--sgc-green); }
+.sgc-body .content-wrapper .nav-pills .nav-link.active { color: #fff !important; background-color: var(--sgc-navy) !important; }
+.sgc-body .alert-danger.sgc-error { color: #842029; background-color: #FDECEE; border-color: #F1AEB5; }
+
+/* Foco visible para quienes navegan con teclado */
+.sgc-body a:focus-visible,
+.sgc-body button:focus-visible,
+.sgc-body .page-link:focus-visible {
+    outline: 3px solid var(--sgc-green);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+.sgc-body .main-sidebar a:focus-visible { outline-color: #fff; outline-offset: -3px; }
+.sgc-body .form-control:focus, .sgc-body .form-select:focus {
+    border-color: var(--sgc-green);
+    box-shadow: 0 0 0 3px rgba(var(--sgc-green-rgb), .18);
+}
+.content-wrapper:focus { outline: none; }
+
+/* Tablas */
+.content-wrapper .table > :not(caption) > * > * { vertical-align: middle; }
+.content-wrapper .table thead th { color: var(--sgc-navy); white-space: nowrap; }
+.content-wrapper .table-responsive { overscroll-behavior-x: contain; }
+
+/* Códigos, números y fechas en una sola línea */
+.content-wrapper tbody td:first-child:not([colspan]),
+.content-wrapper .sgc-code-badge,
+.content-wrapper td .font-monospace { white-space: nowrap; }
+
+/* Tablas compactas: en escritorio caben completas; en pantallas pequeñas se desplazan */
+.content-wrapper .table-responsive > .table > * > tr > * { padding-left: 8px !important; padding-right: 8px !important; }
+.content-wrapper .table-responsive > .table > * > tr > :first-child { padding-left: 16px !important; }
+.content-wrapper .table-responsive > .table > * > tr > :last-child { padding-right: 16px !important; }
+.content-wrapper .table-responsive td .text-truncate { max-width: 200px !important; }
+
+@media (min-width: 992px) {
+    .content-wrapper.p-lg-5 { padding: 32px !important; }
+}
+
+/* AdminLTE agrega un ::after que desalinea los encabezados y pies con flex */
+.sgc-body .card-header.d-flex::after,
+.sgc-body .card-footer.d-flex::after { display: none; }
+
+/* Espacios intermedios que usan las vistas y que Bootstrap no incluye */
+.sgc-body .gap-1\.5 { gap: 6px !important; }
+.sgc-body .gap-2\.5 { gap: 10px !important; }
+
+/* Campos con ícono */
+.sgc-body .input-group > .form-control.ps-0 { padding-left: 12px !important; }
+
+/* Paginación */
+.sgc-body .pagination { flex-wrap: wrap; justify-content: center; }
+.sgc-body .pagination .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--sgc-border);
+    border-radius: 8px !important;
+    color: var(--sgc-navy);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+.sgc-body .pagination a.page-link:hover { color: var(--sgc-green-dark); background: #EAF2EC; border-color: #B7D3BF; }
+.sgc-body .pagination .active .page-link { color: #fff; background: var(--sgc-green); border-color: var(--sgc-green); }
+.sgc-body .pagination .disabled .page-link { color: #64748B; background: var(--sgc-offwhite); }
+
+/* Indicador de carga */
+.sgc-progreso {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 2000;
+    height: 3px;
+    overflow: hidden;
+    color: transparent;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .15s .12s;
+}
+.sgc-progreso.activa { opacity: 1; }
+.sgc-progreso::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: var(--sgc-green);
+    animation: sgc-progreso 1s ease-in-out infinite;
+}
+@keyframes sgc-progreso {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(260%); }
+}
+
+/* Móvil */
+@media (max-width: 767.98px) {
+    .content-wrapper.p-4 { padding: 16px !important; }
+    .sgc-body .pagination .page-link { min-width: 44px; height: 44px; }
+    .sgc-body .card-footer { justify-content: center !important; text-align: center; }
+    .sgc-body .form-control, .sgc-body .form-select { font-size: 16px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sgc-body *, .sgc-body *::before, .sgc-body *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+    .sgc-progreso::after { width: 100%; }
+}

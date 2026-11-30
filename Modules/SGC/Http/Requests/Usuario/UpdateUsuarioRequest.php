@@ -3,6 +3,7 @@
 namespace Modules\SGC\Http\Requests\Usuario;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\SGC\Rules\UnicoResponsableCalidadActivo;
 
 /**
  * Class UpdateUsuarioRequest
@@ -33,7 +34,10 @@ class UpdateUsuarioRequest extends FormRequest
             'nombre_completo' => 'required|string|max:255',
             'nombre_usuario' => 'required|string|max:255|unique:usuarios,nombre_usuario,'.$userId,
             'correo' => 'required|string|email|max:255|unique:usuarios,correo,'.$userId,
-            'rol_id' => 'required|exists:roles,id',
+            'rol_id' => array_merge(
+                ['required', 'exists:roles,id'],
+                $this->boolean('activo') ? [new UnicoResponsableCalidadActivo((int) $userId)] : []
+            ),
             'password' => 'nullable|string|min:8',
             'activo' => 'nullable|boolean',
         ];

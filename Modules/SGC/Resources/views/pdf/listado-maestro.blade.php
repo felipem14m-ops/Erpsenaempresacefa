@@ -279,10 +279,7 @@
         <tbody>
             @forelse($documentos as $doc)
                 @php
-                    $vAct = $doc->versionVigente ?? $doc->versionActual;
-                    $rawV = trim((string) ($vAct?->numero_version ?? '1.0'));
-                    $cleanV = ltrim($rawV, 'vV.');
-                    $fmtVersion = 'V.' . $cleanV;
+                    $fmtVersion = $doc->version_publica;
                     $dtPub = $doc->fecha_publicacion ?? ($doc->fecha_elaboracion ?? $doc->creado_en);
                     $fPub = $dtPub ? \Carbon\Carbon::parse($dtPub)->format('d/m/Y') : '-';
                 @endphp

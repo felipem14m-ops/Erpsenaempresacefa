@@ -1,18 +1,39 @@
 @extends('sgc::layouts.master')
 
-@section('title', 'SGC • Aprobar Solicitud ' . $solicitud->numero)
+@section('title', 'SGC • Revisión Solicitud ' . $solicitud->numero)
 
 @section('content')
 <div class="container-fluid px-0">
 
+    @php
+        $userRolName = strtolower(auth()->user()->rol->nombre ?? '');
+        $isAdmin = auth()->check() && (auth()->user()->rol_id == 1 || auth()->user()->hasSuperAdmin() || str_contains($userRolName, 'admin'));
+        $volverUrl = $isAdmin ? route('sgc.admin.solicitudes.index') : route('sgc.solicitudes.index');
+    @endphp
+
     <!-- ======= PAGE HEADER ======= -->
-    <div class="mb-4">
-        <h2 class="fw-bold text-dark mb-1" style="font-size: 26px; font-family: 'Outfit', sans-serif;">
-            Aprobar Solicitud Documental
-        </h2>
-        <p class="text-muted small mb-0" style="font-size: 13.5px;">
-            Revise los detalles técnicos, justificación y borrador antes de autorizar la publicación.
-        </p>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <h2 class="fw-bold text-dark mb-0" style="font-size: 26px; font-family: 'Outfit', sans-serif; letter-spacing: -0.5px;">
+                    Revisión de Solicitud {{ $solicitud->numero }}
+                </h2>
+                @if($solicitud->estado)
+                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold {{ $solicitud->estado->badgeClass() }}" style="font-size: 12.5px;">
+                        <i class="{{ $solicitud->estado->icono() }} me-1"></i> {{ $solicitud->estado->etiqueta() }}
+                    </span>
+                @endif
+            </div>
+            <p class="text-muted small mb-0 mt-1" style="font-size: 13.5px;">
+                Revise los detalles técnicos, justificación y borrador antes de autorizar o dictaminar el trámite.
+            </p>
+        </div>
+        <div>
+            <a href="{{ $volverUrl }}" class="btn btn-white border rounded-3 px-3 py-2 fw-semibold text-secondary d-inline-flex align-items-center gap-2 shadow-2xs" style="background-color: #ffffff; font-size: 13.5px;">
+                <i class="fas fa-arrow-left"></i>
+                <span>Volver al Listado</span>
+            </a>
+        </div>
     </div>
 
     <!-- ======= FLASH MESSAGES ======= -->
@@ -73,7 +94,7 @@
                             Solicitante
                         </small>
                         <span class="fw-bold text-dark d-block" style="font-size: 14.5px;">
-                            {{ $solicitud->solicitante->nombre_completo ?? ($solicitud->solicitante->nombre_usuario ?? 'Ing. Amanda Ortiz') }}
+                            {{ $solicitud->solicitante->nombre_completo ?? ($solicitud->solicitante->nombre_usuario ?? 'No registrado') }}
                         </span>
                     </div>
 
@@ -120,6 +141,20 @@
                     </div>
                 </div>
 
+                <!-- Documento Relacionado Box -->
+                <div class="rounded-3 p-3 mb-3" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
+                    <small class="text-muted fw-medium d-block mb-1" style="font-size: 11.5px;">Documento Relacionado</small>
+                    @if($solicitud->documento)
+                        <span class="fw-bold d-block" style="color: #2E6F40; font-size: 14px;">
+                            {{ $solicitud->documento->codigo }} — {{ $solicitud->documento->nombre }}
+                        </span>
+                    @else
+                        <span class="fw-bold d-block" style="color: #2E6F40; font-size: 14px;">
+                            {{ $solicitud->nombre_propuesto ?: ($solicitud->tipoDoc->nombre ?? 'Documento nuevo a crear') }}
+                        </span>
+                    @endif
+                </div>
+
                 <!-- Justificación de la Solicitud Box -->
                 <div class="rounded-3 p-3 mb-4" style="background-color: #f8fafc; border: 1px solid #f1f5f9;">
                     <small class="text-muted fw-medium d-block mb-1" style="font-size: 11.5px;">Justificación de la Solicitud</small>
@@ -133,7 +168,7 @@
                         
                         <div class="mb-4">
                             <label class="form-label text-muted fw-medium mb-1" style="font-size: 12px;">
-                                Observaciones del Responsable de Calidad
+                                Observaciones del Dictamen {{ $isAdmin ? '(Administrador)' : '(Responsable de Calidad)' }}
                             </label>
                             <textarea name="observaciones" 
                                       id="input_observaciones" 
@@ -155,21 +190,21 @@
                                 </button>
                             @endif
 
-                            <!-- Reject Button -->
-                            <button type="submit" 
-                                    formaction="{{ route('sgc.solicitudes.rechazar', $solicitud->id) }}" 
-                                    class="btn rounded-3 px-4 py-2 fw-bold" 
-                                    style="border: 1.5px solid #ef4444; color: #ef4444; background: #ffffff; font-size: 14px;"
-                                    onclick="return confirm('¿Está seguro de rechazar esta solicitud con las observaciones indicadas?');">
+                            <!-- Reject Button — SweetAlert intercepta el click desde el bloque de scripts -->
+                            <button type="button" 
+                                    data-accion="rechazar"
+                                    data-formaction="{{ route('sgc.solicitudes.rechazar', $solicitud->id) }}"
+                                    class="btn rounded-3 px-4 py-2 fw-bold btn-dictamen" 
+                                    style="border: 1.5px solid #ef4444; color: #ef4444; background: #ffffff; font-size: 14px;">
                                 Rechazar Solicitud
                             </button>
 
-                            <!-- Approve Button -->
-                            <button type="submit" 
-                                    formaction="{{ route('sgc.solicitudes.aprobar', $solicitud->id) }}" 
-                                    class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-xs" 
-                                    style="background-color: #39A900; border: none; font-size: 14px;"
-                                    onclick="return confirm('¿Está seguro de aprobar esta solicitud para su publicación oficial?');">
+                            <!-- Approve Button — SweetAlert intercepta el click desde el bloque de scripts -->
+                            <button type="button" 
+                                    data-accion="aprobar"
+                                    data-formaction="{{ route('sgc.solicitudes.aprobar', $solicitud->id) }}"
+                                    class="btn text-white rounded-3 px-4 py-2 fw-bold shadow-xs btn-dictamen" 
+                                    style="background-color: #2E6F40; border: none; font-size: 14px;">
                                 Aprobar Solicitud
                             </button>
                         </div>
@@ -178,9 +213,9 @@
                 @else
                     <!-- Si ya fue dictaminada o el usuario no está asignado: Panel de Solo Lectura -->
                     @if(!empty($solicitud->observaciones_resp))
-                        <div class="rounded-3 p-3 mt-3" style="background-color: {{ $solicitud->esAprobada() ? '#f0faf0' : '#fff1f2' }}; border: 1px solid {{ $solicitud->esAprobada() ? '#c8e6c9' : 'rgba(239, 68, 68, 0.35)' }};">
+                        <div class="rounded-3 p-3 mt-3" style="background-color: {{ $solicitud->esAprobada() ? '#EAF2EC' : '#fff1f2' }}; border: 1px solid {{ $solicitud->esAprobada() ? '#B7D3BF' : 'rgba(239, 68, 68, 0.35)' }};">
                             <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
-                                <strong style="color: {{ $solicitud->esAprobada() ? '#007832' : '#b91c1c' }}; font-size: 13.5px;">
+                                <strong style="color: {{ $solicitud->esAprobada() ? '#2E6F40' : '#b91c1c' }}; font-size: 13.5px;">
                                     {{ $solicitud->esAprobada() ? 'Respuesta de Aprobación' : 'Dictamen / Observaciones de Rechazo' }}
                                 </strong>
                                 <small class="text-muted" style="font-size: 11.5px;">
@@ -205,43 +240,39 @@
                     Borrador Adjunto
                 </h5>
 
-                <!-- Dashed Container -->
-                <div class="rounded-4 p-4 text-center d-flex flex-column align-items-center justify-content-center" style="border: 1.5px dashed #86efac; background-color: #ffffff;">
-                    
-                    <!-- Icon -->
-                    <div class="rounded-3 d-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px; background-color: #eaf8ea; color: #39A900;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-card-checklist" viewBox="0 0 16 16">
-                            <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2z"/>
-                            <path d="M7 5.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m-1.496-.854a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 1 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0M7 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m-1.496-.854a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 1 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0"/>
-                        </svg>
-                    </div>
-
+                @if($solicitud->adjunto_ruta)
                     @php
-                        $adjuntoName = $solicitud->adjunto_ruta ? basename($solicitud->adjunto_ruta) : ($solicitud->numero . '_borrador.docx');
+                        $adjuntoName = $solicitud->adjunto_nombre
+                            ?? basename($solicitud->adjunto_ruta);
+                        $ext = strtoupper(pathinfo($adjuntoName, PATHINFO_EXTENSION));
                     @endphp
-
-                    <!-- Filename -->
-                    <strong class="text-dark d-block mb-1 text-truncate" style="font-size: 13.5px; max-width: 100%;" title="{{ $adjuntoName }}">
-                        {{ $adjuntoName }}
-                    </strong>
-
-                    <!-- Filesize -->
-                    <small class="text-muted d-block mb-3" style="font-size: 11.5px;">
-                        Tamaño: 4.2 MB
-                    </small>
-
-                    <!-- Download Button -->
-                    @if($solicitud->adjunto_ruta)
-                        <a href="{{ route('sgc.solicitudes.download-adjunto', $solicitud->id) }}" class="btn text-white rounded-3 px-4 py-2 fw-bold w-100 shadow-xs" style="background-color: #39A900; border: none; font-size: 13.5px;">
-                            Descargar Archivo
+                    <div class="border rounded-3 p-3 d-flex align-items-center justify-content-between bg-white" style="border-color: #e2e8f0;">
+                        <div class="d-flex align-items-center gap-3 overflow-hidden me-2" style="min-width: 0;">
+                            <!-- Doc Icon -->
+                            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; background-color: #EAF2EC; color: #2E6F40; border: 1px solid #EAF2EC;">
+                                <i class="fas fa-file-lines fs-5"></i>
+                            </div>
+                            <!-- File Details -->
+                            <div class="text-truncate" style="min-width: 0;">
+                                <strong class="text-dark d-block text-truncate" style="font-size: 13px;" title="{{ $adjuntoName }}">
+                                    {{ $adjuntoName }}
+                                </strong>
+                                <small class="text-muted" style="font-size: 11px;">
+                                    Archivo {{ $ext }} · Borrador
+                                </small>
+                            </div>
+                        </div>
+                        <!-- Download Button -->
+                        <a href="{{ route('sgc.solicitudes.download-adjunto', $solicitud->id) }}" class="btn btn-light btn-sm border rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px;" title="Descargar Borrador">
+                            <i class="fas fa-download text-secondary"></i>
                         </a>
-                    @else
-                        <a href="{{ route('sgc.solicitudes.download-adjunto', $solicitud->id) }}" class="btn text-white rounded-3 px-4 py-2 fw-bold w-100 shadow-xs" style="background-color: #39A900; border: none; font-size: 13.5px;">
-                            Descargar Archivo
-                        </a>
-                    @endif
-
-                </div>
+                    </div>
+                @else
+                    <div class="border rounded-3 p-4 text-center text-muted small" style="background-color: #f8fafc; border-style: dashed !important; border-color: #cbd5e1;">
+                        <i class="fas fa-file-circle-xmark fs-4 text-muted mb-2 d-block"></i>
+                        No se adjuntó archivo borrador para esta solicitud.
+                    </div>
+                @endif
 
             </div>
         </div>
@@ -250,3 +281,141 @@
 
 </div>
 @endsection
+
+{{-- ======= SWEETALERT2: CONFIRMACIONES CONTEXTUALES POR TIPO DE SOLICITUD ======= --}}
+@push('scripts')
+<script>
+(function () {
+    // ── Datos inyectados desde Blade ──────────────────────────────────────────
+    const tipoSolicitud   = "{{ $solicitud->tipo?->value ?? '' }}";   // creacion | modificacion | eliminacion
+    const numeroSolicitud = "{{ $solicitud->numero }}";
+    const formId          = 'formEvaluacionSolicitud';
+
+    // ── Paleta estandarizada (espeja TipoSolicitud.php) ──────────────────────
+    const COLORES = {
+        creacion    : '#1A2B4C',
+        modificacion: '#d97706',
+        eliminacion : '#dc2626',
+        rechazo     : '#ef4444',
+        cancelar    : '#6b7280',
+    };
+
+    // ── Configuraciones SweetAlert por tipo × acción ─────────────────────────
+    const swConfig = {
+        creacion: {
+            aprobar: {
+                icon : 'question',
+                title: '¿Publicar en Listado Maestro?',
+                html : 'El documento <strong>' + numeroSolicitud + '</strong> será publicado como '
+                     + '<strong>nuevo registro</strong> en el Listado Maestro del SGC.'
+                     + '<br><small class="text-muted mt-1 d-block">Esta acción no se puede deshacer.</small>',
+                confirmButtonColor: COLORES.creacion,
+                confirmButtonText : '<i class="fas fa-upload me-1"></i> Sí, publicar',
+                iconColor         : COLORES.creacion,
+            },
+            rechazar: {
+                icon : 'warning',
+                title: '¿Rechazar solicitud?',
+                html : 'La solicitud <strong>' + numeroSolicitud + '</strong> quedará '
+                     + '<strong>rechazada</strong> con las observaciones indicadas.'
+                     + '<br><small class="text-muted mt-1 d-block">El solicitante será notificado del resultado.</small>',
+                confirmButtonColor: COLORES.rechazo,
+                confirmButtonText : '<i class="fas fa-ban me-1"></i> Sí, rechazar',
+                iconColor         : COLORES.rechazo,
+            },
+        },
+        modificacion: {
+            aprobar: {
+                icon : 'question',
+                title: '¿Publicar versión actualizada?',
+                html : 'Se publicará la nueva versión del documento <strong>' + numeroSolicitud + '</strong> '
+                     + 'en el Listado Maestro y la versión actual quedará marcada como '
+                     + '<strong style="color:#dc2626">Obsoleta</strong>.'
+                     + '<br><small class="text-muted mt-1 d-block">Esta acción no se puede deshacer.</small>',
+                confirmButtonColor: COLORES.modificacion,
+                confirmButtonText : '<i class="fas fa-rotate me-1"></i> Sí, publicar y obsoletar',
+                iconColor         : COLORES.modificacion,
+            },
+            rechazar: {
+                icon : 'warning',
+                title: '¿Rechazar solicitud?',
+                html : 'La solicitud <strong>' + numeroSolicitud + '</strong> quedará '
+                     + '<strong>rechazada</strong> con las observaciones indicadas.'
+                     + '<br><small class="text-muted mt-1 d-block">El solicitante será notificado del resultado.</small>',
+                confirmButtonColor: COLORES.rechazo,
+                confirmButtonText : '<i class="fas fa-ban me-1"></i> Sí, rechazar',
+                iconColor         : COLORES.rechazo,
+            },
+        },
+        eliminacion: {
+            aprobar: {
+                icon : 'warning',
+                title: '¿Obsoletar el documento?',
+                html : 'El documento asociado a la solicitud <strong>' + numeroSolicitud + '</strong> '
+                     + 'será marcado como <strong style="color:#dc2626">Obsoleto</strong> '
+                     + 'y retirado del Listado Maestro vigente.'
+                     + '<br><small class="text-muted mt-1 d-block">Esta acción no se puede deshacer.</small>',
+                confirmButtonColor: COLORES.eliminacion,
+                confirmButtonText : '<i class="fas fa-trash-can me-1"></i> Sí, obsoletar',
+                iconColor         : COLORES.eliminacion,
+            },
+            rechazar: {
+                icon : 'warning',
+                title: '¿Rechazar solicitud?',
+                html : 'La solicitud <strong>' + numeroSolicitud + '</strong> quedará '
+                     + '<strong>rechazada</strong> con las observaciones indicadas.'
+                     + '<br><small class="text-muted mt-1 d-block">El solicitante será notificado del resultado.</small>',
+                confirmButtonColor: COLORES.rechazo,
+                confirmButtonText : '<i class="fas fa-ban me-1"></i> Sí, rechazar',
+                iconColor         : COLORES.rechazo,
+            },
+        },
+    };
+
+    // ── Interceptar clicks de los botones de dictamen ─────────────────────────
+    document.querySelectorAll('.btn-dictamen').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const accion     = this.dataset.accion;         // 'aprobar' | 'rechazar'
+            const formAction = this.dataset.formaction;
+
+            // Obtener configuración según tipo de solicitud y acción
+            const cfg = (swConfig[tipoSolicitud] && swConfig[tipoSolicitud][accion])
+                ? swConfig[tipoSolicitud][accion]
+                : {
+                    icon : 'question',
+                    title: '¿Confirmar acción?',
+                    html : '¿Desea continuar con esta acción sobre la solicitud <strong>' + numeroSolicitud + '</strong>?',
+                    confirmButtonColor: '#2E6F40',
+                    confirmButtonText : 'Sí, continuar',
+                };
+
+            Swal.fire({
+                icon             : cfg.icon,
+                title            : cfg.title,
+                html             : cfg.html,
+                iconColor        : cfg.iconColor ?? cfg.confirmButtonColor,
+                confirmButtonColor: cfg.confirmButtonColor,
+                confirmButtonText: cfg.confirmButtonText,
+                showCancelButton : true,
+                cancelButtonText : '<i class="fas fa-times me-1"></i> Cancelar',
+                cancelButtonColor: COLORES.cancelar,
+                reverseButtons   : true,
+                focusCancel      : true,
+                customClass      : {
+                    confirmButton: 'px-4',
+                    cancelButton : 'px-4',
+                },
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    const form = document.getElementById(formId);
+                    if (form) {
+                        form.action = formAction;
+                        form.submit();
+                    }
+                }
+            });
+        });
+    });
+})();
+</script>
+@endpush

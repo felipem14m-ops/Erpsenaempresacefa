@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Modules\SGC\Actions\MarcarDocumentoObsoleto;
@@ -46,38 +47,20 @@ class DocumentoController extends Controller
         $tipoDocId = $request->query('tipo_doc_id');
         $estado = $request->query('estado');
 
+        $puedeVerNoPublicados = Gate::allows('verNoPublicados', Documento::class);
+
         // Query principal de documentos
-        $query = Documento::with(['proceso', 'area', 'tipoDoc', 'responsable', 'versionActual', 'versiones'])
+        $query = Documento::with(['proceso', 'area', 'tipoDoc', 'responsable', 'versionActual', 'versionVigente', 'versiones'])
+            ->when(! $puedeVerNoPublicados, fn ($q) => $q->vigente())
             ->orderBy('id', 'desc');
 
-        // Filtro de búsqueda (código, nombre o descripción)
-        if (! empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('codigo', 'LIKE', "%{$search}%")
-                    ->orWhere('nombre', 'LIKE', "%{$search}%")
-                    ->orWhere('descripcion', 'LIKE', "%{$search}%");
-            });
-        }
-
-        // Filtro por proceso
-        if (! empty($procesoId) && $procesoId !== 'all') {
-            $query->where('proceso_id', $procesoId);
-        }
-
-        // Filtro por área
-        if (! empty($areaId) && $areaId !== 'all') {
-            $query->where('area_id', $areaId);
-        }
-
-        // Filtro por tipo documental
-        if (! empty($tipoDocId) && $tipoDocId !== 'all') {
-            $query->where('tipo_doc_id', $tipoDocId);
-        }
-
-        // Filtro por estado
-        if (! empty($estado) && $estado !== 'all') {
-            $query->where('estado', $estado);
-        }
+        $query->filtrar([
+            'search' => $search,
+            'proceso_id' => $procesoId,
+            'area_id' => $areaId,
+            'tipo_doc_id' => $tipoDocId,
+            'estado' => $estado,
+        ]);
 
         $documentos = $query->paginate(10)->withQueryString();
 
@@ -90,7 +73,7 @@ class DocumentoController extends Controller
         // Documentos Frecuentes (Top 3 destacados para las tarjetas superiores)
         $userId = auth()->id();
         $frecuentesQuery = DocumentoFrecuente::with(['documento.versionActual', 'documento.proceso'])
-            ->whereHas('documento');
+            ->whereHas('documento', fn ($q) => $q->when(! $puedeVerNoPublicados, fn ($d) => $d->vigente()));
 
         if ($userId) {
             $frecuentesQuery->where('usuario_id', $userId);
@@ -109,6 +92,11 @@ class DocumentoController extends Controller
                 ->take(3 - $frecuentes->count())
                 ->get();
             $frecuentes = $frecuentes->concat($extras);
+        }
+
+        if (! $puedeVerNoPublicados) {
+            $documentos->getCollection()->each->ocultarVersionesNoPublicadas();
+            $frecuentes->each->ocultarVersionesNoPublicadas();
         }
 
         return view('sgc::Admin.Documento.GestionDocumentos', compact(
@@ -140,33 +128,16 @@ class DocumentoController extends Controller
         $tipoDocId = $request->query('tipo_doc_id');
 
         // Query principal restringida exclusivamente a documentos VIGENTES
-        $query = Documento::with(['proceso', 'area', 'tipoDoc', 'responsable', 'versionActual', 'versiones.creador'])
+        $query = Documento::with(['proceso', 'area', 'tipoDoc', 'responsable', 'versionActual', 'versionVigente', 'versiones.creador'])
             ->where('estado', EstadoDocumento::VIGENTE->value)
             ->orderBy('id', 'desc');
 
-        // Filtro de búsqueda (código, nombre o descripción)
-        if (! empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('codigo', 'LIKE', "%{$search}%")
-                    ->orWhere('nombre', 'LIKE', "%{$search}%")
-                    ->orWhere('descripcion', 'LIKE', "%{$search}%");
-            });
-        }
-
-        // Filtro por proceso
-        if (! empty($procesoId) && $procesoId !== 'all') {
-            $query->where('proceso_id', $procesoId);
-        }
-
-        // Filtro por área
-        if (! empty($areaId) && $areaId !== 'all') {
-            $query->where('area_id', $areaId);
-        }
-
-        // Filtro por tipo documental
-        if (! empty($tipoDocId) && $tipoDocId !== 'all') {
-            $query->where('tipo_doc_id', $tipoDocId);
-        }
+        $query->filtrar([
+            'search' => $search,
+            'proceso_id' => $procesoId,
+            'area_id' => $areaId,
+            'tipo_doc_id' => $tipoDocId,
+        ]);
 
         $documentos = $query->paginate(10)->withQueryString();
 
@@ -201,6 +172,9 @@ class DocumentoController extends Controller
             $frecuentes = $frecuentes->concat($extras);
         }
 
+        $documentos->getCollection()->each->ocultarVersionesNoPublicadas();
+        $frecuentes->each->ocultarVersionesNoPublicadas();
+
         return view('sgc::Lider_Area.Documentos.documentosVigentes', compact(
             'documentos',
             'procesos',
@@ -232,15 +206,18 @@ class DocumentoController extends Controller
     {
         $areaId = $request->query('area_id');
 
-        if (! $areaId) {
+        $procesoId = $request->query('proceso_id');
+        $tipoDocId = $request->query('tipo_doc_id');
+
+        if (! $procesoId || ! $areaId || ! $tipoDocId) {
             return response()->json([
                 'success' => false,
-                'message' => 'Debe especificar el área solicitante.',
+                'message' => 'Debe especificar el proceso, el área y el tipo documental.',
             ], 400);
         }
 
         try {
-            $codigo = $this->codigoService->generar((int) $areaId);
+            $codigo = $this->codigoService->generar((int) $procesoId, (int) $areaId, (int) $tipoDocId);
 
             return response()->json([
                 'success' => true,
@@ -264,14 +241,16 @@ class DocumentoController extends Controller
      */
     public function store(StoreDocumentoRequest $request)
     {
-        $userId = auth()->id() ?? 1;
+        $userId = auth()->id();
 
         try {
             $documento = DB::transaction(function () use ($request, $userId) {
                 // 1. Garantizar código único identificando el área por siglas y número autoincrementado
                 $codigoFinal = $this->codigoService->asegurarCodigoUnico(
                     $request->codigo,
-                    (int) $request->area_id
+                    (int) $request->proceso_id,
+                    (int) $request->area_id,
+                    (int) $request->tipo_doc_id
                 );
 
                 // 2. Almacenar archivo digital en almacenamiento seguro
@@ -354,7 +333,7 @@ class DocumentoController extends Controller
     /**
      * Retorna el detalle completo y trazabilidad de versiones para el modal (Flujo 2).
      */
-    public function show($id)
+    public function show(Request $request, $id)
     {
         $documento = Documento::with([
             'proceso',
@@ -366,18 +345,32 @@ class DocumentoController extends Controller
             'versiones.publicador',
             'historialEstados.usuario',
         ])->findOrFail($id);
+        Gate::authorize('view', $documento);
 
-        // Registrar acceso en documentos frecuentes
+        // El historial de estados y la bitácora pueden mencionar borradores.
+        $puedeVerNoPublicados = Gate::allows('verNoPublicados', Documento::class);
+        if (! $puedeVerNoPublicados) {
+            $documento->ocultarVersionesNoPublicadas()->setRelation('historialEstados', collect());
+        }
+
         if (auth()->check()) {
             DocumentoFrecuente::registrarAcceso(auth()->id(), $documento->id);
         }
 
+        // Detalle para el modal: Blade genera y escapa el HTML
+        $vista = $request->query('vista');
+        if (in_array($vista, ['admin', 'lider'], true)) {
+            return view("sgc::partials.documento.detalle-{$vista}", compact('documento'));
+        }
+
         // Obtener historial de bitácora asociado al documento
-        $bitacoras = Bitacora::where('entidad', 'documentos')
-            ->where('entidad_id', $documento->id)
-            ->with('usuario')
-            ->orderBy('registrado_en', 'desc')
-            ->get();
+        $bitacoras = $puedeVerNoPublicados
+            ? Bitacora::where('entidad', 'documentos')
+                ->where('entidad_id', $documento->id)
+                ->with('usuario')
+                ->orderBy('registrado_en', 'desc')
+                ->get()
+            : collect();
 
         return response()->json([
             'success' => true,
@@ -577,6 +570,11 @@ class DocumentoController extends Controller
     public function download($id, DocumentoPdfGeneratorService $pdfService, Request $request)
     {
         $documento = Documento::with('versionActual')->findOrFail($id);
+        Gate::authorize('view', $documento);
+
+        if (Gate::denies('verNoPublicados', Documento::class)) {
+            $documento->ocultarVersionesNoPublicadas();
+        }
 
         // Registrar acceso
         if (auth()->check()) {

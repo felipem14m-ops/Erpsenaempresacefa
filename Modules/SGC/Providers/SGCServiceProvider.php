@@ -15,7 +15,9 @@ use Modules\SGC\Contracts\ResolvedorRevisores;
 use Modules\SGC\Exportadores\ExportadorCsv;
 use Modules\SGC\Exportadores\ExportadorPdf;
 use Modules\SGC\Http\ViewComposers\NotificacionesComposer;
+use Modules\SGC\Models\Documento;
 use Modules\SGC\Models\Solicitud;
+use Modules\SGC\Policies\DocumentoPolicy;
 use Modules\SGC\Policies\NotificacionPolicy;
 use Modules\SGC\Policies\SolicitudPolicy;
 use Modules\SGC\Reportes\RegistroDeReportes;
@@ -64,6 +66,7 @@ class SGCServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         // Registrar políticas de autorización
+        Gate::policy(Documento::class, DocumentoPolicy::class);
         Gate::policy(Solicitud::class, SolicitudPolicy::class);
         Gate::policy(Notificacion::class, NotificacionPolicy::class);
 

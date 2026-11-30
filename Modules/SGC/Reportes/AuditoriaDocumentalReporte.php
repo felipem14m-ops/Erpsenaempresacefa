@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SGC\Reportes;
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\SGC\Contracts\GeneradorReporte;
 use Modules\SGC\DTOs\FiltrosReporte;
@@ -104,8 +105,8 @@ final class AuditoriaDocumentalReporte implements GeneradorReporte
             }
 
             $resumenSolicitudes = [
-                'radicadas'  => (clone $querySol)->count(),
-                'aprobadas'  => (clone $querySol)->where('estado', EstadoSolicitud::APROBADA->value)->count(),
+                'radicadas' => (clone $querySol)->count(),
+                'aprobadas' => (clone $querySol)->where('estado', EstadoSolicitud::APROBADA->value)->count(),
                 'rechazadas' => (clone $querySol)->where('estado', EstadoSolicitud::RECHAZADA->value)->count(),
                 'en_revision' => (clone $querySol)->where('estado', EstadoSolicitud::EN_REVISION->value)->count(),
             ];
@@ -134,30 +135,30 @@ final class AuditoriaDocumentalReporte implements GeneradorReporte
 
             // ── 5. Filas del reporte principal (para CSV fallback) ────────────
             $filas = $documentosVigentes->map(fn ($r) => [
-                $r->codigo, $r->nombre, 'v' . $r->version,
+                $r->codigo, $r->nombre, 'v'.$r->version,
                 $r->proceso, $r->area,
                 $r->fecha_publicacion
-                    ? \Carbon\Carbon::parse($r->fecha_publicacion)->format('d/m/Y')
+                    ? Carbon::parse($r->fecha_publicacion)->format('d/m/Y')
                     : '—',
                 $r->responsable,
             ])->all();
 
             $indicadores = [
-                'total_vigentes'        => $documentosVigentes->count(),
-                'versiones_periodo'     => $versiones->count(),
+                'total_vigentes' => $documentosVigentes->count(),
+                'versiones_periodo' => $versiones->count(),
                 'solicitudes_radicadas' => $resumenSolicitudes['radicadas'],
                 'solicitudes_aprobadas' => $resumenSolicitudes['aprobadas'],
                 'solicitudes_rechazadas' => $resumenSolicitudes['rechazadas'],
-                'eventos_bitacora'      => $bitacora->count(),
-                'periodo'               => $filtros->periodoDescripcion(),
-                'generado_en'           => now()->timezone('America/Bogota')->format('d/m/Y H:i'),
+                'eventos_bitacora' => $bitacora->count(),
+                'periodo' => $filtros->periodoDescripcion(),
+                'generado_en' => now()->timezone('America/Bogota')->format('d/m/Y H:i'),
             ];
 
             $metadatos = [
-                'documentos_vigentes'   => $documentosVigentes,
-                'versiones'             => $versiones,
-                'resumen_solicitudes'   => $resumenSolicitudes,
-                'bitacora'              => $bitacora,
+                'documentos_vigentes' => $documentosVigentes,
+                'versiones' => $versiones,
+                'resumen_solicitudes' => $resumenSolicitudes,
+                'bitacora' => $bitacora,
             ];
 
             return new ResultadoReporte(
@@ -169,7 +170,7 @@ final class AuditoriaDocumentalReporte implements GeneradorReporte
                 filtros: $filtros,
             );
         } catch (\Throwable $e) {
-            throw FalloGeneracionReporte::porCausa('AuditoriaDocumental: ' . $e->getMessage(), $e);
+            throw FalloGeneracionReporte::porCausa('AuditoriaDocumental: '.$e->getMessage(), $e);
         }
     }
 }
