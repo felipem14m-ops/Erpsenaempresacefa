@@ -137,7 +137,7 @@ final class ActividadPorProcesoReporte implements GeneradorReporte
                 columnas: ['Proceso', 'Docs. Vigentes', 'Solicitudes Radicadas', 'Actualizaciones', 'Tiempo Prom. Aprobación'],
                 filas: $sinActividad ? [] : $filas,
                 indicadores: $indicadores,
-                metadatos: [],
+                metadatos: ['fila_totales' => true],
                 filtros: $filtros,
             );
         } catch (\Throwable $e) {

@@ -25,6 +25,7 @@ use Modules\SGC\Models\ReporteGenerado;
 use Modules\SGC\Models\Solicitud;
 use Modules\SGC\Models\TipoDocumento;
 use Modules\SGC\Services\ServicioReportes;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * ReporteController (reemplaza el ReportesController legado)
@@ -123,7 +124,7 @@ final class ReporteController extends Controller
      * POST /sgc/reportes/exportar
      * Exporta el reporte al formato seleccionado y devuelve el archivo para descarga.
      */
-    public function exportar(GenerarReporteRequest $request): \Symfony\Component\HttpFoundation\Response
+    public function exportar(GenerarReporteRequest $request): Response
     {
         try {
             $filtros = $request->toFiltros();
@@ -135,7 +136,7 @@ final class ReporteController extends Controller
 
                 if ($totalEstimado > $limitePdf) {
                     return back()->with('warning', sprintf(
-                        'El reporte contiene aproximadamente %d registros, lo que excede el límite de %d para PDF. Por favor, use el formato Excel/CSV o aplique filtros más específicos.',
+                        'El reporte contiene aproximadamente %d registros, lo que excede el límite de %d para PDF. Por favor, use el formato Excel o aplique filtros más específicos.',
                         $totalEstimado,
                         $limitePdf,
                     ));

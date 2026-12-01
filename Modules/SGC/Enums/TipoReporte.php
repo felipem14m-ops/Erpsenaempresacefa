@@ -52,7 +52,7 @@ enum TipoReporte: string
 
     /**
      * Formatos de exportación permitidos para este reporte.
-     * Auditoría es solo PDF; los demás admiten pdf y csv.
+     * Auditoría es solo PDF; los demás admiten pdf y xlsx.
      *
      * @return FormatoExportacion[]
      */
@@ -60,7 +60,7 @@ enum TipoReporte: string
     {
         return match ($this) {
             self::AUDITORIA_DOCUMENTAL => [FormatoExportacion::PDF],
-            default => [FormatoExportacion::PDF, FormatoExportacion::CSV],
+            default => [FormatoExportacion::PDF, FormatoExportacion::XLSX],
         };
     }
 

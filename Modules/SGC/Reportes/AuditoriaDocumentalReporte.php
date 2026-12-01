@@ -133,7 +133,7 @@ final class AuditoriaDocumentalReporte implements GeneradorReporte
 
             $bitacora = $queryBit->limit(500)->get();
 
-            // ── 5. Filas del reporte principal (para CSV fallback) ────────────
+            // ── 5. Filas del reporte principal ────────────
             $filas = $documentosVigentes->map(fn ($r) => [
                 $r->codigo, $r->nombre, 'v'.$r->version,
                 $r->proceso, $r->area,

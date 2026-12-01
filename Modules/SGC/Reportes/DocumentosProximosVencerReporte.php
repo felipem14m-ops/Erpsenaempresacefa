@@ -64,7 +64,7 @@ final class DocumentosProximosVencerReporte implements GeneradorReporte
                 $diasRestantes = (int) $hoy->diffInDays($fechaRevision, false);
 
                 $diasLabel = $diasRestantes < 0
-                    ? "Vencido hace {$diasRestantes} días"  // negativo
+                    ? 'Vencido hace '.abs($diasRestantes).' días'
                     : ($diasRestantes === 0 ? 'Vence hoy' : "En {$diasRestantes} días");
 
                 return [

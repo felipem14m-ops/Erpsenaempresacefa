@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\SGC\Exportadores;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Modules\SGC\Contracts\Exportador;
 use Modules\SGC\DTOs\ArchivoExportado;
 use Modules\SGC\DTOs\ResultadoReporte;
@@ -12,6 +11,7 @@ use Modules\SGC\Enums\FormatoExportacion;
 use Modules\SGC\Enums\TipoReporte;
 use Modules\SGC\Exceptions\FalloGeneracionReporte;
 use Modules\SGC\Services\FirmaDelSistema;
+use Modules\SGC\Services\PdfInstitucionalService;
 use Modules\SGC\Services\ProtectorPdfService;
 
 /**
@@ -25,6 +25,7 @@ final class ExportadorPdf implements Exportador
     public function __construct(
         private readonly FirmaDelSistema $firma,
         private readonly ProtectorPdfService $protector,
+        private readonly PdfInstitucionalService $pdf,
     ) {}
 
     public function exportar(ResultadoReporte $resultado): ArchivoExportado
@@ -44,10 +45,6 @@ final class ExportadorPdf implements Exportador
                 'codigoVerif' => $codigo,
                 'usuarioGen' => $usuario,
                 'fechaHoraGen' => $fechaHora,
-                'institucion' => config('sgc.reportes.institucion', 'SENA – CEFA La Angostura'),
-                'centro' => config('sgc.reportes.centro', 'Centro de Formación Agroindustrial La Angostura'),
-                'piePagina' => config('sgc.reportes.pie_pagina', 'Regional Huila – Sistema de Gestión de Calidad'),
-                'logoRuta' => public_path('modules/sgc/img/Logo.png'),
                 'firmaPie' => $this->firma->textoPieFirma($hash, $codigo, $usuario, $fechaHora),
             ];
 
@@ -55,16 +52,10 @@ final class ExportadorPdf implements Exportador
                 ? 'sgc::reportes.pdf.auditoria'
                 : 'sgc::reportes.pdf.generico';
 
-            $pdf = Pdf::loadView($viewName, $viewData)
-                ->setPaper('a4', 'portrait');
-
-            // Opciones de DomPDF
-            $pdf->getDomPDF()->getOptions()->setIsRemoteEnabled(false);
-            $pdf->getDomPDF()->getOptions()->setDefaultFont('DejaVu Sans');
+            $pdf = $this->pdf->crear($viewName, $viewData);
 
             // Protección del PDF de auditoría
             if ($esAuditoria) {
-                $pdf->render();
                 $this->protector->proteger($pdf, config('sgc.reportes.pdf_owner_password'));
             }
 

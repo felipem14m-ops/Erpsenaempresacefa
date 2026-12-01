@@ -40,11 +40,16 @@ class CP10TrazabilidadTest extends SgcTestCase
         $this->evento('edicion_documento', $this->admin->id);
         $q = http_build_query(['usuario' => $this->calidad->id, 'accion' => 'Modificación']);
         $r = $this->actingAs($this->admin)->get("/sgc/trazabilidad/export?{$q}")->assertOk();
-        $this->assertMatchesRegularExpression('/SGC_Bitacora_Trazabilidad_\d{4}-\d{2}-\d{2}_\d{6}\.csv/', $r->headers->get('content-disposition'));
-        $csv = $r->streamedContent();
-        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
-        $this->assertSame(1, substr_count($csv, 'Edición de PRO-PEC-GUI-001'));
-        $this->assertSame(2, substr_count($this->get('/sgc/trazabilidad/export')->streamedContent(), 'Edición de PRO-PEC-GUI-001'));
+        $this->assertMatchesRegularExpression('/SGC_Bitacora_Trazabilidad_\d{4}-\d{2}-\d{2}_\d{6}\.xlsx/', $r->headers->get('content-disposition'));
+        $contar = fn ($hoja) => collect($hoja->toArray())->flatten()->filter(fn ($v) => str_contains((string) $v, 'Edición de PRO-PEC-GUI-001'))->count();
+        $this->assertSame(1, $contar($this->hojaExcel($r->getContent())));
+        $this->assertSame(2, $contar($this->hojaExcel($this->get('/sgc/trazabilidad/export')->getContent())));
+
+        // Al superar el límite se descarga completa en CSV.
+        config(['sgc.reportes.limite_filas_excel' => 1]);
+        $r = $this->get('/sgc/trazabilidad/export')->assertOk();
+        $this->assertStringContainsString('.csv', $r->headers->get('content-disposition'));
+        $this->assertSame(2, substr_count($r->streamedContent(), 'Edición de PRO-PEC-GUI-001'));
     }
 
     public function test_cp_tra_04_registro_automatico_e_inmutable(): void

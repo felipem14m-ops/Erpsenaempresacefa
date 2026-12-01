@@ -26,11 +26,11 @@
                 <span class="d-none d-sm-inline">Historial de Cambios</span>
             </a>
 
-            <!-- Botón Exportar Excel/CSV -->
+            <!-- Botón Exportar Excel -->
             <a href="{{ route('sgc.versiones.export.excel', request()->all()) }}" 
                class="btn btn-outline-success bg-white rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-xs" 
                style="border-color: #2E6F40; color: #2E6F40; font-size: 13px;" 
-               title="Exportar listado a Excel / CSV">
+               title="Exportar listado a Excel">
                 <i class="fas fa-file-excel"></i>
                 <span class="d-none d-sm-inline">Exportar</span>
             </a>

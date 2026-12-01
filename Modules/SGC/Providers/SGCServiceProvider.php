@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\View;
 use Modules\SGC\Console\AlertarRevisionesCommand;
 use Modules\SGC\Contracts\Notificador;
 use Modules\SGC\Contracts\ResolvedorRevisores;
-use Modules\SGC\Exportadores\ExportadorCsv;
+use Modules\SGC\Exportadores\ExportadorExcel;
 use Modules\SGC\Exportadores\ExportadorPdf;
 use Modules\SGC\Http\ViewComposers\NotificacionesComposer;
 use Modules\SGC\Models\Documento;
@@ -54,7 +54,7 @@ class SGCServiceProvider extends ModuleServiceProvider
         $this->app->singleton(FirmaDelSistema::class);
         $this->app->singleton(RegistroDeReportes::class);
         $this->app->singleton(ExportadorPdf::class);
-        $this->app->singleton(ExportadorCsv::class);
+        $this->app->singleton(ExportadorExcel::class);
         $this->app->singleton(ServicioReportes::class);
     }
 

@@ -17,6 +17,8 @@ use Modules\SGC\Models\Proceso;
 use Modules\SGC\Models\Solicitud;
 use Modules\SGC\Models\TipoDocumento;
 use Modules\SGC\Models\VersionDoc;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Tests\TestCase;
@@ -150,6 +152,19 @@ abstract class SgcTestCase extends TestCase
     protected function archivo(string $nombre = 'guia.pdf'): UploadedFile
     {
         return UploadedFile::fake()->createWithContent($nombre, str_ends_with($nombre, '.pdf') ? $this->pdf() : 'contenido');
+    }
+
+    /** Abre el contenido de un .xlsx descargado y devuelve su hoja. */
+    protected function hojaExcel(string $contenido): Worksheet
+    {
+        $ruta = tempnam(sys_get_temp_dir(), 'sgc');
+        file_put_contents($ruta, $contenido);
+
+        try {
+            return IOFactory::load($ruta)->getActiveSheet();
+        } finally {
+            unlink($ruta);
+        }
     }
 
     protected function entrar(string $identificador, string $clave = self::CLAVE)

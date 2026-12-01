@@ -138,7 +138,7 @@ Módulo administrativo (`/sgc/estructura-documental`) para gobernar las entidade
   * Módulo, entidad afectada e ID de registro.
   * Estado anterior (`datos_anteriores` en JSON) vs Estado posterior (`datos_nuevos` en JSON).
   * Resultado de la operación (`exitoso` o `fallido`).
-* **Exportación:** Descarga de registros forenses en formato Excel/CSV.
+* **Exportación:** Descarga de registros forenses en formato Excel (CSV si supera el límite configurado).
 
 ### 3.9. Motor de Reportes e Indicadores
 * **Informes Disponibles:**

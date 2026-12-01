@@ -13,7 +13,7 @@ use Modules\SGC\Enums\TipoReporte;
 use Modules\SGC\Exceptions\FalloGeneracionReporte;
 use Modules\SGC\Exceptions\FormatoNoPermitidoParaReporte;
 use Modules\SGC\Exceptions\ReporteSinDatos;
-use Modules\SGC\Exportadores\ExportadorCsv;
+use Modules\SGC\Exportadores\ExportadorExcel;
 use Modules\SGC\Exportadores\ExportadorPdf;
 use Modules\SGC\Models\Bitacora;
 use Modules\SGC\Models\ReporteGenerado;
@@ -35,7 +35,7 @@ final class ServicioReportes
         private readonly RegistroDeReportes $registro,
         private readonly FirmaDelSistema $firma,
         private readonly ExportadorPdf $exportadorPdf,
-        private readonly ExportadorCsv $exportadorCsv,
+        private readonly ExportadorExcel $exportadorExcel,
     ) {}
 
     /**
@@ -86,7 +86,7 @@ final class ServicioReportes
         // 3. Exportar
         $archivo = match ($filtros->formato) {
             FormatoExportacion::PDF => $this->exportadorPdf->exportar($resultado),
-            FormatoExportacion::CSV => $this->exportadorCsv->exportar($resultado),
+            FormatoExportacion::XLSX => $this->exportadorExcel->exportar($resultado),
         };
 
         // 4. Calcular hash y código de verificación para el registro

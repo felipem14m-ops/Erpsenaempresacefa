@@ -4,22 +4,23 @@ declare(strict_types=1);
 
 namespace Modules\SGC\Enums;
 
+use Modules\SGC\Services\ExcelInstitucionalService;
+
 /**
  * FormatoExportacion
  * Formatos de exportación admitidos en el módulo de reportes.
- * CSV se usa como alternativa a XLSX cuando la extensión zip no está disponible.
  */
 enum FormatoExportacion: string
 {
     case PDF = 'pdf';
-    case CSV = 'csv';
+    case XLSX = 'xlsx';
 
     /** Etiqueta para la UI */
     public function etiqueta(): string
     {
         return match ($this) {
             self::PDF => 'PDF',
-            self::CSV => 'Excel (CSV)',
+            self::XLSX => 'Excel',
         };
     }
 
@@ -28,7 +29,7 @@ enum FormatoExportacion: string
     {
         return match ($this) {
             self::PDF => 'application/pdf',
-            self::CSV => 'text/csv; charset=UTF-8',
+            self::XLSX => ExcelInstitucionalService::MIME,
         };
     }
 
@@ -37,7 +38,7 @@ enum FormatoExportacion: string
     {
         return match ($this) {
             self::PDF => 'pdf',
-            self::CSV => 'csv',
+            self::XLSX => 'xlsx',
         };
     }
 
@@ -46,7 +47,7 @@ enum FormatoExportacion: string
     {
         return match ($this) {
             self::PDF => 'fas fa-file-pdf',
-            self::CSV => 'fas fa-file-csv',
+            self::XLSX => 'fas fa-file-excel',
         };
     }
 }

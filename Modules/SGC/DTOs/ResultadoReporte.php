@@ -7,7 +7,7 @@ namespace Modules\SGC\DTOs;
 /**
  * ResultadoReporte — DTO de solo lectura
  * Transporta el resultado estructurado de cualquier generador.
- * Los exportadores (PDF/CSV) reciben este DTO, nunca consultas ni modelos.
+ * Los exportadores (PDF/Excel) reciben este DTO, nunca consultas ni modelos.
  */
 final readonly class ResultadoReporte
 {
@@ -32,6 +32,41 @@ final readonly class ResultadoReporte
     public function tieneDatos(): bool
     {
         return ! empty($this->filas);
+    }
+
+    /** Indica si la última fila contiene los totales. */
+    public function tieneFilaTotales(): bool
+    {
+        return $this->tieneDatos() && ($this->metadatos['fila_totales'] ?? false);
+    }
+
+    /** Cantidad de registros, sin contar la fila de totales. */
+    public function totalRegistros(): int
+    {
+        return $this->totalFilas() - ($this->tieneFilaTotales() ? 1 : 0);
+    }
+
+    /**
+     * Indicadores con nombres legibles, sin el período ni la fecha,
+     * que ya aparecen en el encabezado.
+     *
+     * @return array<string, mixed>
+     */
+    public function indicadoresVisibles(): array
+    {
+        $nombres = [
+            'umbral_dias' => 'Umbral (días)',
+            'proximos' => 'Próximos a vencer',
+            'versiones_periodo' => 'Versiones del período',
+            'eventos_bitacora' => 'Eventos de bitácora',
+        ];
+
+        return collect($this->indicadores)
+            ->except(['periodo', 'generado_en'])
+            ->mapWithKeys(fn ($valor, $clave) => [
+                $nombres[$clave] ?? ucfirst(str_replace('_', ' ', $clave)) => $valor,
+            ])
+            ->all();
     }
 
     /** Cantidad de filas */

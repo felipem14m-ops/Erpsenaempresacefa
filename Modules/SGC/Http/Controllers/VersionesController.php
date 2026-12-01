@@ -16,7 +16,7 @@ use Modules\SGC\Models\Proceso;
 use Modules\SGC\Models\TipoDocumento;
 use Modules\SGC\Models\VersionDoc;
 use Modules\SGC\Services\DocumentoPdfGeneratorService;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Modules\SGC\Services\ExcelInstitucionalService;
 
 /**
  * Class VersionesController
@@ -538,9 +538,9 @@ class VersionesController extends Controller
 
     /**
      * exportExcel
-     * Esto sirve para exportar el listado filtrado de versiones a formato CSV / Excel.
+     * Esto sirve para exportar el listado filtrado de versiones a Excel (.xlsx).
      */
-    public function exportExcel(Request $request)
+    public function exportExcel(Request $request, ExcelInstitucionalService $excel)
     {
         $search = trim($request->get('search', ''));
         $estado = $request->get('estado', 'all');
@@ -568,14 +568,9 @@ class VersionesController extends Controller
         ]);
 
         $versiones = $query->get();
-        $fileName = 'Reporte_Versiones_SGC_'.date('Y-m-d_His').'.csv';
-
-        $response = new StreamedResponse(function () use ($versiones) {
-            $handle = fopen('php://output', 'w');
-            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF)); // BOM UTF-8
-
-            // Cabeceras
-            fputcsv($handle, [
+        $contenido = $excel->generar(
+            titulo: 'Control de Versiones Documentales',
+            columnas: [
                 'ID Versión',
                 'Código Documento',
                 'Nombre Documento',
@@ -592,35 +587,31 @@ class VersionesController extends Controller
                 'Fecha Obsolescencia',
                 'Creado Por',
                 'Publicado Por',
-            ], ';');
+            ],
+            filas: $versiones->map(fn ($v) => [
+                $v->id,
+                $v->documento->codigo ?? 'N/A',
+                $v->documento->nombre ?? 'N/A',
+                $v->numero_version,
+                strtoupper($v->estado?->value ?? ''),
+                $v->documento->proceso->nombre ?? 'N/A',
+                $v->documento->area->nombre ?? 'N/A',
+                $v->documento->tipoDoc->nombre ?? 'N/A',
+                $v->descripcion_cambio,
+                strtoupper($v->archivo_formato ?? 'PDF'),
+                $v->archivo_tamano_kb ?? 0,
+                $v->creado_en ? $v->creado_en->format('d/m/Y H:i') : 'N/A',
+                $v->fecha_publicacion ? $v->fecha_publicacion->format('d/m/Y H:i') : 'N/A',
+                $v->fecha_obsolescencia ? $v->fecha_obsolescencia->format('d/m/Y H:i') : 'N/A',
+                $v->creador->nombre_completo ?? ($v->creador->nombre_usuario ?? 'N/A'),
+                $v->publicador->nombre_completo ?? ($v->publicador->nombre_usuario ?? 'N/A'),
+            ]),
+            indicadores: ['Total de versiones' => $versiones->count()],
+        );
 
-            foreach ($versiones as $v) {
-                fputcsv($handle, [
-                    $v->id,
-                    $v->documento->codigo ?? 'N/A',
-                    $v->documento->nombre ?? 'N/A',
-                    $v->numero_version,
-                    strtoupper($v->estado?->value ?? ''),
-                    $v->documento->proceso->nombre ?? 'N/A',
-                    $v->documento->area->nombre ?? 'N/A',
-                    $v->documento->tipoDoc->nombre ?? 'N/A',
-                    $v->descripcion_cambio,
-                    strtoupper($v->archivo_formato ?? 'PDF'),
-                    $v->archivo_tamano_kb ?? 0,
-                    $v->creado_en ? $v->creado_en->format('d/m/Y H:i') : 'N/A',
-                    $v->fecha_publicacion ? $v->fecha_publicacion->format('d/m/Y H:i') : 'N/A',
-                    $v->fecha_obsolescencia ? $v->fecha_obsolescencia->format('d/m/Y H:i') : 'N/A',
-                    $v->creador->nombre_completo ?? ($v->creador->nombre_usuario ?? 'N/A'),
-                    $v->publicador->nombre_completo ?? ($v->publicador->nombre_usuario ?? 'N/A'),
-                ], ';');
-            }
-
-            fclose($handle);
-        });
-
-        $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
-        $response->headers->set('Content-Disposition', 'attachment; filename="'.$fileName.'"');
-
-        return $response;
+        return response($contenido, 200, [
+            'Content-Type' => ExcelInstitucionalService::MIME,
+            'Content-Disposition' => 'attachment; filename="Reporte_Versiones_SGC_'.date('Y-m-d_His').'.xlsx"',
+        ]);
     }
 }

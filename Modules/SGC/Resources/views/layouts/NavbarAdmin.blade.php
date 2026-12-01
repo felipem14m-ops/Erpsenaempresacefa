@@ -3,9 +3,9 @@
     <!-- Left navbar links -->
     <ul class="navbar-nav align-items-center">
         <li class="nav-item">
-            <a class="nav-link text-secondary rounded-3 p-2 d-flex align-items-center justify-content-center" id="pushmenu-toggle-btn" data-widget="pushmenu" href="javascript:void(0)" role="button" title="Colapsar / Expandir Menú" style="width: 38px; height: 38px; cursor: pointer; transition: background-color 0.2s;">
+            <button type="button" class="nav-link border-0 bg-transparent text-secondary rounded-3 p-2 d-flex align-items-center justify-content-center" id="pushmenu-toggle-btn" aria-controls="sgc-menu" aria-expanded="true" aria-label="Menú lateral" title="Contraer / Expandir menú" style="width: 38px; height: 38px; transition: background-color 0.2s;">
                 <i class="fas fa-bars fs-5"></i>
-            </a>
+            </button>
         </li>
         <li class="nav-item d-flex align-items-center ms-2">
             <a href="{{ route('sgc.index') }}" class="text-decoration-none d-flex align-items-center gap-2">

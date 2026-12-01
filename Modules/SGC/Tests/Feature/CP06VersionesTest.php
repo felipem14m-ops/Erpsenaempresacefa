@@ -109,12 +109,14 @@ class CP06VersionesTest extends SgcTestCase
         $doc = $this->documento();
         $this->version($doc, '1.0', 'obsoleto');
         $this->version($doc, '2.0');
-        $csv = $this->actingAs($this->calidad)->get('/sgc/versiones/export/excel?estado=vigente')->assertOk()->streamedContent();
-        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
-        $this->assertCount(2, explode("\n", trim($csv)));
-        $this->assertStringContainsString('Guía', $csv);
-        $this->assertStringContainsString('VIGENTE', $csv);
-        $this->assertCount(3, explode("\n", trim($this->get('/sgc/versiones/export/excel')->streamedContent())));
+        $exportar = fn (string $filtro = '') => $this->hojaExcel(
+            $this->actingAs($this->calidad)->get("/sgc/versiones/export/excel{$filtro}")->assertOk()->getContent()
+        );
+        $hoja = $exportar('?estado=vigente');
+        $this->assertSame(9, $hoja->getHighestDataRow());
+        $this->assertStringContainsString('Guía', $hoja->getCell('C9')->getValue());
+        $this->assertSame('VIGENTE', $hoja->getCell('E9')->getValue());
+        $this->assertSame(10, $exportar()->getHighestDataRow());
     }
 
     public function test_cp_ver_historial_solo_muestra_datos_reales_y_filtra_correcciones(): void

@@ -8,7 +8,8 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Modules\SGC\Models\Bitacora;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Modules\SGC\Services\ExcelInstitucionalService;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * TrazabilidadController
@@ -65,10 +66,10 @@ class TrazabilidadController extends Controller
 
     /**
      * export
-     * Esto sirve para exportar el conjunto completo de eventos filtrados de la bitácora a un archivo CSV estructurado para Excel,
-     * incorporando la cabecera UTF-8 BOM institucional y procesando los datos mediante chunks en streaming.
+     * Esto sirve para exportar el conjunto completo de eventos filtrados de la bitácora a Excel con el diseño institucional.
+     * Si supera el límite configurado, se descarga completo en CSV por streaming para no agotar la memoria.
      */
-    public function export(Request $request): StreamedResponse
+    public function export(Request $request, ExcelInstitucionalService $excel): Response
     {
         $search = trim($request->get('search', ''));
         $accion = $request->get('accion', 'all');
@@ -76,6 +77,50 @@ class TrazabilidadController extends Controller
         $fecha = $request->get('fecha', '');
 
         $query = $this->consultaFiltrada($search, $accion, $usuario, $fecha);
+
+        $total = $query->count();
+        $columnas = [
+            'ID',
+            'Fecha y Hora',
+            'Usuario',
+            'Rol Institucional',
+            'Acción',
+            'Módulo Afectado',
+            'Entidad',
+            'ID Entidad',
+            'Detalle de la Operación',
+            'Resultado',
+            'Dirección IP',
+            'Navegador / User Agent',
+        ];
+        $fila = fn (Bitacora $row): array => [
+            $row->id,
+            $row->registrado_en ? $row->registrado_en->format('d/m/Y H:i:s') : 'N/A',
+            $row->usuario_nombre,
+            $row->usuario_rol,
+            $row->accion_normalizada,
+            $row->modulo ?? 'SGC',
+            $row->entidad ?? 'General',
+            $row->entidad_id ?? 'N/A',
+            $row->descripcion,
+            ucfirst($row->resultado ?? 'exitoso'),
+            $row->ip_address ?? '127.0.0.1',
+            $row->user_agent ?? 'N/A',
+        ];
+
+        if ($total <= (int) config('sgc.reportes.limite_filas_excel')) {
+            $contenido = $excel->generar(
+                titulo: 'Bitácora de Trazabilidad Documental',
+                columnas: $columnas,
+                filas: $query->get()->map($fila),
+                indicadores: ['Total de registros' => $total],
+            );
+
+            return response($contenido, 200, [
+                'Content-Type' => ExcelInstitucionalService::MIME,
+                'Content-Disposition' => 'attachment; filename="SGC_Bitacora_Trazabilidad_'.date('Y-m-d_His').'.xlsx"',
+            ]);
+        }
 
         $filename = 'SGC_Bitacora_Trazabilidad_'.date('Y-m-d_His').'.csv';
 
@@ -87,7 +132,7 @@ class TrazabilidadController extends Controller
             'Expires' => '0',
         ];
 
-        $callback = function () use ($query) {
+        $callback = function () use ($query, $total, $columnas, $fila) {
             $file = fopen('php://output', 'w');
 
             // Inyectar BOM UTF-8 para apertura directa y limpia en Microsoft Excel
@@ -96,41 +141,15 @@ class TrazabilidadController extends Controller
             // Encabezado institucional
             fputcsv($file, ['SENA - CENTRO DE FORMACIÓN AGROINDUSTRIAL LA ANGOSTURA']);
             fputcsv($file, ['SISTEMA DE GESTIÓN DE CALIDAD (SGC) - BITÁCORA DE TRAZABILIDAD DOCUMENTAL']);
-            fputcsv($file, ['Generado el:', date('d/m/Y H:i:s'), 'Total Registros:', $query->count()]);
+            fputcsv($file, ['Generado el:', date('d/m/Y H:i:s'), 'Total Registros:', $total]);
             fputcsv($file, []);
 
             // Encabezados de columnas
-            fputcsv($file, [
-                'ID',
-                'Fecha y Hora',
-                'Usuario',
-                'Rol Institucional',
-                'Acción',
-                'Módulo Afectado',
-                'Entidad',
-                'ID Entidad',
-                'Detalle de la Operación',
-                'Resultado',
-                'Dirección IP',
-                'Navegador / User Agent',
-            ]);
+            fputcsv($file, $columnas);
 
-            $query->chunk(200, function ($registros) use ($file) {
+            $query->chunk(200, function ($registros) use ($file, $fila) {
                 foreach ($registros as $row) {
-                    fputcsv($file, [
-                        $row->id,
-                        $row->registrado_en ? $row->registrado_en->format('d/m/Y H:i:s') : 'N/A',
-                        $row->usuario_nombre,
-                        $row->usuario_rol,
-                        $row->accion_normalizada,
-                        $row->modulo ?? 'SGC',
-                        $row->entidad ?? 'General',
-                        $row->entidad_id ?? 'N/A',
-                        $row->descripcion,
-                        ucfirst($row->resultado ?? 'exitoso'),
-                        $row->ip_address ?? '127.0.0.1',
-                        $row->user_agent ?? 'N/A',
-                    ]);
+                    fputcsv($file, $fila($row));
                 }
             });
 

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Notificacion;
 use App\Models\Rol;
 use App\Models\User;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Modules\SGC\Enums\EstadoDocumento;
@@ -19,6 +18,7 @@ use Modules\SGC\Models\Solicitud;
 use Modules\SGC\Models\TipoDocumento;
 use Modules\SGC\Models\VersionDoc;
 use Modules\SGC\Services\DocumentoPdfGeneratorService;
+use Modules\SGC\Services\PdfInstitucionalService;
 use Modules\SGC\Services\ProtectorPdfService;
 
 /**
@@ -454,7 +454,7 @@ class SGCController extends Controller
      * Esto sirve para generar y descargar el Listado Maestro oficial de documentos vigentes en formato PDF protegido,
      * con estructura formal institucional SENA, marca de agua de control documental, resumen ejecutivo y hash de integridad.
      */
-    public function listadoMaestroPdfPublico(Request $request, ProtectorPdfService $protector)
+    public function listadoMaestroPdfPublico(Request $request, ProtectorPdfService $protector, PdfInstitucionalService $pdfService)
     {
         $procesoFiltro = $request->query('proceso');
 
@@ -476,24 +476,16 @@ class SGCController extends Controller
         $hash = hash('sha256', $rawHashData);
         $codigoVerif = 'SGC-LM-'.strtoupper(substr($hash, 0, 10));
 
-        $pdf = Pdf::loadView('sgc::pdf.listado-maestro', [
+        $pdf = $pdfService->crear('sgc::pdf.listado-maestro', [
             'documentos' => $documentos,
             'procesos' => $procesos,
             'procesoFiltro' => $procesoFiltro ?: 'TODOS',
             'fechaHora' => $fechaHora,
             'hash' => $hash,
             'codigoVerif' => $codigoVerif,
-        ])->setPaper('letter', 'landscape');
-
-        $pdf->getDomPDF()->getOptions()->setIsRemoteEnabled(true);
-        $pdf->getDomPDF()->getOptions()->setDefaultFont('Helvetica');
-        $pdf->render();
+        ]);
 
         $protector->proteger($pdf);
-
-        $canvas = $pdf->getDomPDF()->getCanvas();
-        $font = $pdf->getDomPDF()->getFontMetrics()->get_font('Helvetica', 'normal');
-        $canvas->page_text(710, 580, 'Página {PAGE_NUM} de {PAGE_COUNT}', $font, 8, [0.4, 0.45, 0.5]);
 
         $safeProc = $procesoFiltro && $procesoFiltro !== 'TODOS' ? '_'.preg_replace('/[^a-zA-Z0-9_-]/', '_', $procesoFiltro) : '';
         $fileName = 'Listado_Maestro_SGC_SENA'.$safeProc.'_'.date('Ymd').'.pdf';

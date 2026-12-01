@@ -10,7 +10,7 @@ use Modules\SGC\Exceptions\FalloGeneracionReporte;
 
 /**
  * Exportador
- * Contrato para los exportadores de formato (PDF, CSV).
+ * Contrato para los exportadores de formato (PDF, Excel).
  * Recibe un ResultadoReporte y devuelve un ArchivoExportado listo para descarga.
  */
 interface Exportador

@@ -182,9 +182,9 @@
                                     <i class="fas fa-file-pdf me-1"></i>Exportar PDF
                                 </button>
                             </div>
-                            <div class="col" id="col-export-csv">
-                                <button type="button" id="btn-export-csv" class="btn btn-outline-success w-100 btn-sm fw-semibold">
-                                    <i class="fas fa-file-csv me-1"></i>Exportar Excel
+                            <div class="col" id="col-export-excel">
+                                <button type="button" id="btn-export-excel" class="btn btn-outline-success w-100 btn-sm fw-semibold">
+                                    <i class="fas fa-file-excel me-1"></i>Exportar Excel
                                 </button>
                             </div>
                         </div>
@@ -266,8 +266,8 @@
     const botonesExp  = document.getElementById('botones-exportar');
     const botonesExpRow = document.querySelector('#botones-exportar');
     const btnPdf      = document.getElementById('btn-export-pdf');
-    const btnCsv      = document.getElementById('btn-export-csv');
-    const colCsv      = document.getElementById('col-export-csv');
+    const btnExcel      = document.getElementById('btn-export-excel');
+    const colExcel      = document.getElementById('col-export-excel');
 
     // ── Selección de tipo de reporte ──────────────────────────────────────
     document.querySelectorAll('.tipo-card').forEach(card => {
@@ -292,10 +292,10 @@
                 i.required = requierePeriodo;
             });
 
-            // Mostrar/ocultar botón CSV según formatos permitidos
+            // Mostrar/ocultar botón Excel según formatos permitidos
             const formatos = JSON.parse(card.dataset.formatos || '[]');
-            if (colCsv) {
-                colCsv.style.display = formatos.includes('csv') ? '' : 'none';
+            if (colExcel) {
+                colExcel.style.display = formatos.includes('xlsx') ? '' : 'none';
             }
 
             // Ocultar resultados al cambiar tipo
@@ -348,9 +348,9 @@
         }
     }
 
-    // ── Exportación PDF / CSV ─────────────────────────────────────────────
+    // ── Exportación PDF / Excel ─────────────────────────────────────────────
     btnPdf.addEventListener('click', () => exportar('pdf'));
-    if (btnCsv) btnCsv.addEventListener('click', () => exportar('csv'));
+    if (btnExcel) btnExcel.addEventListener('click', () => exportar('xlsx'));
 
     function exportar(formato) {
         const p = construirPayload(formato);

@@ -34,6 +34,12 @@
 </head>
 
 <body class="hold-transition layout-fixed sgc-body">
+    <script>
+        // Se aplica antes de mostrar la página para que el menú no parpadee al cargar.
+        try {
+            document.body.classList.toggle('sidebar-collapse', localStorage.getItem('sgc_sidebar_collapsed') === 'true');
+        } catch (e) { /* Sin almacenamiento, el menú inicia abierto. */ }
+    </script>
 
     <div class="wrapper">
 
@@ -100,39 +106,52 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
-        $(document).ready(function () {
-            // Restore persistent collapsed state from localStorage (desktop only)
-            if ($(window).width() >= 992) {
-                if (localStorage.getItem('sgc_sidebar_collapsed') === 'true') {
-                    $('body').addClass('sidebar-collapse');
-                }
+        // Menú lateral: en escritorio alterna entre completo y solo iconos; en móvil se abre y se cierra.
+        // El botón no usa el widget "pushmenu" para que AdminLTE no cambie también su estado.
+        (function () {
+            const body = document.body;
+            const boton = document.getElementById('pushmenu-toggle-btn');
+            const movil = window.matchMedia('(max-width: 991.98px)');
+
+            function actualizarBoton() {
+                const abierto = movil.matches
+                    ? body.classList.contains('sidebar-open')
+                    : !body.classList.contains('sidebar-collapse');
+                boton.setAttribute('aria-expanded', String(abierto));
             }
 
-            // Unbind any duplicate PushMenu handlers to prevent conflicting double-toggles
-            $(document).off('click', '[data-widget="pushmenu"]');
+            function cerrarEnMovil() {
+                body.classList.remove('sidebar-open');
+            }
 
-            // Robust Toggle Click Handler
-            $(document).on('click', '[data-widget="pushmenu"]', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                e.stopImmediatePropagation();
-
-                if ($(window).width() <= 991.98) {
-                    $('body').toggleClass('sidebar-open');
-                } else {
-                    $('body').toggleClass('sidebar-collapse');
-                    const isCollapsed = $('body').hasClass('sidebar-collapse');
-                    localStorage.setItem('sgc_sidebar_collapsed', isCollapsed);
+            boton.addEventListener('click', function () {
+                if (movil.matches) {
+                    body.classList.toggle('sidebar-open');
+                    return;
                 }
+
+                const contraido = body.classList.toggle('sidebar-collapse');
+                try {
+                    localStorage.setItem('sgc_sidebar_collapsed', String(contraido));
+                } catch (e) { /* El menú funciona aunque no se pueda guardar la preferencia. */ }
             });
 
-            // Close sidebar on mobile backdrop or content click
-            $(document).on('click', '.sidebar-backdrop, body.sidebar-open .content-wrapper', function (e) {
-                if ($(window).width() <= 991.98 && $('body').hasClass('sidebar-open')) {
-                    $('body').removeClass('sidebar-open');
+            document.querySelector('.sidebar-backdrop').addEventListener('click', cerrarEnMovil);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && body.classList.contains('sidebar-open')) {
+                    cerrarEnMovil();
+                    boton.focus();
                 }
             });
-        });
+            movil.addEventListener('change', function () {
+                cerrarEnMovil();
+                actualizarBoton();
+            });
+
+            // La navegación fluida también cierra el menú, por eso se observa la clase.
+            new MutationObserver(actualizarBoton).observe(body, { attributes: true, attributeFilter: ['class'] });
+            actualizarBoton();
+        })();
     </script>
 
     <script>

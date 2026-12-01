@@ -1,5 +1,5 @@
 <!-- ======= MAIN SIDEBAR ADMIN (AdminLTE & Bootstrap) ======= -->
-<aside class="main-sidebar elevation-1">
+<aside id="sgc-menu" class="main-sidebar elevation-1">
     
     <!-- Brand Logo Header with Official SENA Logo & Typography -->
     <a href="{{ route('sgc.index') }}" class="brand-link">

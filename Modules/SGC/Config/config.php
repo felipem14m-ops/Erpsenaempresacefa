@@ -42,9 +42,15 @@ return [
 
         /**
          * Número máximo de filas en un PDF. Al excederlo, el sistema sugiere
-         * exportar a CSV en lugar de fallar (DomPDF es pesado en memoria).
+         * exportar a Excel en lugar de fallar (DomPDF es pesado en memoria).
          */
         'limite_filas_pdf' => (int) env('SGC_LIMITE_FILAS_PDF', 500),
+
+        /**
+         * Número máximo de filas de la bitácora en Excel. Al excederlo se descarga
+         * completa en CSV, que consume mucha menos memoria.
+         */
+        'limite_filas_excel' => (int) env('SGC_LIMITE_FILAS_EXCEL', 5000),
 
         /**
          * Clave para HMAC del código de verificación del PDF de auditoría.
