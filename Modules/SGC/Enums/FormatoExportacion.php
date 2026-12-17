@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SGC\Enums;
 
-use Modules\SGC\Services\ExcelInstitucionalService;
+use Modules\SGC\Services\Excel\ExcelInstitucionalService;
 
 /**
  * FormatoExportacion

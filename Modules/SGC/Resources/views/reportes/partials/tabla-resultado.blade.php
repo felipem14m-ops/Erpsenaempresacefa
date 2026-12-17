@@ -5,11 +5,11 @@
 --}}
 @if($resultado->tieneDatos())
 <div class="table-responsive">
-    <table class="table table-sm table-hover table-bordered align-middle" style="font-size:13px;">
+    <table class="table table-sm table-hover table-bordered align-middle ds-fs-base">
         <thead class="table-light">
             <tr>
                 @foreach($resultado->columnas as $col)
-                    <th class="fw-semibold text-uppercase" style="font-size:11px;letter-spacing:.5px;">{{ $col }}</th>
+                    <th class="fw-semibold text-uppercase ds-fs-xs ds-track">{{ $col }}</th>
                 @endforeach
             </tr>
         </thead>

@@ -53,7 +53,7 @@ class UsuarioController extends Controller
         $users = $query->paginate(10)->withQueryString();
         $roles = Rol::orderBy('id')->get();
 
-        return view('sgc::Admin.Usuarios.Dashboard', compact('users', 'roles', 'search', 'rolId'));
+        return view('sgc::usuarios.index', compact('users', 'roles', 'search', 'rolId'));
     }
 
     /**

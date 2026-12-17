@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\SGC\Enums;
 
-use Modules\SGC\Reportes\ActividadPorProcesoReporte;
-use Modules\SGC\Reportes\AuditoriaDocumentalReporte;
-use Modules\SGC\Reportes\DocumentosProximosVencerReporte;
-use Modules\SGC\Reportes\DocumentosVigentesReporte;
+use Modules\SGC\Reportes\Definiciones\ActividadPorProcesoReporte;
+use Modules\SGC\Reportes\Definiciones\AuditoriaDocumentalReporte;
+use Modules\SGC\Reportes\Definiciones\DocumentosProximosVencerReporte;
+use Modules\SGC\Reportes\Definiciones\DocumentosVigentesReporte;
 
 /**
  * TipoReporte

@@ -1,0 +1,333 @@
+/* ==========================================================================
+   SGC · Capa de movimiento (animaciones, microinteracciones y scroll suave)
+   Usa exclusivamente la paleta definida en app.css (--sgc-*).
+   Todo se desactiva con prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+    --sgc-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --sgc-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --sgc-dur-fast: 0.18s;
+    --sgc-dur: 0.32s;
+    --sgc-dur-slow: 0.7s;
+}
+
+/* ---------- Lenis (scroll suave) ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ---------- Barra de progreso de lectura ---------- */
+.sgc-scroll-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    z-index: 2000;
+    pointer-events: none;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--sgc-green), var(--sgc-neon));
+    box-shadow: 0 0 8px var(--sgc-neon-glow);
+}
+
+/* ---------- Botón volver arriba ---------- */
+.sgc-to-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1040;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: var(--sgc-green);
+    box-shadow: var(--sgc-shadow-lg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px) scale(0.9);
+    transition: opacity var(--sgc-dur) var(--sgc-ease-out),
+                transform var(--sgc-dur) var(--sgc-ease-out),
+                visibility var(--sgc-dur),
+                background-color var(--sgc-dur-fast);
+}
+.sgc-to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.sgc-to-top:hover { background: var(--sgc-green-dark); transform: translateY(-3px); }
+.sgc-to-top:focus-visible { outline: 3px solid var(--sgc-neon); outline-offset: 3px; }
+
+/* ---------- Botones ---------- */
+.btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform var(--sgc-dur-fast) var(--sgc-ease-out),
+                box-shadow var(--sgc-dur) var(--sgc-ease-out),
+                background-color var(--sgc-dur-fast),
+                border-color var(--sgc-dur-fast),
+                color var(--sgc-dur-fast);
+}
+/* Movimiento sutil y estable: el botón nunca cambia de tamaño al pasar el cursor,
+   presionarlo o recibir el foco (sin scale ni anillos de sombra que lo "inflen"). */
+.btn:not(.btn-link):not(.btn-close):not(:disabled):hover { transform: translateY(-1px); }
+.btn:not(:disabled):active,
+.btn:not(:disabled).active { transform: translateY(0); transition-duration: 0.08s; }
+.btn:focus,
+.btn:active:focus,
+.btn.active:focus { box-shadow: none !important; }
+.btn:focus-visible { box-shadow: none !important; outline: 2px solid var(--sgc-neon-glow, rgba(46,111,64,.45)); outline-offset: 2px; }
+.btn > i, .btn > .fas, .btn > .bi { transition: transform var(--sgc-dur) var(--sgc-ease-out); }
+.btn:not(:disabled):hover > i:first-child { transform: translateX(2px); }
+
+/* Brillo diagonal en botones principales */
+.btn-success::after, .btn-primary::after, .btn-sgc-primary::after,
+.btn-sena-cta-primary::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -75%;
+    width: 50%;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: skewX(-20deg);
+}
+.btn-success:hover::after, .btn-primary:hover::after, .btn-sgc-primary:hover::after,
+.btn-sena-cta-primary:hover::after { animation: sgcShine 0.75s var(--sgc-ease-out); }
+.btn-sena-cta-primary, .btn-sena-cta-outline { position: relative; overflow: hidden; }
+@keyframes sgcShine { to { left: 130%; } }
+
+/* Onda al hacer clic */
+.sgc-ripple {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: scale(0);
+    background: currentColor;
+    opacity: 0.18;
+    animation: sgcRipple 0.6s var(--sgc-ease-out) forwards;
+}
+@keyframes sgcRipple { to { transform: scale(2.6); opacity: 0; } }
+
+/* ---------- Tarjetas ---------- */
+.content-wrapper .card {
+    transition: transform var(--sgc-dur) var(--sgc-ease-out), box-shadow var(--sgc-dur) var(--sgc-ease-out), border-color var(--sgc-dur);
+}
+.content-wrapper .card.sgc-hoverable:hover,
+.stat-hover-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sgc-shadow-lg);
+    border-color: rgba(var(--sgc-green-rgb), 0.25);
+}
+
+/* ---------- Tablas ---------- */
+.content-wrapper .table tbody tr { transition: background-color var(--sgc-dur-fast), box-shadow var(--sgc-dur-fast); }
+.content-wrapper .table tbody tr:hover { box-shadow: inset 3px 0 0 var(--sgc-green); }
+
+/* ---------- Enlaces de texto con subrayado animado ---------- */
+.content-wrapper p a:not(.btn), .sgc-link {
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+    transition: background-size var(--sgc-dur) var(--sgc-ease-out);
+}
+.content-wrapper p a:not(.btn):hover, .sgc-link:hover { background-size: 100% 1.5px; }
+
+/* ---------- Menú lateral ---------- */
+.main-sidebar .nav-link { transition: background-color var(--sgc-dur-fast), color var(--sgc-dur-fast), padding-left var(--sgc-dur) var(--sgc-ease-out); }
+.main-sidebar .nav-link .nav-icon { transition: transform var(--sgc-dur) var(--sgc-ease-spring); }
+.main-sidebar .nav-link:hover .nav-icon { transform: scale(1.15); }
+
+/* ---------- Formularios ---------- */
+.form-control, .form-select { transition: border-color var(--sgc-dur-fast), box-shadow var(--sgc-dur) var(--sgc-ease-out); }
+.form-control:focus, .form-select:focus { box-shadow: 0 0 0 0.22rem var(--sgc-neon-subtle), 0 0 0 1px var(--sgc-green); border-color: var(--sgc-green); }
+
+/* ---------- Modales ---------- */
+.modal.fade .modal-dialog { transform: translateY(24px) scale(0.97); transition: transform var(--sgc-dur) var(--sgc-ease-out); }
+.modal.show .modal-dialog { transform: none; }
+
+/* ---------- Revelado al hacer scroll ---------- */
+.js-motion [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity var(--sgc-dur-slow) var(--sgc-ease-out), transform var(--sgc-dur-slow) var(--sgc-ease-out);
+    transition-delay: var(--reveal-delay, 0s);
+}
+.js-motion [data-reveal="left"]  { transform: translateX(-28px); }
+.js-motion [data-reveal="right"] { transform: translateX(28px); }
+.js-motion [data-reveal="scale"] { transform: scale(0.95); }
+.js-motion [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* ---------- Texto: títulos palabra por palabra ---------- */
+.sgc-split .sgc-word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+}
+.sgc-split .sgc-word > span {
+    display: inline-block;
+    transform: translateY(105%);
+    transition: transform 0.8s var(--sgc-ease-out);
+    transition-delay: calc(var(--i) * 45ms);
+}
+.sgc-split.is-in .sgc-word > span { transform: none; }
+
+/* Entrada con desenfoque: cada palabra sube y se enfoca */
+.sgc-split .sgc-word > span {
+    filter: blur(6px);
+    opacity: 0;
+    transition: transform 0.9s var(--sgc-ease-out), filter 0.9s var(--sgc-ease-out), opacity 0.6s var(--sgc-ease-out);
+    transition-delay: calc(var(--i) * 55ms);
+}
+.sgc-split.is-in .sgc-word > span { filter: none; opacity: 1; }
+
+/* Las palabras dentro de textos con gradiente conservan el gradiente */
+.hero-translucent-text .sgc-word, .text-sena-green-translucent .sgc-word,
+.hero-translucent-text .sgc-word > span, .text-sena-green-translucent .sgc-word > span,
+.sgc-text-shimmer .sgc-word, .sgc-text-shimmer .sgc-word > span {
+    background: inherit;
+    background-size: inherit;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Título de sección: línea de acento que se dibuja tras el texto */
+.welcome-section-title.sgc-split::after,
+.content-wrapper h2.sgc-split::after {
+    content: "";
+    display: block;
+    width: 56px;
+    height: 3px;
+    margin: 0.55rem auto 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--sgc-green), var(--sgc-neon));
+    transform: scaleX(0);
+    transition: transform 0.8s var(--sgc-ease-out) 0.35s;
+}
+.content-wrapper h2.sgc-split::after { margin-left: 0; transform-origin: 0 50%; }
+.welcome-section-title.sgc-split.is-in::after,
+.content-wrapper h2.sgc-split.is-in::after { transform: none; }
+
+/* Etiquetas de sección: el espaciado entre letras se recoge al entrar */
+.js-motion .pill-section-tag[data-reveal] { letter-spacing: 0.35em; }
+.js-motion .pill-section-tag[data-reveal].is-in { letter-spacing: 0.06em; }
+.pill-section-tag { transition: letter-spacing 1s var(--sgc-ease-out), opacity var(--sgc-dur-slow) var(--sgc-ease-out), transform var(--sgc-dur-slow) var(--sgc-ease-out) !important; }
+.js-motion [data-reveal="fade"] { transform: translateY(12px); }
+
+/* ---------- Botones: foco de luz y magnetismo ---------- */
+.btn::before, .btn-sena-cta-primary::before, .btn-sena-cta-outline::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.28), transparent 60%);
+    transition: opacity var(--sgc-dur) var(--sgc-ease-out);
+}
+.btn-outline-success::before, .btn-outline-secondary::before, .btn-light::before, .btn-sena-cta-outline::before {
+    background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), var(--sgc-neon-subtle), transparent 65%);
+}
+.btn:not(:disabled):hover::before, .btn-sena-cta-primary:hover::before, .btn-sena-cta-outline:hover::before { opacity: 1; }
+.btn > :not(.sgc-ripple), .btn-sena-cta-primary > :not(.sgc-ripple), .btn-sena-cta-outline > :not(.sgc-ripple) { position: relative; z-index: 1; }
+/* La onda del clic nunca debe ocupar espacio: si entra al flujo, el botón crece. */
+.btn > .sgc-ripple, .btn-sena-cta-primary > .sgc-ripple, .btn-sena-cta-outline > .sgc-ripple { position: absolute !important; z-index: 0; }
+
+.btn-sena-cta-primary, .btn-sena-cta-outline, [data-magnetic] {
+    transform: translate3d(var(--mag-x, 0), var(--mag-y, 0), 0);
+    transition: transform 0.45s var(--sgc-ease-out), box-shadow var(--sgc-dur) var(--sgc-ease-out), background-color var(--sgc-dur-fast), color var(--sgc-dur-fast);
+    will-change: transform;
+}
+.btn-sena-cta-primary:hover, .btn-sena-cta-outline:hover { box-shadow: 0 12px 28px -10px rgba(var(--sgc-green-rgb), 0.55); }
+.btn-sena-cta-primary:active, .btn-sena-cta-outline:active { transform: translate3d(var(--mag-x, 0), var(--mag-y, 0), 0); transition-duration: 0.08s; }
+.btn-sena-cta-primary i { transition: transform 0.45s var(--sgc-ease-spring); }
+.btn-sena-cta-primary:hover i { transform: translateX(5px); }
+
+/* ---------- Tarjetas con inclinación 3D ---------- */
+.sgc-tilt {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.5s var(--sgc-ease-out), box-shadow var(--sgc-dur) var(--sgc-ease-out);
+    transform-style: preserve-3d;
+}
+.sgc-tilt:hover { box-shadow: var(--sgc-shadow-lg); }
+.content-wrapper .card.sgc-hoverable { position: relative; }
+.content-wrapper .card.sgc-hoverable::before, .sgc-tilt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--sgc-neon-subtle), transparent 70%);
+    transition: opacity var(--sgc-dur) var(--sgc-ease-out);
+}
+.content-wrapper .card.sgc-hoverable:hover::before, .sgc-tilt:hover::before { opacity: 1; }
+.sgc-tilt { position: relative; }
+
+/* ---------- Parallax y navbar compacta ---------- */
+[data-parallax] { translate: 0 var(--parallax-y, 0); will-change: translate; }
+.welcome-navbar { transition: padding var(--sgc-dur) var(--sgc-ease-out), box-shadow var(--sgc-dur), background-color var(--sgc-dur); }
+.welcome-navbar.is-scrolled {
+    padding: 4px 0 !important;
+    background-color: rgba(255, 255, 255, 0.86) !important;
+    -webkit-backdrop-filter: saturate(160%) blur(12px);
+    backdrop-filter: saturate(160%) blur(12px);
+    box-shadow: 0 8px 24px -16px rgba(26, 43, 76, 0.35) !important;
+}
+.main-header { transition: box-shadow var(--sgc-dur); }
+.main-header.is-scrolled { box-shadow: 0 6px 20px -14px rgba(26, 43, 76, 0.4); }
+
+/* ---------- Portada: entradas y salidas reversibles (estilo producto) ---------- */
+.sgc-reversible .sgc-split .sgc-word > span {
+    transition: transform 0.75s var(--sgc-ease-out), filter 0.75s var(--sgc-ease-out), opacity 0.5s var(--sgc-ease-out);
+    transition-delay: calc(var(--i) * 40ms);
+}
+/* Al salir por arriba, las palabras suben y se desenfocan; al volver, bajan a su sitio */
+.sgc-reversible .sgc-split.is-out-up .sgc-word > span {
+    transform: translateY(-105%);
+    filter: blur(6px);
+    opacity: 0;
+    transition-duration: 0.45s, 0.45s, 0.35s;
+    transition-delay: calc(var(--i) * 18ms);
+}
+.sgc-reversible .sgc-split:not(.is-in)::after { transition: transform 0.35s var(--sgc-ease-out); }
+.sgc-reversible [data-reveal].is-out-up { transform: translateY(-18px); transition-duration: 0.4s; }
+
+/* Cards controladas por scroll: el JS fija opacity/translate/scale/filter cada frame */
+.sgc-scrub {
+    opacity: 0;
+    transition: none !important;
+    transform-origin: 50% 80%;
+    will-change: opacity, translate, scale, filter;
+    backface-visibility: hidden;
+}
+.sgc-reversible .anim-hero-left { will-change: opacity, translate, scale; transform-origin: 30% 50%; }
+
+/* Texto con gradiente animado (opcional: class="sgc-text-shimmer") */
+.sgc-text-shimmer {
+    background: linear-gradient(90deg, var(--sgc-green), var(--sgc-neon-dark), var(--sgc-green));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: sgcShimmer 5s linear infinite;
+}
+@keyframes sgcShimmer { to { background-position: -200% center; } }
+
+/* ---------- Accesibilidad: sin movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    .js-motion [data-reveal], .sgc-split .sgc-word > span { opacity: 1 !important; transform: none !important; filter: none !important; }
+    .sgc-split::after { transform: none !important; }
+    [data-parallax], .sgc-tilt, .btn-sena-cta-primary, .btn-sena-cta-outline { translate: none !important; transform: none !important; }
+    .sgc-scroll-progress { display: none; }
+}
+
+@media (max-width: 575.98px) {
+    .sgc-to-top { right: 16px; bottom: 16px; }
+}

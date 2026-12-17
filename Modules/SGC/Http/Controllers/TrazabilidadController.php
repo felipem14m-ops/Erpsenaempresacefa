@@ -8,7 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Modules\SGC\Models\Bitacora;
-use Modules\SGC\Services\ExcelInstitucionalService;
+use Modules\SGC\Services\Excel\ExcelInstitucionalService;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -53,7 +53,7 @@ class TrazabilidadController extends Controller
             'Eliminación',
         ];
 
-        return view('sgc::Admin.Trazabilidad.index', compact(
+        return view('sgc::trazabilidad.index', compact(
             'bitacoras',
             'search',
             'accion',

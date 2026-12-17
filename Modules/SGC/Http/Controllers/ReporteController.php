@@ -7,7 +7,6 @@ namespace Modules\SGC\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -17,14 +16,14 @@ use Modules\SGC\Enums\TipoReporte;
 use Modules\SGC\Exceptions\FalloGeneracionReporte;
 use Modules\SGC\Exceptions\FormatoNoPermitidoParaReporte;
 use Modules\SGC\Exceptions\ReporteSinDatos;
-use Modules\SGC\Http\Requests\GenerarReporteRequest;
+use Modules\SGC\Http\Requests\Reporte\GenerarReporteRequest;
 use Modules\SGC\Models\Area;
 use Modules\SGC\Models\Documento;
 use Modules\SGC\Models\Proceso;
 use Modules\SGC\Models\ReporteGenerado;
 use Modules\SGC\Models\Solicitud;
 use Modules\SGC\Models\TipoDocumento;
-use Modules\SGC\Services\ServicioReportes;
+use Modules\SGC\Reportes\ServicioReportes;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -63,7 +62,7 @@ final class ReporteController extends Controller
             ->count();
         $mesNombre = Carbon::now('America/Bogota')->translatedFormat('F');
 
-        return view('sgc::Admin.Reportes.index', compact(
+        return view('sgc::reportes.index', compact(
             'tipos',
             'procesos',
             'areas',
@@ -195,18 +194,5 @@ final class ReporteController extends Controller
             TipoReporte::ACTIVIDAD_POR_PROCESO => Proceso::count(),
             TipoReporte::AUDITORIA_DOCUMENTAL => Documento::where('estado', 'vigente')->count(),
         };
-    }
-
-    /**
-     * Compatibilidad para rutas legadas.
-     */
-    public function generar(Request $request): RedirectResponse
-    {
-        return redirect()->route('sgc.reportes.index');
-    }
-
-    public function exportExcel(Request $request): RedirectResponse
-    {
-        return redirect()->route('sgc.reportes.index');
     }
 }

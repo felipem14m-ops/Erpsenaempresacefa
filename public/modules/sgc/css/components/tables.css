@@ -1,0 +1,63 @@
+/* =========================================================================
+   SGC · Tablas, insignias y paginación
+   Una sola apariencia para todos los listados del módulo.
+   ========================================================================= */
+.sgc-body .content-wrapper .table { --bs-table-bg: transparent; margin-bottom: 0; color: var(--ds-text); font-size: var(--ds-fs-base); }
+.sgc-body .content-wrapper .table > thead > tr > th {
+    background: var(--ds-surface-muted) !important;
+    color: var(--ds-muted) !important;
+    font-size: var(--ds-fs-xs) !important; font-weight: 700 !important;
+    text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 1px solid var(--ds-line) !important; border-top: 0 !important;
+    padding: 12px 14px; white-space: nowrap; vertical-align: middle;
+}
+.sgc-body .content-wrapper .table > tbody > tr > td {
+    padding: 13px 14px; border-bottom: 1px solid var(--ds-line-soft); vertical-align: middle;
+}
+.sgc-body .content-wrapper .table > tbody > tr:last-child > td { border-bottom: 0; }
+.sgc-body .content-wrapper .table-hover > tbody > tr { transition: background-color .12s ease; }
+.sgc-body .content-wrapper .table-hover > tbody > tr:hover > * { --bs-table-accent-bg: transparent; background-color: #f6faf7 !important; }
+.sgc-body .content-wrapper .table-responsive { border-radius: 0 0 var(--ds-radius-card) var(--ds-radius-card); }
+
+/* Acciones de fila: siempre alineadas y con la misma separación */
+.sgc-body .content-wrapper .table td .btn + .btn,
+.sgc-body .content-wrapper .table td form + .btn,
+.sgc-body .content-wrapper .table td .btn + form { margin-left: 4px; }
+
+/* Código de documento / solicitud */
+.sgc-body .sgc-code-badge,
+.sgc-body .content-wrapper .font-monospace.badge {
+    font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+    font-size: var(--ds-fs-xs); font-weight: 600;
+    color: var(--sgc-navy); background: var(--ds-navy-soft);
+    border: 0; border-radius: 6px; padding: 5px 8px;
+}
+
+/* Insignias */
+.sgc-body .content-wrapper .badge {
+    font-weight: 600; font-size: var(--ds-fs-xs); letter-spacing: .01em;
+    padding: 5px 10px; border-radius: 999px; line-height: 1.1;
+}
+
+/* Paginación */
+.sgc-body .pagination { gap: 4px; margin: 0; }
+.sgc-body .pagination .page-link {
+    min-width: 34px; height: 34px; padding: 0 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 9px !important; border: 1px solid var(--ds-line);
+    color: var(--ds-text); font-size: var(--ds-fs-sm); font-weight: 600; background: #fff;
+}
+.sgc-body .pagination .page-link:hover { border-color: var(--ds-line-strong); color: var(--ds-ink); background: var(--ds-surface-muted); }
+.sgc-body .pagination .page-item.active .page-link { background: var(--sgc-green); border-color: var(--sgc-green); color: #fff; }
+.sgc-body .pagination .page-item.disabled .page-link { opacity: .5; background: #fff; }
+
+/* Tablas en pantallas pequeñas: desplazamiento horizontal suave con sombra indicadora */
+@media (max-width: 767.98px) {
+    .sgc-body .content-wrapper .table-responsive {
+        background:
+            linear-gradient(to right, #fff 30%, rgba(255,255,255,0)) left / 24px 100% no-repeat local,
+            linear-gradient(to left, #fff 30%, rgba(255,255,255,0)) right / 24px 100% no-repeat local,
+            radial-gradient(farthest-side at 0 50%, rgba(26,43,76,.12), transparent) left / 10px 100% no-repeat scroll,
+            radial-gradient(farthest-side at 100% 50%, rgba(26,43,76,.12), transparent) right / 10px 100% no-repeat scroll;
+    }
+}

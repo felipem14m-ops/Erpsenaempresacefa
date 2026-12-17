@@ -9,10 +9,10 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Modules\SGC\Actions\AprobarSolicitud;
-use Modules\SGC\Actions\IniciarRevisionSolicitud;
-use Modules\SGC\Actions\RadicarSolicitud;
-use Modules\SGC\Actions\RechazarSolicitud;
+use Modules\SGC\Actions\Solicitudes\AprobarSolicitud;
+use Modules\SGC\Actions\Solicitudes\IniciarRevisionSolicitud;
+use Modules\SGC\Actions\Solicitudes\RadicarSolicitud;
+use Modules\SGC\Actions\Solicitudes\RechazarSolicitud;
 use Modules\SGC\DTOs\AprobarSolicitudDTO;
 use Modules\SGC\DTOs\RechazarSolicitudDTO;
 use Modules\SGC\Enums\EstadoSolicitud;
@@ -67,7 +67,16 @@ class SolicitudController extends Controller
 
         $solicitudes = $query->paginate(10)->withQueryString();
 
-        return view('sgc::Resp_Calidad.Solicitudes.index', compact('solicitudes'));
+        // Resumen de la bandeja (no depende de los filtros aplicados).
+        $conteo = Solicitud::selectRaw('estado, COUNT(*) as total')->groupBy('estado')->pluck('total', 'estado');
+        $resumen = [
+            'radicada' => (int) ($conteo[EstadoSolicitud::RADICADA->value] ?? 0),
+            'en_revision' => (int) ($conteo[EstadoSolicitud::EN_REVISION->value] ?? 0),
+            'aprobada' => (int) ($conteo[EstadoSolicitud::APROBADA->value] ?? 0),
+            'rechazada' => (int) ($conteo[EstadoSolicitud::RECHAZADA->value] ?? 0),
+        ];
+
+        return view('sgc::solicitudes.bandeja', compact('solicitudes', 'resumen'));
     }
 
     /**
@@ -115,7 +124,7 @@ class SolicitudController extends Controller
             ->orderBy('codigo')
             ->get();
 
-        return view('sgc::Lider_Area.Solicitudes.index', compact(
+        return view('sgc::solicitudes.mis-solicitudes', compact(
             'solicitudes',
             'totalRadicadas',
             'enTramite',
@@ -192,7 +201,7 @@ class SolicitudController extends Controller
             ->orderBy('codigo')
             ->get();
 
-        return view('sgc::Admin.Solicitudes.index', compact(
+        return view('sgc::solicitudes.supervision', compact(
             'solicitudes',
             'totalRadicadas',
             'enTramite',
@@ -203,14 +212,6 @@ class SolicitudController extends Controller
             'tiposDoc',
             'documentos'
         ));
-    }
-
-    /**
-     * Redirige al formulario modal de radicación de nueva solicitud.
-     */
-    public function create()
-    {
-        return redirect()->route('sgc.lider_area.solicitudes.index', ['abrir_modal' => 1]);
     }
 
     /**
@@ -251,21 +252,21 @@ class SolicitudController extends Controller
     {
         $solicitud = $this->solicitudAutorizada($id);
 
-        return view('sgc::Resp_Calidad.Solicitudes.aprobar', compact('solicitud'));
+        return view('sgc::solicitudes.evaluar', compact('solicitud'));
     }
 
     public function showLiderArea($id)
     {
         $solicitud = $this->solicitudAutorizada($id);
 
-        return view('sgc::Lider_Area.Solicitudes.Detalle', compact('solicitud'));
+        return view('sgc::solicitudes.detalle', compact('solicitud'));
     }
 
     public function showAdmin($id)
     {
         $solicitud = $this->solicitudAutorizada($id);
 
-        return view('sgc::Resp_Calidad.Solicitudes.aprobar', compact('solicitud'));
+        return view('sgc::solicitudes.evaluar', compact('solicitud'));
     }
 
     /**
@@ -275,7 +276,7 @@ class SolicitudController extends Controller
     {
         $solicitud = $this->solicitudAutorizada($id);
 
-        return view('sgc::Resp_Calidad.Solicitudes.aprobar', compact('solicitud'));
+        return view('sgc::solicitudes.evaluar', compact('solicitud'));
     }
 
     /**

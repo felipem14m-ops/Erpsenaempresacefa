@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\SGC\Providers;
 
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
-use Modules\SGC\Events\FalloPublicacion;
+use Modules\SGC\Events\PublicacionFallida;
 use Modules\SGC\Events\SolicitudEnRevision;
 use Modules\SGC\Events\SolicitudRadicada;
 use Modules\SGC\Events\SolicitudRespondida;
@@ -32,7 +32,7 @@ class EventServiceProvider extends ServiceProvider
         SolicitudRespondida::class => [
             NotificarSolicitanteDeResolucion::class,
         ],
-        FalloPublicacion::class => [
+        PublicacionFallida::class => [
             NotificarFalloPublicacion::class,
         ],
     ];

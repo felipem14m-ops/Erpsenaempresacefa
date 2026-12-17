@@ -18,11 +18,6 @@ class NotificacionController extends Controller
      * Resumen en formato JSON para la campanita del navbar:
      * Contador de no leídas + últimas 10 notificaciones del usuario en el módulo SGC.
      */
-    public function index(Request $request): JsonResponse
-    {
-        return $this->resumen($request);
-    }
-
     public function resumen(Request $request): JsonResponse
     {
         $userId = auth()->id();
@@ -109,6 +104,6 @@ class NotificacionController extends Controller
             ->orderBy('id', 'desc')
             ->paginate(20);
 
-        return view('sgc::public.notificaciones', compact('notificaciones'));
+        return view('sgc::notificaciones.index', compact('notificaciones'));
     }
 }

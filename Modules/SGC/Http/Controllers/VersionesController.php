@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\SGC\Enums\EstadoDocumento;
+use Modules\SGC\Http\Requests\Version\CambiarEstadoVersionRequest;
+use Modules\SGC\Http\Requests\Version\StoreVersionRequest;
 use Modules\SGC\Models\Area;
 use Modules\SGC\Models\Bitacora;
 use Modules\SGC\Models\Documento;
@@ -15,8 +17,8 @@ use Modules\SGC\Models\ListadoMaestro;
 use Modules\SGC\Models\Proceso;
 use Modules\SGC\Models\TipoDocumento;
 use Modules\SGC\Models\VersionDoc;
-use Modules\SGC\Services\DocumentoPdfGeneratorService;
-use Modules\SGC\Services\ExcelInstitucionalService;
+use Modules\SGC\Services\Excel\ExcelInstitucionalService;
+use Modules\SGC\Services\Pdf\DocumentoPdfGeneratorService;
 
 /**
  * Class VersionesController
@@ -75,7 +77,7 @@ class VersionesController extends Controller
         $tiposDoc = TipoDocumento::where('activo', 1)->orderBy('nombre')->get();
         $documentosList = Documento::with('versionActual')->orderBy('codigo')->get();
 
-        return view('sgc::Admin.Versiones.index', compact(
+        return view('sgc::versiones.index', compact(
             'versiones',
             'totalVersiones',
             'versionesVigentes',
@@ -234,7 +236,7 @@ class VersionesController extends Controller
             }
         }
 
-        return view('sgc::Admin.Versiones.Historial', compact(
+        return view('sgc::versiones.historial', compact(
             'documento',
             'documentosList',
             'timelineEvents',
@@ -295,15 +297,8 @@ class VersionesController extends Controller
      * store
      * Esto sirve para registrar y subir una nueva versión para un documento existente, archivando versiones vigentes anteriores si aplica.
      */
-    public function store(Request $request)
+    public function store(StoreVersionRequest $request)
     {
-        $request->validate([
-            'documento_id' => 'required|exists:documentos,id',
-            'numero_version' => 'required|string|max:20',
-            'descripcion_cambio' => 'required|string|min:5',
-            'archivo' => 'nullable|file|mimes:pdf,docx,doc,xlsx,xls,pptx,ppt|max:20480',
-            'estado' => 'required|in:vigente,borrador,obsoleto,en_revision',
-        ]);
 
         $userId = auth()->id();
         $userName = auth()->user()->nombre_completo ?? (auth()->user()->nombre_usuario ?? 'Administrador SGC');
@@ -408,11 +403,8 @@ class VersionesController extends Controller
      * cambiarEstado
      * Esto sirve para cambiar el estado de una versión específica (Vigente / Obsoleto / Borrador / En Revisión) y actualizar el Listado Maestro.
      */
-    public function cambiarEstado(Request $request, $id)
+    public function cambiarEstado(CambiarEstadoVersionRequest $request, $id)
     {
-        $request->validate([
-            'estado' => 'required|in:vigente,obsoleto,borrador,en_revision',
-        ]);
 
         $version = VersionDoc::with('documento')->findOrFail($id);
         $documento = $version->documento;

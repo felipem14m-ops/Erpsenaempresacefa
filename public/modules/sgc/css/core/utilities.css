@@ -1,0 +1,60 @@
+/* =========================================================================
+   SGC · Utilidades (prefijo ds-)
+   Reemplazan los estilos en línea de las vistas. Úsalas en lugar de style="".
+   Escala tipográfica: 8 pasos fijos; no inventes tamaños intermedios.
+   ========================================================================= */
+
+/* ---------- Escala tipográfica ---------- */
+.ds-fs-2xs  { font-size: var(--ds-fs-2xs) !important; }   /* 10.5px · micro-etiquetas */
+.ds-fs-xs   { font-size: var(--ds-fs-xs) !important; }    /* 11.5px · metadatos, cabeceras de tabla */
+.ds-fs-sm   { font-size: var(--ds-fs-sm) !important; }    /* 12.5px · texto secundario */
+.ds-fs-base { font-size: var(--ds-fs-base) !important; }  /* 13.5px · texto de interfaz */
+.ds-fs-md   { font-size: var(--ds-fs-md) !important; }    /* 15px   · títulos de tarjeta */
+.ds-fs-lg   { font-size: var(--ds-fs-lg) !important; }    /* 17px   · títulos de sección */
+.ds-fs-xl   { font-size: var(--ds-fs-xl) !important; }    /* 20px   · cifras destacadas */
+.ds-fs-2xl  { font-size: var(--ds-fs-2xl) !important; }   /* 26px   · títulos de página */
+
+.ds-font-heading { font-family: var(--ds-font-head) !important; }
+.ds-track        { letter-spacing: .04em; }
+.ds-track-tight  { letter-spacing: -.02em; }
+.ds-leading      { line-height: 1.55; }
+
+/* ---------- Color de texto ---------- */
+.ds-text-green  { color: var(--sgc-green) !important; }
+.ds-text-navy   { color: var(--sgc-navy) !important; }
+.ds-text-ink    { color: var(--ds-ink) !important; }
+.ds-text-slate  { color: var(--ds-text) !important; }
+.ds-text-muted  { color: var(--ds-muted) !important; }
+.ds-text-subtle { color: #94a3b8 !important; }
+.ds-text-danger { color: var(--ds-danger) !important; }
+.ds-text-amber  { color: var(--ds-amber) !important; }
+
+/* ---------- Fondos ---------- */
+.ds-bg-muted       { background-color: var(--ds-surface-muted) !important; }
+.ds-bg-green-soft  { background-color: var(--ds-green-soft) !important; }
+.ds-bg-navy-soft   { background-color: var(--ds-navy-soft) !important; }
+.ds-bg-amber-soft  { background-color: var(--ds-amber-soft) !important; }
+.ds-bg-danger-soft { background-color: var(--ds-danger-soft) !important; }
+
+/* ---------- Bordes ---------- */
+.ds-border-line   { border-color: var(--ds-line) !important; }
+.ds-border-soft   { border-color: var(--ds-line-soft) !important; }
+.ds-border-strong { border-color: var(--ds-line-strong) !important; }
+
+/* ---------- Cajas cuadradas (íconos, avatares, botones de ícono) ---------- */
+.ds-sq-18 { width: 18px; height: 18px; flex: 0 0 18px; }
+.ds-sq-24 { width: 24px; height: 24px; flex: 0 0 24px; }
+.ds-sq-28 { width: 28px; height: 28px; flex: 0 0 28px; }
+.ds-sq-32 { width: 32px; height: 32px; flex: 0 0 32px; }
+.ds-sq-36 { width: 36px; height: 36px; flex: 0 0 36px; }
+.ds-sq-38 { width: 38px; height: 38px; flex: 0 0 38px; }
+.ds-sq-40 { width: 40px; height: 40px; flex: 0 0 40px; }
+.ds-sq-42 { width: 42px; height: 42px; flex: 0 0 42px; }
+.ds-sq-44 { width: 44px; height: 44px; flex: 0 0 44px; }
+.ds-sq-48 { width: 48px; height: 48px; flex: 0 0 48px; }
+.btn.ds-sq-32, .btn.ds-sq-36, .btn.ds-sq-38, .btn.ds-sq-40 { padding: 0 !important; min-height: 0 !important; }
+
+/* ---------- Varios ---------- */
+.min-w-0    { min-width: 0 !important; }
+.ds-pointer { cursor: pointer; }
+.ds-accent  { accent-color: var(--sgc-green); }

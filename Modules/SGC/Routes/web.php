@@ -5,11 +5,12 @@ use Modules\SGC\Http\Controllers\AreaController;
 use Modules\SGC\Http\Controllers\DocumentoController;
 use Modules\SGC\Http\Controllers\EstructuraDocumentalController;
 use Modules\SGC\Http\Controllers\NotificacionController;
+use Modules\SGC\Http\Controllers\PortalPublicoController;
 use Modules\SGC\Http\Controllers\ProcesoController;
 use Modules\SGC\Http\Controllers\ReporteController;
 use Modules\SGC\Http\Controllers\RolesPermisosController;
-use Modules\SGC\Http\Controllers\SGCController;
 use Modules\SGC\Http\Controllers\SolicitudController;
+use Modules\SGC\Http\Controllers\TableroController;
 use Modules\SGC\Http\Controllers\TipoDocumentoController;
 use Modules\SGC\Http\Controllers\TrazabilidadController;
 use Modules\SGC\Http\Controllers\UsuarioController;
@@ -27,26 +28,26 @@ use Modules\SGC\Http\Controllers\VersionesController;
 Route::prefix('sgc')->name('sgc.')->group(function () {
 
     // 1. Vista Pública del SGC y Consulta de Documentos Vigentes
-    Route::get('/', [SGCController::class, 'index'])->name('index');
-    Route::get('/public/listado-maestro/pdf', [SGCController::class, 'listadoMaestroPdfPublico'])->name('public.listado-maestro.pdf');
-    Route::get('/public/documentos/{id}/detalle', [SGCController::class, 'documentoDetallePublico'])->name('public.documento.detalle');
-    Route::get('/public/documentos/{id}/preview', [SGCController::class, 'documentoPreviewPublico'])->name('public.documento.preview');
-    Route::get('/public/documentos/{id}/pdf', [SGCController::class, 'documentoPdfPublico'])->name('public.documento.pdf');
-    Route::get('/public/versiones/{versionId}/download', [SGCController::class, 'versionDownloadPublico'])->name('public.version.download');
+    Route::get('/', [PortalPublicoController::class, 'index'])->name('index');
+    Route::get('/public/listado-maestro/pdf', [PortalPublicoController::class, 'listadoMaestroPdfPublico'])->name('public.listado-maestro.pdf');
+    Route::get('/public/documentos/{id}/detalle', [PortalPublicoController::class, 'documentoDetallePublico'])->name('public.documento.detalle');
+    Route::get('/public/documentos/{id}/preview', [PortalPublicoController::class, 'documentoPreviewPublico'])->name('public.documento.preview');
+    Route::get('/public/documentos/{id}/pdf', [PortalPublicoController::class, 'documentoPdfPublico'])->name('public.documento.pdf');
+    Route::get('/public/versiones/{versionId}/download', [PortalPublicoController::class, 'versionDownloadPublico'])->name('public.version.download');
 
     // 1b. API JSON Pública: Áreas y Documentos por Área (sin autenticación)
-    Route::get('/public/areas', [SGCController::class, 'areasPublicas'])->name('public.areas');
-    Route::get('/public/areas/{areaId}/documentos', [SGCController::class, 'documentosPublicosPorArea'])->name('public.area.documentos');
+    Route::get('/public/areas', [PortalPublicoController::class, 'areasPublicas'])->name('public.areas');
+    Route::get('/public/areas/{areaId}/documentos', [PortalPublicoController::class, 'documentosPublicosPorArea'])->name('public.area.documentos');
 
     // 2. Tableros de Control (Dashboards)
     Route::middleware(['auth', 'acceso.modulo:SGC'])->group(function () {
-        Route::get('/dashboard', [SGCController::class, 'dashboard'])->name('dashboard');
-        Route::get('/resp-calidad/dashboard', [SGCController::class, 'respCalidadDashboard'])->name('resp_calidad.dashboard');
-        Route::get('/lider-area/dashboard', [SGCController::class, 'liderAreaDashboard'])->name('lider_area.dashboard');
+        Route::get('/dashboard', [TableroController::class, 'dashboard'])->name('dashboard');
+        Route::get('/resp-calidad/dashboard', [TableroController::class, 'respCalidadDashboard'])->name('resp_calidad.dashboard');
+        Route::get('/lider-area/dashboard', [TableroController::class, 'liderAreaDashboard'])->name('lider_area.dashboard');
     });
 
     Route::middleware(['auth', 'acceso.modulo:SGC,gestionar_roles_permisos'])->group(function () {
-        Route::get('/admin/dashboard', [SGCController::class, 'adminDashboard'])->name('admin.dashboard');
+        Route::get('/admin/dashboard', [TableroController::class, 'adminDashboard'])->name('admin.dashboard');
     });
 
     // 3. Gestión y Consulta de Documentos
@@ -61,7 +62,6 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
 
         // Creación y registro de documentos
         Route::middleware(['acceso.modulo:SGC,crear_documento'])->group(function () {
-            Route::get('/documentos/create', [DocumentoController::class, 'create'])->name('documentos.create');
             Route::get('/documentos/siguiente-codigo', [DocumentoController::class, 'siguienteCodigo'])->name('documentos.siguiente-codigo');
             Route::post('/documentos', [DocumentoController::class, 'store'])->name('documentos.store');
         });
@@ -121,7 +121,6 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
     Route::middleware(['auth'])->group(function () {
         // Radicación de solicitudes (Líder de Área)
         Route::middleware(['acceso.modulo:SGC,crear_solicitud'])->group(function () {
-            Route::get('/solicitudes/create', [SolicitudController::class, 'create'])->name('solicitudes.create');
             Route::post('/solicitudes', [SolicitudController::class, 'store'])->name('solicitudes.store');
             Route::get('/lider-area/solicitudes', [SolicitudController::class, 'indexLiderArea'])->name('lider_area.solicitudes.index');
             Route::get('/lider-area/solicitudes/{id}', [SolicitudController::class, 'showLiderArea'])->name('lider_area.solicitudes.show')->where('id', '[0-9]+');
@@ -179,20 +178,14 @@ Route::prefix('sgc')->name('sgc.')->group(function () {
 
     // 10. Reportes e Indicadores de Calidad (HU-12)
     Route::middleware(['auth', 'acceso.modulo:SGC,ver_reportes'])->group(function () {
-        // Nueva arquitectura (ReporteController) — rutas principales
         Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
         Route::post('/reportes/vista-previa', [ReporteController::class, 'vistaPrevia'])->name('reportes.vista-previa');
         Route::post('/reportes/exportar', [ReporteController::class, 'exportar'])->name('reportes.exportar');
         Route::get('/reportes/historial', [ReporteController::class, 'historial'])->name('reportes.historial');
-
-        // Rutas legadas de compatibilidad
-        Route::get('/reportes/export/excel', [ReporteController::class, 'exportExcel'])->name('reportes.export.excel');
-        Route::match(['get', 'post'], '/reportes/generar', [ReporteController::class, 'generar'])->name('reportes.generar');
     });
 
     // 11. Notificaciones del SGC
     Route::middleware(['auth', 'acceso.modulo:SGC'])->group(function () {
-        Route::get('/notificaciones', [NotificacionController::class, 'index'])->name('notificaciones.index');
         Route::get('/notificaciones/resumen', [NotificacionController::class, 'resumen'])->name('notificaciones.resumen');
         Route::get('/notificaciones/todas', [NotificacionController::class, 'todas'])->name('notificaciones.todas');
         Route::post('/notificaciones/{id}/leer', [NotificacionController::class, 'marcarLeida'])->name('notificaciones.leer');

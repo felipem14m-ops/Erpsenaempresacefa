@@ -7,8 +7,8 @@ namespace Modules\SGC\Listeners;
 use Modules\SGC\Contracts\Notificador;
 use Modules\SGC\Contracts\ResolvedorRevisores;
 use Modules\SGC\Enums\TipoNotificacionSgc;
-use Modules\SGC\Events\FalloPublicacion;
-use Modules\SGC\Services\ResolvedorRevisoresPorPermiso;
+use Modules\SGC\Events\PublicacionFallida;
+use Modules\SGC\Services\Solicitudes\ResolvedorRevisoresPorPermiso;
 
 final class NotificarFalloPublicacion
 {
@@ -17,7 +17,7 @@ final class NotificarFalloPublicacion
         private readonly ResolvedorRevisores $resolvedor
     ) {}
 
-    public function handle(FalloPublicacion $event): void
+    public function handle(PublicacionFallida $event): void
     {
         $solicitud = $event->solicitud;
 

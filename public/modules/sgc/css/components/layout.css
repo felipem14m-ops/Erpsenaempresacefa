@@ -1,0 +1,141 @@
+/* =========================================================================
+   SGC · Estructura de página
+   Componentes Blade: <x-sgc::encabezado-pagina>, <x-sgc::tarjeta>, <x-sgc::estado-vacio>
+   También normaliza las tarjetas heredadas (.card) del contenido.
+   ========================================================================= */
+
+/* ---------- Encabezado de página ---------- */
+.ds-pagina {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: var(--ds-space-4); margin-bottom: var(--ds-space-5);
+}
+.ds-pagina-principal { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 420px; }
+.ds-pagina-icono {
+    width: 48px; height: 48px; flex: 0 0 48px; border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, var(--sgc-green-light, #3a8c50), var(--sgc-green));
+    color: #fff; font-size: 19px; box-shadow: 0 8px 18px -8px rgba(46, 111, 64, .55);
+}
+.ds-pagina-volver {
+    width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--ds-line); background: #fff; color: var(--ds-text) !important; text-decoration: none !important;
+}
+.ds-pagina-volver:hover { border-color: var(--ds-line-strong); color: var(--ds-ink) !important; }
+.ds-pagina-titulo {
+    margin: 0; font-size: clamp(20px, 2.2vw, var(--ds-fs-2xl)) !important; font-weight: 700;
+    color: var(--ds-ink); letter-spacing: -.02em; line-height: 1.2;
+}
+.ds-pagina-subtitulo { margin: 4px 0 0; font-size: var(--ds-fs-base); color: var(--ds-muted); line-height: 1.5; max-width: 78ch; }
+.ds-pagina-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); }
+@media (max-width: 575.98px) {
+    .ds-pagina-icono { display: none; }
+    .ds-pagina-acciones { width: 100%; }
+    .ds-pagina-acciones > .btn, .ds-pagina-acciones > a.btn, .ds-pagina-acciones > form { flex: 1 1 auto; }
+}
+
+/* ---------- Tarjeta ---------- */
+.ds-tarjeta {
+    background: var(--ds-surface); border: 1px solid var(--ds-line);
+    border-radius: var(--ds-radius-card); box-shadow: var(--ds-shadow-card);
+}
+.ds-tarjeta-cabecera {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: var(--ds-space-4);
+    padding: 18px 20px 0;
+}
+.ds-tarjeta-titulo { margin: 0; font-size: var(--ds-fs-md) !important; font-weight: 700; color: var(--ds-ink); }
+.ds-tarjeta-subtitulo { margin: 3px 0 0; font-size: var(--ds-fs-sm); color: var(--ds-muted); }
+.ds-tarjeta-acciones { display: flex; gap: var(--ds-space-2); flex-shrink: 0; }
+.ds-tarjeta-cuerpo { padding: 18px 20px 20px; }
+.ds-tarjeta-compacta .ds-tarjeta-cuerpo { padding: 0; }
+.ds-tarjeta-compacta .ds-tarjeta-cabecera { padding-bottom: 14px; border-bottom: 1px solid var(--ds-line-soft); }
+
+/* Tarjetas heredadas dentro del contenido: mismo radio, borde y sombra */
+.sgc-body .content-wrapper .card:not(.dsh-card) {
+    border-radius: var(--ds-radius-card) !important;
+    border: 1px solid var(--ds-line) !important;
+    box-shadow: var(--ds-shadow-card) !important;
+}
+.sgc-body .content-wrapper .card-header {
+    background: #fff; border-bottom: 1px solid var(--ds-line-soft);
+    border-top-left-radius: var(--ds-radius-card) !important; border-top-right-radius: var(--ds-radius-card) !important;
+}
+.sgc-body .content-wrapper .card-footer { background: var(--ds-surface-muted); border-top: 1px solid var(--ds-line-soft); }
+
+/* ---------- Estado vacío ---------- */
+.ds-vacio { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 40px 20px; }
+.ds-vacio-icono {
+    width: 56px; height: 56px; border-radius: 16px; margin-bottom: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--ds-green-soft); color: var(--sgc-green); font-size: 22px;
+}
+.ds-vacio-titulo { font-size: var(--ds-fs-md); color: var(--ds-ink); }
+.ds-vacio-texto { margin: 0; font-size: var(--ds-fs-sm); color: var(--ds-muted); max-width: 46ch; }
+.ds-vacio-acciones { margin-top: 12px; display: flex; gap: var(--ds-space-2); }
+
+/* ---------- Alertas ---------- */
+.sgc-body .content-wrapper .alert {
+    border-radius: 12px; border-width: 1px; font-size: var(--ds-fs-base);
+    display: flex; gap: 10px; align-items: flex-start;
+}
+.sgc-body .content-wrapper .alert-success { background: var(--ds-green-soft); border-color: #c5dccb; color: #1f5130; }
+.sgc-body .content-wrapper .alert-danger  { background: var(--ds-danger-soft); border-color: #f3c6cb; color: #8f1f2b; }
+.sgc-body .content-wrapper .alert-warning { background: var(--ds-amber-soft); border-color: #f1d9a8; color: #7a3d06; }
+.sgc-body .content-wrapper .alert-info    { background: var(--ds-navy-soft); border-color: #cdd6e6; color: var(--sgc-navy); }
+
+/* ---------- Pestañas ---------- */
+.sgc-body .content-wrapper .nav-tabs { border-bottom: 1px solid var(--ds-line); gap: 4px; }
+.sgc-body .content-wrapper .nav-tabs .nav-link {
+    border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+    color: var(--ds-muted); font-weight: 600; font-size: var(--ds-fs-base); padding: 10px 14px;
+}
+.sgc-body .content-wrapper .nav-tabs .nav-link:hover { color: var(--ds-ink); border-bottom-color: var(--ds-line-strong); }
+.sgc-body .content-wrapper .nav-tabs .nav-link.active { color: var(--sgc-green); border-bottom-color: var(--sgc-green); background: transparent; }
+.sgc-body .content-wrapper .nav-pills .nav-link { border-radius: 10px; font-weight: 600; font-size: var(--ds-fs-base); color: var(--ds-muted); }
+.sgc-body .content-wrapper .nav-pills .nav-link.active { background: var(--sgc-green); color: #fff; }
+
+/* ---------- Piezas adicionales del encabezado y la tarjeta ---------- */
+.ds-pagina-linea { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.ds-tarjeta-titulos { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ds-tarjeta-icono {
+    width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--ds-green-soft); color: var(--sgc-green); font-size: 14px;
+}
+.ds-tarjeta-pie {
+    padding: 12px 20px; border-top: 1px solid var(--ds-line-soft);
+    background: var(--ds-surface-muted); border-radius: 0 0 var(--ds-radius-card) var(--ds-radius-card);
+}
+.ds-tarjeta + .ds-tarjeta { margin-top: var(--ds-space-5); }
+
+/* ---------- Indicadores (<x-sgc::indicador>) ---------- */
+.ds-indicadores {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--ds-space-4); margin-bottom: var(--ds-space-5);
+}
+.ds-indicador {
+    --tono: var(--sgc-green); --tono-bg: var(--ds-green-soft);
+    display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+    background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-card);
+    box-shadow: var(--ds-shadow-card); text-decoration: none !important; color: inherit;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+a.ds-indicador:hover { border-color: color-mix(in srgb, var(--tono) 35%, #fff); box-shadow: 0 10px 24px -14px rgba(26,43,76,.35); transform: translateY(-2px); }
+.ds-indicador.is-activo { border-color: var(--tono); box-shadow: 0 0 0 3px var(--tono-bg); }
+.ds-indicador.is-azul  { --tono: var(--sgc-navy);   --tono-bg: var(--ds-navy-soft); }
+.ds-indicador.is-ambar { --tono: var(--ds-amber);   --tono-bg: var(--ds-amber-soft); }
+.ds-indicador.is-rojo  { --tono: var(--ds-danger);  --tono-bg: var(--ds-danger-soft); }
+.ds-indicador.is-gris  { --tono: #475569;           --tono-bg: #eef1f5; }
+.ds-indicador-icono {
+    width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--tono-bg); color: var(--tono); font-size: 17px;
+}
+.ds-indicador-datos { display: flex; flex-direction: column; min-width: 0; }
+.ds-indicador-valor { font: 700 26px/1.05 var(--ds-font-head); color: var(--ds-ink); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ds-indicador-etiqueta { font-size: var(--ds-fs-sm); font-weight: 600; color: var(--ds-text); margin-top: 3px; }
+.ds-indicador-ayuda { font-size: var(--ds-fs-xs); color: var(--ds-muted); }
+
+/* ---------- Campo (<x-sgc::campo>) ---------- */
+.ds-campo { margin-bottom: var(--ds-space-4); }
+.ds-campo:last-child { margin-bottom: 0; }

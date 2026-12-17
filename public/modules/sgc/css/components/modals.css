@@ -1,0 +1,85 @@
+/* =========================================================================
+   SGC · Modales
+   Normaliza TODOS los modales (los heredados y <x-sgc::modal>):
+   mismo radio, encabezado, tipografía, pie y comportamiento con scroll.
+   ========================================================================= */
+.sgc-body .modal-content {
+    border: 0 !important;
+    border-radius: var(--ds-radius-modal) !important;
+    box-shadow: var(--ds-shadow-pop) !important;
+    overflow: hidden;
+}
+.sgc-body .modal-backdrop.show { opacity: .45; background-color: #0f1b2d; }
+.sgc-body .modal.fade .modal-dialog { transform: translateY(14px) scale(.985); transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+.sgc-body .modal.show .modal-dialog { transform: none; }
+
+/* Encabezado */
+.sgc-body .modal-header {
+    background: #fff !important;
+    border-bottom: 1px solid var(--ds-line-soft) !important;
+    padding: 18px 24px !important;
+    align-items: center; gap: 12px;
+}
+.sgc-body .modal-title {
+    font-family: var(--ds-font-head) !important;
+    font-size: var(--ds-fs-lg) !important; font-weight: 700 !important;
+    color: var(--ds-ink) !important; line-height: 1.25; margin: 0;
+}
+.sgc-body .modal-header .modal-title + p,
+.sgc-body .ds-modal-subtitulo { font-size: var(--ds-fs-sm) !important; color: var(--ds-muted) !important; margin: 2px 0 0; }
+.ds-modal-cabecera { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+/* Ícono del encabezado (componente y modales heredados con caja de ícono) */
+.ds-modal-icono,
+.sgc-body .modal-header .rounded-3.p-2:first-child,
+.sgc-body .modal-header > .d-flex > .rounded-3:first-child,
+.sgc-body .modal-header > .d-flex > .rounded-circle:first-child {
+    width: 42px !important; height: 42px !important; flex: 0 0 42px;
+    border-radius: 12px !important; border: 0 !important; box-shadow: none !important;
+    display: inline-flex !important; align-items: center; justify-content: center;
+    background: var(--ds-green-soft) !important; color: var(--sgc-green) !important; font-size: 17px;
+}
+.ds-modal-icono.is-azul,  .sgc-body .modal-header .text-primary.rounded-3 { background: var(--ds-navy-soft) !important; color: var(--sgc-navy) !important; }
+.ds-modal-icono.is-ambar, .sgc-body .modal-header .text-warning.rounded-3 { background: var(--ds-amber-soft) !important; color: var(--ds-amber) !important; }
+.ds-modal-icono.is-rojo,  .sgc-body .modal-header .text-danger.rounded-3 { background: var(--ds-danger-soft) !important; color: var(--ds-danger) !important; }
+
+.sgc-body .modal-header .btn-close {
+    width: 34px; height: 34px; padding: 0; margin: 0 0 0 auto; border-radius: 10px;
+    background-size: 11px; opacity: .55; transition: background-color .15s ease, opacity .15s ease;
+}
+.sgc-body .modal-header .btn-close:hover { opacity: 1; background-color: var(--ds-surface-muted); }
+.sgc-body .modal-header .btn-close:focus { box-shadow: var(--ds-focus); }
+
+/* Encabezados heredados de color (bg-success, bg-primary…) pasan al estilo claro */
+.sgc-body .modal-header[class*="bg-"] .modal-title,
+.sgc-body .modal-header.text-white .modal-title { color: var(--ds-ink) !important; }
+.sgc-body .modal-header.text-white { color: var(--ds-ink) !important; }
+.sgc-body .modal-header.text-white .btn-close { filter: none; }
+
+/* Cuerpo */
+.sgc-body .modal-body { padding: 22px 24px !important; color: var(--ds-text); font-size: var(--ds-fs-base); }
+.sgc-body .modal-dialog-scrollable .modal-body { overscroll-behavior: contain; }
+.sgc-body .modal-body::-webkit-scrollbar { width: 8px; }
+.sgc-body .modal-body::-webkit-scrollbar-thumb { background: #d6dde5; border-radius: 8px; border: 2px solid #fff; }
+
+/* Pie: acciones a la derecha, cancelar a la izquierda de la principal */
+.sgc-body .modal-footer {
+    background: var(--ds-surface-muted) !important;
+    border-top: 1px solid var(--ds-line-soft) !important;
+    padding: 14px 24px !important; gap: 8px;
+}
+.sgc-body .modal-footer > * { margin: 0 !important; }
+
+@media (max-width: 575.98px) {
+    .sgc-body .modal-dialog { margin: 12px; }
+    .sgc-body .modal-header, .sgc-body .modal-body, .sgc-body .modal-footer { padding-left: 18px !important; padding-right: 18px !important; }
+    .sgc-body .modal-footer > .btn { flex: 1 1 auto; }
+}
+
+/* SweetAlert2 alineado con los modales */
+.sgc-body .swal2-popup { border-radius: var(--ds-radius-modal) !important; padding: 28px 24px 22px !important; }
+.sgc-body .swal2-title { font-size: 20px !important; color: var(--ds-ink) !important; }
+.sgc-body .swal2-html-container { font-size: var(--ds-fs-base) !important; color: var(--ds-text) !important; }
+.sgc-body .swal2-actions { gap: 8px; }
+.sgc-body .swal2-styled { border-radius: var(--ds-radius-btn) !important; font-weight: 600 !important; font-size: 14px !important; padding: 10px 20px !important; margin: 0 !important; }
+.sgc-body .swal2-styled:focus { box-shadow: var(--ds-focus) !important; }

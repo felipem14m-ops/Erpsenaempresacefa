@@ -3,8 +3,8 @@
 namespace Modules\SGC\Tests\Feature;
 
 use Modules\SGC\Models\ReporteGenerado;
-use Modules\SGC\Services\ExcelInstitucionalService;
-use Modules\SGC\Services\FirmaDelSistema;
+use Modules\SGC\Services\Excel\ExcelInstitucionalService;
+use Modules\SGC\Services\Pdf\FirmaDelSistema;
 use Modules\SGC\Tests\SgcTestCase;
 
 class CP11ReportesTest extends SgcTestCase

@@ -20,6 +20,6 @@ class EstructuraDocumentalController extends Controller
         $areas = Area::with(['proceso'])->withCount('documentos')->orderBy('nombre')->get();
         $tiposDocumento = TipoDocumento::withCount('documentos')->orderBy('nombre')->get();
 
-        return view('sgc::Admin.EstructuraDocumental.index', compact('procesos', 'areas', 'tiposDocumento'));
+        return view('sgc::estructura-documental.index', compact('procesos', 'areas', 'tiposDocumento'));
     }
 }

@@ -8,24 +8,22 @@ use App\Models\Notificacion;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\View;
 use Modules\SGC\Console\AlertarRevisionesCommand;
 use Modules\SGC\Contracts\Notificador;
 use Modules\SGC\Contracts\ResolvedorRevisores;
-use Modules\SGC\Exportadores\ExportadorExcel;
-use Modules\SGC\Exportadores\ExportadorPdf;
-use Modules\SGC\Http\ViewComposers\NotificacionesComposer;
 use Modules\SGC\Models\Documento;
 use Modules\SGC\Models\Solicitud;
 use Modules\SGC\Policies\DocumentoPolicy;
 use Modules\SGC\Policies\NotificacionPolicy;
 use Modules\SGC\Policies\SolicitudPolicy;
+use Modules\SGC\Reportes\Exportadores\ExportadorExcel;
+use Modules\SGC\Reportes\Exportadores\ExportadorPdf;
 use Modules\SGC\Reportes\RegistroDeReportes;
-use Modules\SGC\Services\FirmaDelSistema;
-use Modules\SGC\Services\NotificadorBD;
-use Modules\SGC\Services\ResolvedorRevisoresPorPermiso;
-use Modules\SGC\Services\ServicioReportes;
-use Modules\SGC\View\Components\BadgeEstado;
+use Modules\SGC\Reportes\ServicioReportes;
+use Modules\SGC\Services\Notificaciones\NotificadorBD;
+use Modules\SGC\Services\Pdf\FirmaDelSistema;
+use Modules\SGC\Services\Solicitudes\ResolvedorRevisoresPorPermiso;
+use Modules\SGC\View\Components\InsigniaEstado;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class SGCServiceProvider extends ModuleServiceProvider
@@ -71,7 +69,7 @@ class SGCServiceProvider extends ModuleServiceProvider
         Gate::policy(Notificacion::class, NotificacionPolicy::class);
 
         // Registrar componentes Blade del módulo SGC
-        Blade::component('sgc::badge-estado', BadgeEstado::class);
+        Blade::component('sgc::insignia-estado', InsigniaEstado::class);
         Blade::componentNamespace('Modules\\SGC\\View\\Components', 'sgc');
 
         // Registrar comandos de consola
@@ -86,13 +84,5 @@ class SGCServiceProvider extends ModuleServiceProvider
             $schedule = $this->app->make(Schedule::class);
             $schedule->command('sgc:alertar-revisiones')->daily();
         });
-
-        // View composer para navbar
-        if (class_exists(NotificacionesComposer::class)) {
-            View::composer(
-                ['sgc::layouts.NavbarAdmin', 'sgc::Lider_Area.Dashboard', 'sgc::Lider_Area.*'],
-                NotificacionesComposer::class
-            );
-        }
     }
 }

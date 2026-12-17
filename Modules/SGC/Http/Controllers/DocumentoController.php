@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Modules\SGC\Actions\MarcarDocumentoObsoleto;
+use Modules\SGC\Actions\Documentos\MarcarDocumentoObsoleto;
 use Modules\SGC\Enums\EstadoDocumento;
 use Modules\SGC\Http\Requests\Documento\StoreDocumentoRequest;
 use Modules\SGC\Http\Requests\Documento\UpdateDocumentoRequest;
@@ -24,8 +24,8 @@ use Modules\SGC\Models\Proceso;
 use Modules\SGC\Models\Solicitud;
 use Modules\SGC\Models\TipoDocumento;
 use Modules\SGC\Models\VersionDoc;
-use Modules\SGC\Services\DocumentoCodigoService;
-use Modules\SGC\Services\DocumentoPdfGeneratorService;
+use Modules\SGC\Services\Documentos\DocumentoCodigoService;
+use Modules\SGC\Services\Pdf\DocumentoPdfGeneratorService;
 
 class DocumentoController extends Controller
 {
@@ -99,7 +99,7 @@ class DocumentoController extends Controller
             $frecuentes->each->ocultarVersionesNoPublicadas();
         }
 
-        return view('sgc::Admin.Documento.GestionDocumentos', compact(
+        return view('sgc::documentos.index', compact(
             'documentos',
             'procesos',
             'areas',
@@ -175,7 +175,7 @@ class DocumentoController extends Controller
         $documentos->getCollection()->each->ocultarVersionesNoPublicadas();
         $frecuentes->each->ocultarVersionesNoPublicadas();
 
-        return view('sgc::Lider_Area.Documentos.documentosVigentes', compact(
+        return view('sgc::documentos.vigentes', compact(
             'documentos',
             'procesos',
             'areas',
@@ -186,16 +186,6 @@ class DocumentoController extends Controller
             'areaId',
             'tipoDocId'
         ));
-    }
-
-    public function create()
-    {
-        $procesos = Proceso::where('activo', 1)->orderBy('nombre')->get();
-        $areas = Area::where('activo', 1)->orderBy('nombre')->get();
-        $tiposDoc = TipoDocumento::where('activo', 1)->orderBy('nombre')->get();
-        $responsables = User::where('activo', 1)->orderBy('nombre_completo')->get();
-
-        return view('sgc::Admin.Documento.create', compact('procesos', 'areas', 'tiposDoc', 'responsables'));
     }
 
     /**
@@ -360,7 +350,7 @@ class DocumentoController extends Controller
         // Detalle para el modal: Blade genera y escapa el HTML
         $vista = $request->query('vista');
         if (in_array($vista, ['admin', 'lider'], true)) {
-            return view("sgc::partials.documento.detalle-{$vista}", compact('documento'));
+            return view("sgc::documentos.partials.detalle-{$vista}", compact('documento'));
         }
 
         // Obtener historial de bitácora asociado al documento

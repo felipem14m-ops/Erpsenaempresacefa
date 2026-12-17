@@ -46,7 +46,7 @@ class RolesPermisosController extends Controller
             ->select('rol_permisos.rol_id', 'rol_permisos.permiso_id')
             ->get();
 
-        return view('sgc::Admin.Roles-Permisos.index', compact('roles', 'permisos', 'asignaciones'));
+        return view('sgc::roles-permisos.index', compact('roles', 'permisos', 'asignaciones'));
     }
 
     /**
@@ -215,6 +215,6 @@ class RolesPermisosController extends Controller
             ->orderBy('nombre_completo')
             ->paginate(15);
 
-        return view('sgc::Admin.Roles-Permisos.usuarios', compact('usuarios'));
+        return view('sgc::roles-permisos.usuarios', compact('usuarios'));
     }
 }

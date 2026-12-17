@@ -1,0 +1,122 @@
+/* =========================================================================
+   SELECTS — formularios y filtros
+   ========================================================================= */
+.sgc-body .form-select,
+.sgc-body select.form-control,
+.sgc-body .sgc-filter-select {
+    appearance: none; -webkit-appearance: none;
+    height: var(--ds-h);
+    padding: .5rem 2.6rem .5rem .9rem !important;
+    font-size: .875rem; font-weight: 500;
+    color: var(--ds-ink) !important;
+    background-color: #fff !important;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232E6F40' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E"),
+        linear-gradient(var(--ds-line), var(--ds-line)) !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-position: right .7rem center, right 2.15rem center !important;
+    background-size: 16px 16px, 1px 55% !important;
+    border: 1px solid var(--ds-line) !important;
+    border-radius: var(--ds-radius-ctl) !important;
+    box-shadow: 0 1px 2px rgba(26, 43, 76, .04) !important;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+    text-overflow: ellipsis;
+}
+.sgc-body .form-select:hover,
+.sgc-body .sgc-filter-select:hover { border-color: var(--ds-line-strong) !important; background-color: #fbfcfd !important; }
+.sgc-body .form-select:focus,
+.sgc-body .sgc-filter-select:focus {
+    outline: none; border-color: var(--sgc-green) !important;
+    box-shadow: var(--ds-focus) !important;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232E6F40' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4-4 4 4'/%3E%3C/svg%3E"),
+        linear-gradient(rgba(46,111,64,.35), rgba(46,111,64,.35)) !important;
+}
+.sgc-body .form-select-sm,
+.sgc-body .form-select.form-select-sm {
+    height: var(--ds-h-sm); font-size: .8rem;
+    padding: .25rem 2.2rem .25rem .7rem !important;
+    background-position: right .55rem center, right 1.8rem center !important;
+    background-size: 14px 14px, 1px 50% !important;
+    border-radius: 8px !important;
+}
+.sgc-body .form-select[multiple], .sgc-body .form-select[size]:not([size="1"]) {
+    height: auto; background-image: none !important; padding-right: .9rem !important;
+}
+.sgc-body .form-select:disabled { background-color: #f3f5f8 !important; color: var(--ds-muted) !important; cursor: not-allowed; }
+.sgc-body .form-select.is-invalid { border-color: var(--ds-danger) !important; box-shadow: 0 0 0 3px rgba(198,47,61,.12) !important; }
+/* Opción vacía / placeholder en gris */
+.sgc-body .form-select:has(option[value=""]:checked) { color: var(--ds-muted) !important; font-weight: 400; }
+.sgc-body .form-select option { color: var(--ds-ink); font-weight: 500; }
+
+/* Inputs alineados con los selects para que filtros y formularios tengan la misma altura */
+.sgc-body .content-wrapper .form-control:not(textarea):not([type="file"]),
+.sgc-body .modal .form-control:not(textarea):not([type="file"]) { min-height: var(--ds-h); border-radius: var(--ds-radius-ctl) !important; border-color: var(--ds-line); font-size: .875rem; }
+.sgc-body .form-control:focus { border-color: var(--sgc-green) !important; box-shadow: var(--ds-focus) !important; }
+.sgc-body .form-label { font-size: .8rem; font-weight: 600; color: var(--ds-text); margin-bottom: .35rem; }
+
+/* =========================================================================
+   CAMPOS — etiquetas, grupos, textarea, archivos, casillas y validación
+   ========================================================================= */
+.sgc-body .form-label,
+.sgc-body .modal label:not(.form-check-label):not(.btn) {
+    font-size: var(--ds-fs-sm) !important; font-weight: 600; color: var(--ds-ink); margin-bottom: 6px;
+}
+/* Campo obligatorio: <label class="form-label is-required"> */
+.sgc-body .form-label.is-required::after { content: ' *'; color: var(--ds-danger); }
+
+.sgc-body .content-wrapper .form-control,
+.sgc-body .modal .form-control {
+    font-size: var(--ds-fs-base); color: var(--ds-ink);
+    border: 1px solid var(--ds-line) !important; border-radius: var(--ds-radius-ctl) !important;
+    background-color: #fff !important; box-shadow: 0 1px 2px rgba(26, 43, 76, .04);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.sgc-body .form-control::placeholder { color: #a0abba; }
+.sgc-body .form-control:hover:not(:focus):not(:disabled) { border-color: var(--ds-line-strong) !important; }
+.sgc-body .form-control:disabled, .sgc-body .form-control[readonly] { background-color: var(--ds-surface-muted) !important; color: var(--ds-muted); }
+.sgc-body textarea.form-control { min-height: 96px; line-height: 1.55; resize: vertical; }
+
+/* Grupos con ícono: el ícono se integra al campo */
+.sgc-body .input-group > .input-group-text {
+    background: #fff !important; border: 1px solid var(--ds-line) !important; color: #94a3b8;
+    border-radius: var(--ds-radius-ctl) 0 0 var(--ds-radius-ctl) !important; padding: 0 12px;
+}
+.sgc-body .input-group > .input-group-text + .form-control { border-left: 0 !important; border-radius: 0 var(--ds-radius-ctl) var(--ds-radius-ctl) 0 !important; padding-left: 0; box-shadow: none; }
+.sgc-body .input-group:focus-within > .input-group-text { border-color: var(--sgc-green) !important; color: var(--sgc-green); }
+.sgc-body .input-group:focus-within > .form-control { box-shadow: none !important; }
+.sgc-body .input-group:focus-within { border-radius: var(--ds-radius-ctl); box-shadow: var(--ds-focus); }
+
+/* Archivo */
+.sgc-body input[type="file"].form-control { padding: 6px; min-height: var(--ds-h); }
+.sgc-body input[type="file"].form-control::file-selector-button {
+    border: 0; border-radius: 8px; margin-right: 12px; padding: 6px 14px;
+    background: var(--ds-green-soft); color: var(--sgc-green); font-weight: 600; font-size: var(--ds-fs-sm); cursor: pointer;
+}
+
+/* Casillas e interruptores */
+.sgc-body .form-check-input { width: 1.1em; height: 1.1em; border-color: var(--ds-line-strong); cursor: pointer; }
+.sgc-body .form-check-input:checked { background-color: var(--sgc-green); border-color: var(--sgc-green); }
+.sgc-body .form-check-input:focus { box-shadow: var(--ds-focus); border-color: var(--sgc-green); }
+.sgc-body .form-switch .form-check-input { width: 2.2em; }
+.sgc-body .form-check-label { font-size: var(--ds-fs-base); color: var(--ds-text); cursor: pointer; }
+
+/* Validación */
+.sgc-body .form-control.is-invalid { border-color: var(--ds-danger) !important; box-shadow: 0 0 0 3px rgba(198, 47, 61, .12) !important; background-image: none; }
+.sgc-body .invalid-feedback { font-size: var(--ds-fs-xs); font-weight: 500; color: var(--ds-danger); }
+.sgc-body .form-text { font-size: var(--ds-fs-xs); color: var(--ds-muted); }
+
+/* Sección de formulario: <x-sgc::seccion-formulario> y los títulos heredados "1. Información…" */
+.ds-seccion {
+    display: flex; align-items: center; gap: 10px;
+    margin: 4px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--ds-line-soft);
+}
+.ds-seccion:not(:first-child) { margin-top: 24px; }
+.ds-seccion-icono {
+    width: 30px; height: 30px; flex: 0 0 30px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--ds-green-soft); color: var(--sgc-green); font-size: 13px;
+}
+.ds-seccion-titulo { margin: 0; font-size: var(--ds-fs-sm) !important; font-weight: 700; color: var(--ds-ink); text-transform: uppercase; letter-spacing: .05em; font-family: var(--ds-font) !important; }
+.ds-seccion-ayuda { margin: 2px 0 0; font-size: var(--ds-fs-xs); color: var(--ds-muted); }

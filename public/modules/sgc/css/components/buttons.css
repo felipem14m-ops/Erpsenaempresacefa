@@ -1,0 +1,83 @@
+/* =========================================================================
+   BOTONES — una sola forma, un solo tamaño por escala, colores de la paleta
+   ========================================================================= */
+.sgc-body .btn:not(.btn-link):not(.btn-close):not(.sgc-user-dropdown-btn):not(.sgc-notif-btn):not(.sgc-portal-link):not(.sgc-navbar-logout-btn):not(.dropdown-item) {
+    border-radius: var(--ds-radius-btn) !important;
+    font-weight: 600;
+    font-size: .875rem;
+    line-height: 1.2;
+    min-height: var(--ds-h);
+    padding-top: .5rem; padding-bottom: .5rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+    letter-spacing: .005em;
+    white-space: nowrap;
+    box-shadow: none;
+}
+.sgc-body .btn.btn-sm:not(.btn-link):not(.sgc-user-dropdown-btn):not(.sgc-portal-link):not(.sgc-navbar-logout-btn) {
+    min-height: var(--ds-h-sm);
+    font-size: .8rem;
+    padding-top: .3rem; padding-bottom: .3rem;
+    border-radius: 8px !important;
+}
+.sgc-body .btn.w-100 { display: flex; }
+.sgc-body .btn.d-none { display: none !important; }
+
+/* Primario: verde institucional (btn-primary, btn-success y btn-sgc-primary son el mismo) */
+.sgc-body .btn-sgc-primary, .sgc-body .btn-success, .sgc-body .btn-primary {
+    background: var(--sgc-green) !important;
+    border: 1px solid var(--sgc-green) !important;
+    color: #fff !important;
+    box-shadow: 0 1px 2px rgba(26, 43, 76, .08), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+.sgc-body .btn-sgc-primary:hover, .sgc-body .btn-success:hover, .sgc-body .btn-primary:hover {
+    background: var(--sgc-green-dark) !important; border-color: var(--sgc-green-dark) !important;
+    box-shadow: 0 4px 12px rgba(46, 111, 64, .25) !important;
+}
+
+/* Secundario oscuro: navy */
+.sgc-body .btn-sgc-navy, .sgc-body .btn-info, .sgc-body .btn-dark {
+    background: var(--sgc-navy) !important; border: 1px solid var(--sgc-navy) !important; color: #fff !important;
+}
+.sgc-body .btn-sgc-navy:hover, .sgc-body .btn-info:hover, .sgc-body .btn-dark:hover {
+    background: var(--sgc-navy-light) !important; border-color: var(--sgc-navy-light) !important;
+}
+
+/* Neutro: cancelar / volver / acciones secundarias */
+.sgc-body .btn-secondary, .sgc-body .btn-sgc-secondary,
+.sgc-body .btn-outline-secondary, .sgc-body .btn-light, .sgc-body .btn-white {
+    background: #fff !important; border: 1px solid var(--ds-line-strong) !important; color: var(--ds-text) !important;
+}
+.sgc-body .btn-secondary:hover, .sgc-body .btn-sgc-secondary:hover,
+.sgc-body .btn-outline-secondary:hover, .sgc-body .btn-light:hover, .sgc-body .btn-white:hover {
+    background: #f4f6f9 !important; border-color: #aeb9c7 !important; color: var(--ds-ink) !important;
+}
+
+/* Contorno verde / navy */
+.sgc-body .btn-outline-success {
+    background: #fff !important; border: 1px solid #b7d3bf !important; color: var(--sgc-green) !important;
+}
+.sgc-body .btn-outline-success:hover { background: var(--sgc-green) !important; border-color: var(--sgc-green) !important; color: #fff !important; }
+.sgc-body .btn-outline-primary, .sgc-body .btn-outline-info {
+    background: #fff !important; border: 1px solid #bcc8dc !important; color: var(--sgc-navy) !important;
+}
+.sgc-body .btn-outline-primary:hover, .sgc-body .btn-outline-info:hover { background: var(--sgc-navy) !important; border-color: var(--sgc-navy) !important; color: #fff !important; }
+
+/* Destructivo */
+.sgc-body .btn-danger { background: var(--ds-danger) !important; border: 1px solid var(--ds-danger) !important; color: #fff !important; }
+.sgc-body .btn-danger:hover { background: var(--ds-danger-dark) !important; border-color: var(--ds-danger-dark) !important; }
+.sgc-body .btn-outline-danger { background: #fff !important; border: 1px solid #f0c4c8 !important; color: var(--ds-danger) !important; }
+.sgc-body .btn-outline-danger:hover { background: var(--ds-danger) !important; border-color: var(--ds-danger) !important; color: #fff !important; }
+
+/* Advertencia */
+.sgc-body .btn-warning { background: #f5a524 !important; border: 1px solid #f5a524 !important; color: #3b2a05 !important; }
+
+/* Botones de solo ícono dentro de tablas: cuadrados de 32 px */
+.sgc-body .table .btn.btn-sm:not(.px-2):not(.px-3):not(.px-4) {
+    width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0 !important;
+}
+.sgc-body .table .btn.btn-sm:has(> :not(i):not(svg):not(.sgc-ripple)) { width: auto; padding: 0 .65rem !important; }
+
+/* Foco accesible y consistente */
+.sgc-body .btn:focus-visible { outline: none !important; box-shadow: var(--ds-focus) !important; }
+.sgc-body .btn:disabled, .sgc-body .btn.disabled { opacity: .55; }
+.sgc-body .btn.sgc-btn-guardando, .sgc-body .btn.sgc-btn-guardando:disabled { opacity: 1 !important; }

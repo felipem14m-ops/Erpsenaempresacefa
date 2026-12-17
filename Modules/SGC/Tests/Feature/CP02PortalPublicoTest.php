@@ -47,7 +47,11 @@ class CP02PortalPublicoTest extends SgcTestCase
     {
         $doc = $this->documento();
         $this->version($doc);
-        $this->get("/sgc/public/documentos/{$doc->id}/preview")->assertOk();
+        $this->get("/sgc/public/documentos/{$doc->id}/preview")
+            ->assertRedirect(route('sgc.public.documento.pdf', $doc->id));
+        $pdf = $this->get("/sgc/public/documentos/{$doc->id}/pdf")->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('inline', $pdf->headers->get('content-disposition'));
         $this->getJson("/sgc/public/documentos/{$doc->id}/detalle")->assertOk()
             ->assertJsonPath('documento.codigo', $doc->codigo)->assertJsonPath('documento.area', 'Pecuaria')
             ->assertJsonPath('documento.proceso', 'Producción')->assertJsonPath('documento.version_actual', 'V1.0');
@@ -132,9 +136,9 @@ class CP02PortalPublicoTest extends SgcTestCase
             $base = "/sgc/public/documentos/{$doc->id}";
             $json = $this->getJson("{$base}/detalle")->assertJsonPath('documento.version_actual', $actual);
             $this->assertStringNotContainsString('8.8', $json->json('documento.std_filename'));
-            foreach (["{$base}/detalle?vista=html", "{$base}/preview"] as $ruta) {
-                $this->get($ruta)->assertOk()->assertSee($etiqueta)->assertDontSee('7.7')->assertDontSee('8.8');
-            }
+            $this->get("{$base}/detalle?vista=html")->assertOk()->assertSee($etiqueta)
+                ->assertDontSee('7.7')->assertDontSee('8.8');
+            $this->get("{$base}/preview")->assertRedirect(route('sgc.public.documento.pdf', $doc->id));
             $archivo = $this->get("{$base}/pdf?download=1")->assertOk()->headers->get('content-disposition');
             $this->assertSame($actual !== null, str_contains($archivo, '_v2.0.pdf'));
             $this->assertStringNotContainsString('_v.pdf', $archivo);

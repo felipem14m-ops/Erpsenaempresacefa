@@ -51,10 +51,10 @@ class CP03TablerosTest extends SgcTestCase
         $this->documento('PRO-AGR-GUI-001', 'vigente', ['area_id' => $this->nuevaArea('AGR', 'Agrícola')->id]);
         $this->actingAs($this->lider)->get('/sgc/lider-area/dashboard')->assertOk()
             ->assertViewHas('metricSolicitudesTramite', 1)->assertViewHas('metricSolicitudesAprobadas', 1)
-            ->assertViewHas('metricDocumentosArea', 1)
             ->assertSee($propia->numero)->assertDontSee($ajena->numero)
             ->assertViewHas('metricSolicitudesRechazadas', 1)->assertSee('Solicitudes rechazadas')
-            ->assertSee('PRO-PEC-GUI-001')->assertDontSee('PRO-AGR-GUI-001');
+            ->assertDontSee('Documentos de mi área')->assertDontSee('Documentos vigentes de mi área')
+            ->assertDontSee('PRO-PEC-GUI-001')->assertDontSee('PRO-AGR-GUI-001');
         $this->get("/sgc/lider-area/solicitudes/{$propia->id}")->assertOk();
     }
 }

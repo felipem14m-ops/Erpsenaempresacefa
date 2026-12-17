@@ -1,0 +1,20 @@
+/* =========================================================================
+   SGC · Tipografía
+   Plus Jakarta Sans para texto, Outfit para títulos.
+   ========================================================================= */
+/* ---------- Tipografía unificada ---------- */
+.sgc-body,
+.sgc-body .btn,
+.sgc-body .form-control,
+.sgc-body .form-select,
+.sgc-body .dropdown-menu,
+.sgc-body .table,
+.sgc-body .modal,
+.sgc-body .badge,
+.sgc-body input,
+.sgc-body textarea,
+.sgc-body select { font-family: var(--ds-font) !important; }
+
+.sgc-body h1, .sgc-body h2, .sgc-body h3, .sgc-body h4, .sgc-body h5, .sgc-body h6,
+.sgc-body .modal-title, .sgc-body .card-title { font-family: var(--ds-font-head) !important; color: var(--ds-ink); letter-spacing: -0.01em; }
+.sgc-body { color: var(--ds-text); }

@@ -1,23 +1,21 @@
-@extends('sgc::layouts.master')
+@extends('sgc::layouts.app')
 
 @section('title', 'SGC • Historial de Reportes')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-        <h2 class="fw-bold text-dark mb-1" style="font-size: 26px;">Historial de Reportes</h2>
-        <p class="text-muted small mb-0">Reportes generados, del más reciente al más antiguo.</p>
-    </div>
-    <a href="{{ route('sgc.reportes.index') }}" class="btn btn-outline-secondary rounded-3 px-3 py-2 fw-semibold">
+<x-sgc::encabezado-pagina titulo="Historial de Reportes" subtitulo="Reportes generados, del más reciente al más antiguo." icono="fa-file-lines">
+    <x-slot:acciones>
+        <a href="{{ route('sgc.reportes.index') }}" class="btn btn-outline-secondary px-3 py-2">
         <i class="fas fa-arrow-left me-1"></i> Volver a Reportes
-    </a>
-</div>
+        </a>
+    </x-slot:acciones>
+</x-sgc::encabezado-pagina>
 
-@include('sgc::partials.flash-alerts')
+@include('sgc::layouts.partials.alertas')
 
 <div class="card border rounded-4 bg-white shadow-sm overflow-hidden mb-4">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0" style="font-size: 13.5px;">
+        <table class="table table-hover align-middle mb-0 ds-fs-base">
             <thead class="table-light">
                 <tr>
                     <th class="ps-4 py-3">Fecha</th>
@@ -49,13 +47,15 @@
                         <td>{{ ucfirst($reporte->resultado) }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center py-4 text-muted">Aún no se han generado reportes.</td></tr>
+                    <tr><td colspan="6" class="p-0">
+    <x-sgc::estado-vacio icono="fa-inbox" titulo="Aún no se han generado reportes." />
+</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
     <div class="card-footer bg-white border-top px-4 py-3">
-        {{ $historial->links('sgc::layouts.partials.pagination') }}
+        {{ $historial->links('sgc::layouts.partials.paginacion') }}
     </div>
 </div>
 @endsection

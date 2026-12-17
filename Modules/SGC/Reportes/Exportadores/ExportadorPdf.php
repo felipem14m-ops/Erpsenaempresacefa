@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\SGC\Reportes\Exportadores;
+
+use Modules\SGC\Contracts\Exportador;
+use Modules\SGC\DTOs\ArchivoExportado;
+use Modules\SGC\DTOs\ResultadoReporte;
+use Modules\SGC\Enums\FormatoExportacion;
+use Modules\SGC\Enums\TipoReporte;
+use Modules\SGC\Exceptions\FalloGeneracionReporte;
+use Modules\SGC\Services\Pdf\FirmaDelSistema;
+use Modules\SGC\Services\Pdf\PdfInstitucionalService;
+use Modules\SGC\Services\Pdf\ProtectorPdfService;
+
+/**
+ * ExportadorPdf
+ * Genera el archivo PDF a partir de un ResultadoReporte usando DomPDF.
+ * Para el reporte de Auditoría Documental aplica protección de permisos
+ * y agrega el sello de integridad en el pie.
+ */
+final class ExportadorPdf implements Exportador
+{
+    public function __construct(
+        private readonly FirmaDelSistema $firma,
+        private readonly ProtectorPdfService $protector,
+        private readonly PdfInstitucionalService $pdf,
+    ) {}
+
+    public function exportar(ResultadoReporte $resultado): ArchivoExportado
+    {
+        try {
+            $esAuditoria = $resultado->filtros->tipo === TipoReporte::AUDITORIA_DOCUMENTAL;
+
+            $hash = $resultado->calcularHash();
+            $codigo = $this->firma->calcularCodigoVerificacion($hash);
+            $usuario = auth()->user()?->nombre_completo ?? 'Sistema SGC';
+            $fechaHora = now()->timezone('America/Bogota')->format('d/m/Y H:i');
+
+            $viewData = [
+                'resultado' => $resultado,
+                'esAuditoria' => $esAuditoria,
+                'hash' => $hash,
+                'codigoVerif' => $codigo,
+                'usuarioGen' => $usuario,
+                'fechaHoraGen' => $fechaHora,
+                'firmaPie' => $this->firma->textoPieFirma($hash, $codigo, $usuario, $fechaHora),
+            ];
+
+            $viewName = $esAuditoria
+                ? 'sgc::pdf.reportes.auditoria'
+                : 'sgc::pdf.reportes.generico';
+
+            $pdf = $this->pdf->crear($viewName, $viewData);
+
+            // Protección del PDF de auditoría
+            if ($esAuditoria) {
+                $this->protector->proteger($pdf, config('sgc.reportes.pdf_owner_password'));
+            }
+
+            $contenido = $pdf->output();
+
+            if (empty($contenido)) {
+                throw FalloGeneracionReporte::porCausa('DomPDF generó un archivo vacío.');
+            }
+
+            $tipo = $resultado->filtros->tipo->value;
+            $fecha = now()->timezone('America/Bogota')->format('Ymd-Hi');
+            $filename = "sgc-reporte-{$tipo}-{$fecha}.pdf";
+
+            return new ArchivoExportado(
+                contenido: $contenido,
+                mimeType: FormatoExportacion::PDF->mimeType(),
+                nombreArchivo: $filename,
+                extension: 'pdf',
+            );
+        } catch (FalloGeneracionReporte $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            throw FalloGeneracionReporte::porCausa('ExportadorPdf: '.$e->getMessage(), $e);
+        }
+    }
+}

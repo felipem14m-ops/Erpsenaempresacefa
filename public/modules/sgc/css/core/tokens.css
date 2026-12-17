@@ -1,0 +1,54 @@
+/* =========================================================================
+   SGC · Tokens de diseño
+   Única fuente de verdad de colores, radios, alturas y tipografía (--ds-*). La paleta base --sgc-* vive en base/app.css.
+   ========================================================================= */
+:root {
+    --ds-font: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    --ds-font-head: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    --ds-radius-btn: 10px;
+    --ds-radius-ctl: 10px;
+    --ds-h: 40px;
+    --ds-h-sm: 32px;
+    --ds-ink: var(--sgc-navy, #1A2B4C);
+    --ds-text: #334155;
+    --ds-muted: #64748b;
+    --ds-line: #dfe5ec;
+    --ds-line-strong: #c7d0db;
+    --ds-focus: 0 0 0 3px rgba(46, 111, 64, .18);
+    --ds-danger: #c62f3d;
+    --ds-danger-dark: #a52330;
+
+    /* Escala tipográfica (8 pasos) */
+    --ds-fs-2xs: 10.5px;
+    --ds-fs-xs: 11.5px;
+    --ds-fs-sm: 12.5px;
+    --ds-fs-base: 13.5px;
+    --ds-fs-md: 15px;
+    --ds-fs-lg: 17px;
+    --ds-fs-xl: 20px;
+    --ds-fs-2xl: 26px;
+
+    /* Superficies y bordes */
+    --ds-surface: #ffffff;
+    --ds-surface-muted: #f8fafc;
+    --ds-line-soft: #eef2f6;
+    --ds-radius-card: 16px;
+    --ds-radius-modal: 18px;
+    --ds-shadow-card: 0 1px 2px rgba(26, 43, 76, .04);
+    --ds-shadow-pop: 0 24px 60px -16px rgba(26, 43, 76, .30), 0 4px 14px rgba(26, 43, 76, .06);
+
+    /* Tonos suaves */
+    --ds-green-soft: #eaf3ec;
+    --ds-navy-soft: #e9edf5;
+    --ds-amber: #b45309;
+    --ds-amber-soft: #fdf3e1;
+    --ds-danger-soft: #fdecee;
+
+    /* Espaciado */
+    --ds-space-1: 4px;
+    --ds-space-2: 8px;
+    --ds-space-3: 12px;
+    --ds-space-4: 16px;
+    --ds-space-5: 24px;
+    --ds-space-6: 32px;
+}

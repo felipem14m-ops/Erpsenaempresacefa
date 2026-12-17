@@ -1,0 +1,22 @@
+/* =========================================================================
+   FILTROS — mismo botón "Filtrar" y mismo "Limpiar filtros" en todas las pantallas
+   ========================================================================= */
+.sgc-body .btn.sgc-btn-filtrar { min-height: var(--ds-h); height: var(--ds-h); }
+.sgc-body .btn.sgc-btn-filtrar i,
+.sgc-body .btn.sgc-btn-limpiar i { font-size: .8em; }
+.sgc-body .btn.sgc-btn-limpiar { color: var(--ds-muted) !important; }
+.sgc-body .btn.sgc-btn-limpiar:hover { color: var(--ds-ink) !important; }
+.sgc-body .btn.sgc-btn-icon { width: var(--ds-h); min-width: var(--ds-h); height: var(--ds-h); padding: 0 !important; flex-shrink: 0; }
+
+/* Filtros automáticos (autofiltro.js): el botón "Filtrar" sobra y se oculta junto con su columna. */
+.sgc-autofiltro .sgc-btn-filtrar { display: none !important; }
+.sgc-autofiltro [class*="col"]:has(> .sgc-btn-filtrar:only-child) { display: none !important; }
+
+/* Barra de filtros: <x-sgc::barra-filtros> */
+.ds-filtros {
+    background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-card);
+    padding: 16px 18px; margin-bottom: var(--ds-space-5); box-shadow: var(--ds-shadow-card);
+}
+.ds-filtros-pie { display: flex; justify-content: flex-end; margin-top: 12px; }
+/* Los filtros heredados usan bg-light en los campos: se muestran blancos como el resto */
+.sgc-body .content-wrapper form[method="GET"] .bg-light:is(.form-control, .form-select, .input-group-text) { background-color: #fff !important; }

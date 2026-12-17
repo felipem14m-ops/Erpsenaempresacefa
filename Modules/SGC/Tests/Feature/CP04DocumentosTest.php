@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Storage;
 use Modules\SGC\Models\Bitacora;
 use Modules\SGC\Models\Documento;
 use Modules\SGC\Models\ListadoMaestro;
-use Modules\SGC\Services\SelladorPdfService;
-use Modules\SGC\Services\WordToPdfConverterService;
+use Modules\SGC\Services\Pdf\SelladorPdfService;
+use Modules\SGC\Services\Pdf\WordToPdfConverterService;
 use Modules\SGC\Tests\SgcTestCase;
 
 class CP04DocumentosTest extends SgcTestCase
@@ -47,8 +47,8 @@ class CP04DocumentosTest extends SgcTestCase
     public function test_cp_doc_03_registro_con_codigo_automatico(): void
     {
         $this->documento();
-        $this->actingAs($this->calidad)->get('/sgc/documentos/create')->assertOk()
-            ->assertSee('Registrar Documento Oficial')->assertSee('Ingrese la información');
+        $this->actingAs($this->calidad)->get('/sgc/documentos')->assertOk()
+            ->assertSee('Registrar Documento Oficial');
         $this->getJson("/sgc/documentos/siguiente-codigo?proceso_id={$this->proceso->id}&area_id={$this->area->id}&tipo_doc_id={$this->tipo->id}")
             ->assertJsonPath('codigo', 'PRO-PEC-GUI-002');
         $this->post('/sgc/documentos', $this->datos())
@@ -173,7 +173,7 @@ class CP04DocumentosTest extends SgcTestCase
         $u = $this->usuario('consulta_sgc', $rol->id);
         $doc = $this->documento('PRO-PEC-GUI-001', 'borrador');
 
-        $this->actingAs($u)->get('/sgc/documentos/create')->assertRedirect('/sgc/dashboard');
+        $this->actingAs($u)->post('/sgc/documentos', [])->assertRedirect('/sgc/dashboard');
         $this->assertStringStartsWith('Acceso Denegado: Tu rol (Consulta) no cuenta con los permisos necesarios', session('error'));
         $this->put("/sgc/documentos/{$doc->id}", $this->datos(['nombre' => 'Alterado']));
         $this->post('/sgc/documentos', $this->datos());

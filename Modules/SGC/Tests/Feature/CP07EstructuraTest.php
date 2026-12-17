@@ -55,7 +55,7 @@ class CP07EstructuraTest extends SgcTestCase
         $p = $this->eva();
         foreach (['desactivado' => false, 'activado' => true] as $texto => $visible) {
             $this->post("/sgc/procesos/{$p->id}/toggle-status")->assertSessionHas('success', "El proceso 'Evaluación y Mejora' ha sido {$texto}.");
-            $this->get('/sgc/documentos/create')->assertViewHas('procesos', fn ($c) => $c->contains($p) === $visible);
+            $this->get('/sgc/documentos')->assertViewHas('procesos', fn ($c) => $c->contains($p) === $visible);
             $this->get('/sgc/lider-area/solicitudes')->assertViewHas('procesos', fn ($c) => $c->contains($p) === $visible);
         }
     }
@@ -134,7 +134,7 @@ class CP07EstructuraTest extends SgcTestCase
             ->assertSessionHasErrors(['codigo' => 'La sigla o código ingresado ya se encuentra registrado para otro tipo documental.']);
         $this->post('/sgc/tipos-documento', ['codigo' => 'PL', 'nombre' => 'Plan'])
             ->assertSessionHas('success', "Tipo documental 'Plan' (PL) registrado exitosamente.");
-        $this->get('/sgc/documentos/create')->assertViewHas('tiposDoc', fn ($t) => $t->contains('codigo', 'PL'));
+        $this->get('/sgc/documentos')->assertViewHas('tiposDoc', fn ($t) => $t->contains('codigo', 'PL'));
     }
 
     public function test_cp_est_10_editar_tipo(): void
@@ -153,7 +153,7 @@ class CP07EstructuraTest extends SgcTestCase
         foreach (['desactivado' => false, 'activado' => true] as $texto => $visible) {
             $this->post("/sgc/tipos-documento/{$t->id}/toggle-status")
                 ->assertSessionHas('success', "El tipo documental 'Plan de Trabajo' ha sido {$texto}.");
-            $this->get('/sgc/documentos/create')->assertViewHas('tiposDoc', fn ($c) => $c->contains($t) === $visible);
+            $this->get('/sgc/documentos')->assertViewHas('tiposDoc', fn ($c) => $c->contains($t) === $visible);
             $this->get('/sgc/lider-area/solicitudes')->assertViewHas('tiposDoc', fn ($c) => $c->contains($t) === $visible);
         }
     }
